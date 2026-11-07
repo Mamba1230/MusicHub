@@ -83,7 +83,7 @@ window.testStartupPage = function(page) {
 // ============================================================
 // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ
 // ============================================================
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.6.5';
 
 const DEFAULT_SETTINGS = {
     // Внешний вид
@@ -309,9 +309,17 @@ async function sendMediaCommand(command) {
     }
 }
 
+// Минимальная громкость приложения: полный 0 ломает определение «играет / не играет» по звуку
+const MIN_VOLUME_PERCENT = 1;
+function clampVolumePercent(p) {
+    p = Number(p);
+    if (!Number.isFinite(p)) return MIN_VOLUME_PERCENT;
+    return Math.max(MIN_VOLUME_PERCENT, Math.min(100, Math.round(p)));
+}
+
 // Установка громкости
 async function setMediaVolume(percent) {
-    const safePercent = Math.max(1, Math.min(100, percent));
+    const safePercent = clampVolumePercent(percent);
     const volume = safePercent / 100;
     currentMediaVolume = safePercent;
     
@@ -323,7 +331,7 @@ async function setMediaVolume(percent) {
         });
         const data = await response.json();
         if (data.success) {
-            syncVolumeUI(percent);
+            syncVolumeUI(safePercent);
         }
         return data.success;
     } catch (err) {
@@ -335,6 +343,7 @@ async function setMediaVolume(percent) {
 
 // Обновление UI громкости
 function updateVolumeUI(percent) {
+    percent = clampVolumePercent(percent);
     const slider = document.getElementById('homeVolumeSlider');
     const display = document.getElementById('homeVolumeDisplay');
     if (slider) slider.value = percent;
@@ -535,7 +544,7 @@ async function executeAICommands(commands) {
                     updateVolumeUI(volUp);
                     break;
                 case 'volume_down':
-                    const volDown = Math.max(0, currentMediaVolume - 10);
+                    const volDown = Math.max(MIN_VOLUME_PERCENT, currentMediaVolume - 10);
                     result = await setMediaVolume(volDown);
                     updateVolumeUI(volDown);
                     break;
@@ -544,8 +553,8 @@ async function executeAICommands(commands) {
                     updateVolumeUI(cmd.value);
                     break;
                 case 'mute':
-                    result = await setMediaVolume(0);
-                    updateVolumeUI(0);
+                    result = await setMediaVolume(MIN_VOLUME_PERCENT);
+                    updateVolumeUI(MIN_VOLUME_PERCENT);
                     break;
                 case 'unmute':
                     const savedVol = parseInt(localStorage.getItem('mediaVolume')) || 50;
@@ -2171,7 +2180,7 @@ function createWebviews() {
 }
 
 async function forceSetVolume(volume) {
-    const clampedVolume = Math.max(0, Math.min(1, volume));
+    const clampedVolume = Math.max(MIN_VOLUME_PERCENT / 100, Math.min(1, volume));
     const webviews = document.querySelectorAll('webview');
     
     console.log(`🔊 Устанавливаю громкость ${Math.round(clampedVolume * 100)}% на ${webviews.length} webview`);
@@ -2220,7 +2229,7 @@ function setAllWebviewVolume(volume) {
 
 // Обновляем applyVolumeToAllMedia
 function applyVolumeToAllMedia(volume) {
-    const clampedVolume = Math.max(0, Math.min(1, volume));
+    const clampedVolume = Math.max(MIN_VOLUME_PERCENT / 100, Math.min(1, volume));
     currentVolume = clampedVolume;
     setAllWebviewVolume(clampedVolume);
     
@@ -2939,18 +2948,34 @@ function isValidTrack(title, artist) {
     return true;
 }
 
-function saveTrackToHistory(title, artist, service) {
-
+async function saveTrackToHistory(title, artist, service) {
     if (!(mediaSource && mediaSource.isOwn)) {
         console.log(`⏭️ Чужой источник (${mediaSource?.name || 'не определён'}): "${artist}" - "${title}" в статистику не пишем`);
         return;
     }
-    
+
+    // 🆕 Запрашиваем ссылку на трек (асинхронно, с таймаутом)
+    let trackUrl = null;
+    try {
+        trackUrl = await Promise.race([
+            getCurrentTrackUrl(),
+            new Promise(r => setTimeout(() => r(null), 3000)) // таймаут 3с
+        ]);
+    } catch (e) {
+        console.warn('[saveTrackToHistory] не удалось получить URL:', e);
+    }
+
     const now = new Date();
-    trackHistory.unshift({ title, artist, timestamp: now.toISOString(), service });
+    trackHistory.unshift({ 
+        title, 
+        artist, 
+        timestamp: now.toISOString(), 
+        service,
+        url: trackUrl  // 🆕
+    });
     if (trackHistory.length > 200) trackHistory.pop();
     localStorage.setItem('trackHistory', JSON.stringify(trackHistory));
-    
+
     onTrackChanged(title, artist, service);
 }
 
@@ -6615,6 +6640,182 @@ window.electronAPI.onMediaCover(handleMediaCover);
 window.electronAPI.onMediaClear(handleMediaClear);
 window.electronAPI.onMediaTimeline(handleMediaTimeline);
 
+
+
+
+
+
+
+
+
+
+// ============================================================
+// ПОЛУЧЕНИЕ ССЫЛКИ НА ТЕКУЩИЙ ТРЕК
+// ============================================================
+
+/**
+ * Возвращает прямую ссылку на трек в активном сервисе.
+ * Для YouTube — из URL. Для Яндекс.Музыки — через перехват кнопки "Скопировать ссылку".
+ */
+async function getCurrentTrackUrl() {
+    const activeWv = document.querySelector('webview.active');
+    if (!activeWv) return null;
+
+    const serviceId = activeWv.id;
+
+    // === YouTube Music / SoundCloud / VK / Apple — ссылка в URL ===
+    if (serviceId === 'youtube' || serviceId === 'soundcloud' || 
+        serviceId === 'vk' || serviceId === 'apple music') {
+        try {
+            const url = await activeWv.executeJavaScript('window.location.href');
+            // Для YouTube Music отбрасываем мусорные параметры
+            if (serviceId === 'youtube' && url.includes('watch?v=')) {
+                const videoId = new URL(url).searchParams.get('v');
+                return `https://music.youtube.com/watch?v=${videoId}`;
+            }
+            return url;
+        } catch (e) {
+            console.warn('[getCurrentTrackUrl] ошибка получения URL:', e);
+            return null;
+        }
+    }
+
+    // === Яндекс.Музыка — перехватываем клик по "Скопировать ссылку" ===
+    if (serviceId === 'yandex') {
+        return await getYandexTrackUrl(activeWv);
+    }
+
+    // === Кастомные сайты — просто URL ===
+    if (serviceId.startsWith('custom_')) {
+        try {
+            return await activeWv.executeJavaScript('window.location.href');
+        } catch (e) {
+            return null;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Яндекс.Музыка: эмулируем клик по "Скопировать ссылку" и читаем буфер обмена.
+ * 
+ * Стратегия:
+ * 1. Найти кнопку "Скопировать ссылку" в меню трека (aria-label = "Скопировать ссылку")
+ * 2. Открыть меню трека (обычно уже открыто, если пользователь нажал "..." )
+ * 3. Кликнуть кнопку
+ * 4. Прочитать navigator.clipboard.readText() в webview
+ * 
+ * Если меню закрыто — сначала открываем его кликом по кнопке "Ещё" / "..." у текущего трека.
+ */
+async function getYandexTrackUrl(webview) {
+    try {
+        // Выполняем весь сценарий внутри webview
+        const result = await webview.executeJavaScript(`
+            (async () => {
+                // 1. Проверяем, открыто ли меню трека (ищем кнопку "Скопировать ссылку")
+                let copyBtn = document.querySelector(
+                    'button[aria-label="Скопировать ссылку"], ' +
+                    'button[role="menuitem"]:has(svg use[href*="chain"])'
+                );
+
+                // 2. Если меню закрыто — открываем
+                if (!copyBtn) {
+                    // Кнопка "Ещё" (три точки) у текущего трека в плеере
+                    const moreBtn = document.querySelector(
+                        '[data-testid="track-context-menu-button"], ' +
+                        'button[aria-label="Ещё"], ' +
+                        'button[aria-label="Дополнительно"], ' +
+                        '.player-controls__btn_more, ' +
+                        '.track__info__more'
+                    );
+                    if (moreBtn) {
+                        moreBtn.click();
+                        // Ждём рендер меню
+                        await new Promise(r => setTimeout(r, 400));
+                        copyBtn = document.querySelector(
+                            'button[aria-label="Скопировать ссылку"], ' +
+                            'button[role="menuitem"]:has(svg use[href*="chain"])'
+                        );
+                    }
+                }
+
+                if (!copyBtn) {
+                    return { ok: false, reason: 'copy-button-not-found' };
+                }
+
+                // 3. Сохраняем текущее содержимое буфера, чтобы не испортить
+                let previousClipboard = '';
+                try {
+                    previousClipboard = await navigator.clipboard.readText();
+                } catch (e) {
+                    // нет доступа — не страшно
+                }
+
+                // 4. Кликаем
+                copyBtn.click();
+
+                // 5. Ждём, пока Яндекс положит ссылку в буфер
+                let url = '';
+                for (let i = 0; i < 10; i++) {
+                    await new Promise(r => setTimeout(r, 100));
+                    try {
+                        const txt = await navigator.clipboard.readText();
+                        if (txt && txt.includes('music.yandex.ru') && txt !== previousClipboard) {
+                            url = txt;
+                            break;
+                        }
+                    } catch (e) {}
+                }
+
+                // 6. Восстанавливаем буфер (опционально)
+                if (previousClipboard && url) {
+                    try {
+                        await navigator.clipboard.writeText(previousClipboard);
+                    } catch (e) {}
+                }
+
+                // 7. Если через буфер не получилось — пробуем найти data-атрибуты в DOM
+                if (!url) {
+                    // Меню может содержать ссылку в data-атрибуте кнопки
+                    const trackId = copyBtn.dataset.trackId ||
+                                    copyBtn.dataset.id ||
+                                    copyBtn.closest('[data-track-id]')?.dataset.trackId;
+                    if (trackId) {
+                        url = 'https://music.yandex.ru/track/' + trackId;
+                    }
+                }
+
+                // 8. Fallback — если в DOM есть ссылка на трек (например, в breadcrumbs)
+                if (!url) {
+                    const link = document.querySelector('a[href*="/album/"][href*="/track/"]');
+                    if (link) url = link.href;
+                }
+
+                return url ? { ok: true, url } : { ok: false, reason: 'url-not-found' };
+            })();
+        `, true); // true = userGesture, чтобы clipboard API работал
+
+        console.log('[Yandex] Результат получения ссылки:', result);
+
+        if (result && result.ok && result.url) {
+            return result.url;
+        }
+        return null;
+    } catch (e) {
+        console.warn('[getYandexTrackUrl] ошибка:', e);
+        return null;
+    }
+}
+
+
+
+
+
+
+
+
+
 // Начальное состояние (если окно открылось позже, чем пришли события)
 (async () => {
     try {
@@ -6667,6 +6868,31 @@ let mediaSource = { pid: 0, name: '', path: '', isOwn: false };   // isOwn: elec
 let mediaTimeline = null;      // { position_ms, start_ms, end_ms, min_seek_ms, max_seek_ms, updated_ms }
 let mediaAnchorMs = 0;         // Date.now(), к которому относится position_ms
 let mediaIsPlaying = false;
+
+// --- Доп. проверка по звуку (страховка, когда системная сессия врёт) ---
+const AUDIO_SOUND_PEAK  = 3;      // пик int16, выше которого считаем, что звук есть (при 1% громкости музыка ~30-300)
+const AUDIO_SILENCE_MS  = 4000;   // столько тишины подряд при «играет» => считаем паузой
+let systemReportedPlaying = false; // что сказала системная медиа-сессия
+let playingSince = 0;              // когда система последний раз сказала «играет» (льготный период)
+let audioWs = null;
+let audioConnected = false;
+let audioGotPackets = false;       // на этом соединении реально приходили аудиопакеты
+let audioSince = 0;                // момент подключения (льготный период)
+let audioPlaying = false;          // в потоке сейчас есть звук
+let lastSoundAt = 0;
+
+// Тишина считается только если поток живой. Нет потока / пакетов — не вмешиваемся (fail-open).
+function isAudioSilentTooLong() {
+    if (!audioConnected || !audioGotPackets) return false;
+    const since = Math.max(lastSoundAt, playingSince, audioSince);
+    return Date.now() - since > AUDIO_SILENCE_MS;
+}
+
+// Пересчитать итоговое состояние (вызывать, когда изменилась тишина/звук)
+function recheckPlayState() {
+    const effective = systemReportedPlaying && !isAudioSilentTooLong();
+    if (effective !== mediaIsPlaying) applySystemPlayState(systemReportedPlaying);
+}
 let lastSystemPlaying = null;  // чтобы реагировать (трей, мобильный) только на реальную смену
 let seekDragging = false;      // пользователь тащит ползунок — не перезаписываем его позицию
 const SEEK_STEP_MS = 10000;    // шаг кнопок «−10 / +10»
@@ -6701,6 +6927,12 @@ function setMediaPlaying(next) {
 
 // Единая точка применения play/pause из системной сессии
 function applySystemPlayState(isPlaying) {
+    // Итог = система говорит «играет» И звук в потоке есть (или поток недоступен)
+    const was = systemReportedPlaying;
+    systemReportedPlaying = !!isPlaying;
+    if (systemReportedPlaying && !was) playingSince = Date.now();
+    isPlaying = systemReportedPlaying && !isAudioSilentTooLong();
+
     setMediaPlaying(isPlaying);
     isMediaPlaying = isPlaying;
     updatePlayButton(isPlaying);
@@ -6999,25 +7231,18 @@ function createHomePage() {
             </div>
 
 
-            <!-- AI УПРАВЛЕНИЕ -->
-            <div class="glass-card" style="border-color: rgba(29,185,84,0.3);">
-                <div class="glass-card-title">
-                    <span>🧠</span> Умное управление
+            <!-- ИСТОРИЯ ПРОСЛУШИВАНИЯ -->
+            <div class="glass-card">
+                <div class="glass-card-title" style="justify-content: space-between;">
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🕘</span> История прослушивания
+                    </span>
+                    <button id="clearHistoryBtn" class="clear-stats-btn">🗑 Очистить</button>
                 </div>
-                <div class="ai-input-row">
-                    <input type="text" id="aiCommandInput"
-                           placeholder='Например: "включи следующий трек" или "сделай погромче"'>
-                    <button id="aiCommandBtn">🚀 Выполнить</button>
-                </div>
-                <div id="aiCommandResult" style="margin-bottom: 10px; font-size: 12px; color: var(--accent-color); min-height: 16px;"></div>
-                <div class="quick-ai-row">
-                    <button class="quick-ai-chip" data-command="play">▶ Включить</button>
-                    <button class="quick-ai-chip" data-command="pause">⏸ Пауза</button>
-                    <button class="quick-ai-chip" data-command="next">⏭ Следующий</button>
-                    <button class="quick-ai-chip" data-command="prev">⏮ Предыдущий</button>
-                    <button class="quick-ai-chip" data-command="stop">⏹ Стоп</button>
-                    <button class="quick-ai-chip" data-command="volume_up">🔊 Громче</button>
-                    <button class="quick-ai-chip" data-command="volume_down">🔉 Тише</button>
+                <div id="historyContainer" class="history-list">
+                    <div style="font-size: 12px; color: var(--text-secondary); opacity: 0.6; padding: 10px 0; text-align: center;">
+                        🎵 Пока пусто — включи музыку
+                    </div>
                 </div>
             </div>
 
@@ -7069,10 +7294,25 @@ function createHomePage() {
     console.log('✅ homePage создана (v2, glassmorphism)');
 
     // Инициализируем управление после создания DOM
-    setTimeout(() => {
-        initMediaControls();
-        updateGreeting();
-    }, 100);
+setTimeout(() => {
+    initMediaControls();
+    updateGreeting();
+    
+    // Кнопка очистки истории
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    if (clearHistoryBtn) {
+        clearHistoryBtn.onclick = () => {
+            if (confirm('🗑️ Очистить историю прослушивания?')) {
+                trackHistory = [];
+                localStorage.setItem('trackHistory', JSON.stringify([]));
+                renderTrackHistory();
+                showToast('🕘 История очищена', 'info');
+            }
+        };
+    }
+    
+    renderTrackHistory(); // первичный рендер
+}, 100);
 }
     
 function updateGreeting() {
@@ -7209,6 +7449,7 @@ async function updateHomeContent() {
     } catch (e) {
         console.log('Ошибка получения трека:', e);
     }
+    renderTrackHistory();
 }
     
     // Функции фонового плеера
@@ -7575,6 +7816,77 @@ if (clearStatsBtn) {
 }, 500);
 });
 
+// ============================================================
+// ИСТОРИЯ ПРОСЛУШИВАНИЯ
+// ============================================================
+function renderTrackHistory(limit = 15) {
+    const container = document.getElementById('historyContainer');
+    if (!container) return;
+
+    // trackHistory — глобальный массив { title, artist, timestamp, service, url }
+    if (!Array.isArray(trackHistory) || trackHistory.length === 0) {
+        container.innerHTML = `
+            <div style="font-size: 12px; color: var(--text-secondary); opacity: 0.6; padding: 10px 0; text-align: center;">
+                🎵 Пока пусто — включи музыку
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = trackHistory
+        .slice(0, limit)
+        .map((item, idx) => {
+            const time = new Date(item.timestamp);
+            const now = new Date();
+            const diffMs = now - time;
+            const diffMin = Math.floor(diffMs / 60000);
+            const diffHour = Math.floor(diffMs / 3600000);
+            const diffDay = Math.floor(diffMs / 86400000);
+
+            let timeLabel;
+            if (diffMin < 1) timeLabel = 'только что';
+            else if (diffMin < 60) timeLabel = `${diffMin} мин назад`;
+            else if (diffHour < 24) timeLabel = `${diffHour} ч назад`;
+            else if (diffDay === 1) timeLabel = 'вчера';
+            else if (diffDay < 7) timeLabel = `${diffDay} дн назад`;
+            else timeLabel = time.toLocaleDateString('ru');
+
+            // 🆕 Кнопка "Поделиться" / переход
+            const shareBtn = item.url
+                ? `<button class="history-share-btn" data-idx="${idx}" data-url="${escapeHtml(item.url)}" title="Открыть трек">🔗</button>`
+                : '';
+
+            return `
+                <div class="history-item">
+                    <div class="history-item-icon">🎵</div>
+                    <div class="history-item-info">
+                        <div class="history-item-title">${escapeHtml(item.title || 'Без названия')}</div>
+                        <div class="history-item-artist">${escapeHtml(item.artist || 'Неизвестен')}</div>
+                    </div>
+                    <div class="history-item-time">${timeLabel}</div>
+                    ${shareBtn}
+                </div>
+            `;
+        })
+        .join('');
+
+    // 🆕 Обработчик клика по "Поделиться"
+container.querySelectorAll('.history-share-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const url = btn.dataset.url;
+        if (!url) return;
+        
+        // Добавляем префикс и открываем внутри MusicHub
+        const musichubUrl = url.startsWith('musichub://') ? url : `musichub://${url}`;
+        window.electronAPI.openMusichubUrl(musichubUrl);
+    });
+});
+
+}
+
+// Обновляем историю при открытии домашней страницы
+// (внутри updateHomeContent в конце функции добавь вызов)
 
 async function updateStatsUI() {
     if (typeof getTopArtistsByTime !== 'function') return;
@@ -7947,7 +8259,7 @@ function fallbackVolumeControl() {
 
 // Установка громкости
 function setGlobalVolume(volume) {
-    currentGlobalVolume = Math.max(0, Math.min(1, volume));
+    currentGlobalVolume = Math.max(MIN_VOLUME_PERCENT / 100, Math.min(1, volume));
     
     if (globalGainNode && isVolumeControlled) {
         globalGainNode.gain.value = currentGlobalVolume;
@@ -10833,112 +11145,66 @@ setTimeout(connectMediaStatus, 2000);
 // ОПРЕДЕЛЕНИЕ PLAY/PAUSE ПО АУДИОДАННЫМ ОТ C#
 // ============================================================
 
-let audioWs = null;
-let audioConnected = false;
-let audioPlaying = false;
-let silenceCounter = 0;
-const SILENCE_THRESHOLD = 5; // 5 тихих пакетов = пауза
-let lastAudioTime = Date.now();
+function getPacketPeak(buffer) {
+    if (buffer.byteLength <= 4) return 0;
+    const pcmLen = new DataView(buffer).getInt32(0, true);
+    if (pcmLen <= 4) return 0;
+    const count = Math.min(pcmLen >> 1, (buffer.byteLength - 4) >> 1);
+    const samples = new Int16Array(buffer, 4, count);
+    let peak = 0;
+    for (let i = 0; i < samples.length; i++) {
+        const v = samples[i] < 0 ? -samples[i] : samples[i];
+        if (v > peak) peak = v;
+    }
+    return peak;
+}
 
 function connectToAudioStream() {
     try {
         audioWs = new WebSocket('ws://localhost:9876/audio-stream');
         audioWs.binaryType = 'arraybuffer';
-        
+
         audioWs.onopen = () => {
             console.log('✅ Подключен к аудиопотоку C#');
             audioConnected = true;
-            silenceCounter = 0;
+            audioGotPackets = false;
+            audioSince = Date.now();
         };
-        
+
         audioWs.onmessage = (event) => {
-            // === АНАЛИЗИРУЕМ АУДИОДАННЫЕ ===
-            if (event.data instanceof ArrayBuffer) {
-                // Есть аудиоданные → звук идёт
-                const buffer = event.data;
-                if (buffer.byteLength > 4) { // Минимальный размер пакета
-                    // Проверяем, есть ли реальные данные (не тишина)
-                    const dataView = new DataView(buffer);
-                    const pcmLen = dataView.getInt32(0, true);
-                    
-                    if (pcmLen > 4) {
-                        // Проверяем громкость (быстрый анализ)
-                        const samples = new Int16Array(buffer, 4, Math.min(pcmLen / 2, 100));
-                        let maxSample = 0;
-                        for (let i = 0; i < samples.length; i++) {
-                            const val = Math.abs(samples[i]);
-                            if (val > maxSample) maxSample = val;
-                        }
-                        
-                        // Если есть звук (громкость выше порога)
-                        if (maxSample > 100) { // Порог тишины
-                            silenceCounter = 0;
-                            if (!audioPlaying) {
-                                audioPlaying = true;
-                                onPlayStateChanged(true);
-                            }
-                            lastAudioTime = Date.now();
-                            return;
-                        }
-                    }
+            if (!(event.data instanceof ArrayBuffer)) return;
+            audioGotPackets = true;
+            if (getPacketPeak(event.data) > AUDIO_SOUND_PEAK) {
+                lastSoundAt = Date.now();
+                if (!audioPlaying) {
+                    audioPlaying = true;
+                    recheckPlayState();   // звук вернулся — снимаем «паузу по тишине»
                 }
             }
-            
-            // Если дошли сюда — звука нет или тишина
-            silenceCounter++;
-            if (silenceCounter >= SILENCE_THRESHOLD && audioPlaying) {
-                audioPlaying = false;
-                onPlayStateChanged(false);
-            }
         };
-        
+
         audioWs.onclose = () => {
             console.log('❌ Отключен от аудиопотока C#');
             audioConnected = false;
+            audioGotPackets = false;
+            audioPlaying = false;
+            recheckPlayState();           // потока нет — верим системной сессии
             setTimeout(connectToAudioStream, 3000);
         };
-        
-        audioWs.onerror = () => {
-            // Ошибка соединения — пробуем переподключиться
-            setTimeout(connectToAudioStream, 5000);
-        };
-        
+
+        audioWs.onerror = () => { /* за ошибкой всегда идёт onclose, он и переподключит */ };
     } catch (e) {
         console.log('⚠️ Ошибка подключения к аудиопотоку:', e);
         setTimeout(connectToAudioStream, 5000);
     }
 }
 
-// Обработчик изменения состояния Play/Pause
-function onPlayStateChanged(isPlaying) {
-    if (isPlaying === isMediaPlaying) return; // Не изменилось
-    
-    isMediaPlaying = isPlaying;
-    console.log(`🎵 ${isPlaying ? '▶️ PLAY' : '⏸️ PAUSE'} (определено по звуку)`);
-    
-    // Обновляем UI
-    updatePlayButton(isPlaying);
-    
-    // Отправляем на мобильный сервер
-    if (window.electronAPI && window.electronAPI.sendMobileStatus) {
-        window.electronAPI.sendMobileStatus({
-            isPlaying: isPlaying
-        });
-    }
-
-    if (window.electronAPI && window.electronAPI.playerStateChanged) {
-    window.electronAPI.playerStateChanged(isPlaying);
-    }
-    
-    // Обновляем индикатор звука
-    updateSoundIndicator(isPlaying);
-    
-
-    if (window.electronAPI && window.electronAPI.playerStateChanged) {
-        window.electronAPI.playerStateChanged(isPlaying);
-    }
-    
-}
+// Тишина приходит не пакетом, а его отсутствием/нулями — поэтому проверяем по таймеру
+setInterval(() => {
+    if (audioPlaying && Date.now() - lastSoundAt > AUDIO_SILENCE_MS) audioPlaying = false;
+    recheckPlayState();
+}, 500);
+setTimeout(connectToAudioStream, 2500);
 
 // Индикатор звука в UI
 function updateSoundIndicator(isPlaying) {
@@ -11845,7 +12111,7 @@ async function executeAICommands(commands) {
                     updateVolumeUI(volUp);
                     break;
                 case 'volume_down':
-                    const volDown = Math.max(0, currentMediaVolume - 10);
+                    const volDown = Math.max(MIN_VOLUME_PERCENT, currentMediaVolume - 10);
                     result = await setMediaVolume(volDown);
                     updateVolumeUI(volDown);
                     break;
@@ -11854,8 +12120,8 @@ async function executeAICommands(commands) {
                     updateVolumeUI(cmd.value);
                     break;
                 case 'mute':
-                    result = await setMediaVolume(0);
-                    updateVolumeUI(0);
+                    result = await setMediaVolume(MIN_VOLUME_PERCENT);
+                    updateVolumeUI(MIN_VOLUME_PERCENT);
                     break;
                 case 'unmute':
                     const savedVol = parseInt(localStorage.getItem('mediaVolume')) || 50;
@@ -11880,6 +12146,7 @@ async function executeAICommands(commands) {
 
 
 function updateVolumeUI(percent) {
+    percent = clampVolumePercent(percent);
     const slider = document.getElementById('homeVolumeSlider');
     const display = document.getElementById('homeVolumeDisplay');
     if (slider) slider.value = percent;
@@ -12439,6 +12706,7 @@ let volumeSliderVisible = false;
 
 // Функция синхронизации громкости между всеми элементами
 function syncVolumeUI(percent) {
+    percent = clampVolumePercent(percent);
     // Обновляем слайдер в тайтлбаре
     const titlebarSlider = document.getElementById('volumeSlider');
     const titlebarPercent = document.getElementById('volumePercent');
@@ -13400,7 +13668,7 @@ const volumeControl = new VolumeManager();
 // Функция для удобного вызова
 async function setMusicHubVolume(volume) {
     // volume от 0 до 1 (0.5 = 50%)
-    const success = await window.electronAPI.setMusicHubVolume(volume);
+    const success = await window.electronAPI.setMusicHubVolume(Math.max(MIN_VOLUME_PERCENT / 100, Math.min(1, Number(volume) || 0)));
     
 
 }
@@ -13422,9 +13690,9 @@ setTimeout(() => {
 
 
 // Примеры использования:
-setMusicHubVolume(0.5); // 50%
-setMusicHubVolume(0.3); // 30%
-setMusicHubVolume(0);   // Выключить звук
+// (примеры отключены: они реально выполнялись при старте, а последний ставил громкость в 0)
+// setMusicHubVolume(0.5); // 50%
+// setMusicHubVolume(0.3); // 30%
 
 // Можно привязать к кнопкам
 document.getElementById('musicVolumeUp')?.addEventListener('click', () => {

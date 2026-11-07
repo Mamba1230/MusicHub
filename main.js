@@ -23,7 +23,7 @@ let authProcess = null;
 let authRestartCount = 0;
 const MAX_RESTARTS = 5;
 
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.6.5';
 
 // Константы
 const CHROME_STORE_API = 'https://clients2.google.com/service/update2/crx';
@@ -3231,6 +3231,8 @@ function startMediaWatcher() {
     }
     console.log('✅ Starting MediaInfoWatcher:', exePath);
 
+    const appAumid = app.isPackaged ? 'com.musichub.app' : 'electron';
+    
     const child = spawn(exePath, [String(process.pid)], { windowsHide: true });
     mediaWatcherProcess = child;
 
@@ -3301,6 +3303,11 @@ ipcMain.on('set-all-webviews-volume', (event, volume) => {
     setAllWebviewsVolume(volume);
 });
 
+ipcMain.on('open-musichub-url', (event, url) => {
+    if (win && !win.isDestroyed()) {
+        win.webContents.send('open-external-url', url);
+    }
+});
 
 function getMediaFromFiles() {
     if (!mediaState.title) return null;
@@ -3325,7 +3332,8 @@ ipcMain.on('set-master-volume', (event, volume) => {
 
 ipcMain.handle('set-system-volume', async (event, volumePercent) => {
     if (require('fs').existsSync(nircmdPath)) {
-        const value = Math.round(volumePercent * 655.35); // 0-65535
+        const safePercent = Math.max(1, Math.min(100, Number(volumePercent) || 1)); // не ниже 1%
+        const value = Math.round(safePercent * 655.35); // 0-65535
         exec(`"${nircmdPath}" changesysvolume ${value}`, (err, stdout, stderr) => {
             if (err) console.log('Ошибка nircmd:', err);
         });

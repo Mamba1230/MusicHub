@@ -88,7 +88,8 @@ const api = {
     getCustomStores: () => ipcRenderer.invoke('get-custom-stores'),
     addCustomStore: (url) => ipcRenderer.invoke('add-custom-store', url),
     removeCustomStore: (index) => ipcRenderer.invoke('remove-custom-store', index),
-
+    openMusichubUrl: (url) => ipcRenderer.send('open-musichub-url', url),
+    
     // Tray controls
     toggleTrayControls: (enabled) => ipcRenderer.send('toggle-tray-controls', enabled),
     playerStateChanged: (isPlaying) => ipcRenderer.send('player-state-changed', isPlaying),
@@ -119,7 +120,7 @@ const api = {
         return fetch('http://localhost:9876/set-volume', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ volume: volume })
+            body: JSON.stringify({ volume: Math.max(0.01, Math.min(1, Number(volume) || 0)) })
         })
         .then(response => response.json())
         .then(data => {
