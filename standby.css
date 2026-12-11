@@ -1,0 +1,356 @@
+/* ============================================================
+   РЕЖИМ ОЖИДАНИЯ (standby)
+   - интерфейс уходит в тень, остаётся визуализация с bloom
+   - курсор в окне открывает «зону раскрытия» вокруг мыши
+   - долго держишь мышь / трясёшь ей -> приложение просыпается
+   - звук пропал -> визуализация и строка названия сразу исчезают,
+     вернулся -> проявляются с небольшой задержкой (опция)
+   Включается классом body.standby (см. standby.js)
+   ============================================================ */
+
+@font-face {
+    font-family: 'MH Raleway';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/raleway-cyrillic-wght-normal.woff2') format('woff2-variations'),
+         url('fonts/raleway-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'MH Raleway';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/raleway-latin-wght-normal.woff2') format('woff2-variations'),
+         url('fonts/raleway-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+                   U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+body {
+    /* Цвет, в который «растворяются» края webview, тайтлбар и сайдбар */
+    --standby-edge: var(--bg-secondary);
+    --standby-ease: cubic-bezier(.22, 1, .36, 1);
+    --standby-dur: .9s;
+}
+
+/* ---------- Фон: тайтлбар и сайдбар становятся одним цветом ---------- */
+#titlebar,
+.sidebar,
+.content {
+    transition: background-color var(--standby-dur) ease,
+                border-color var(--standby-dur) ease,
+                backdrop-filter var(--standby-dur) ease;
+}
+
+body.standby #titlebar {
+    background: var(--standby-edge);
+    border-bottom-color: transparent;
+}
+
+body.standby .sidebar {
+    background: var(--standby-edge);
+    border-right-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+body.standby .sidebar::after,
+body.standby .sidebar-resizer {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.standby .content {
+    background: var(--standby-edge);
+}
+
+/* ---------- Скрываемые элементы (помечаются JS атрибутом data-sb) ----------
+   Уход и приход сделаны keyframes-анимациями, а не transition:
+   у кнопок уже есть свои transition (hover и т.д.), их трогать нельзя. */
+[data-sb="top"]  { --sb-dx: 0px;   --sb-dy: -10px; }
+[data-sb="side"] { --sb-dx: -16px; --sb-dy: 0px; }
+
+@keyframes standby-item-out {
+    from { opacity: 1; transform: none; visibility: visible; }
+    to   { opacity: 0; transform: translate(var(--sb-dx), var(--sb-dy)) scale(.86); visibility: hidden; }
+}
+
+@keyframes standby-item-in {
+    from { opacity: 0; transform: translate(var(--sb-dx), var(--sb-dy)) scale(.86); visibility: visible; }
+    to   { opacity: 1; transform: none; visibility: visible; }
+}
+
+body.standby [data-sb] {
+    animation: standby-item-out .5s cubic-bezier(.4, 0, .2, 1) both;
+    animation-delay: calc(var(--i, 0) * 22ms);
+    pointer-events: none !important;
+}
+
+/* Возврат: элементы «строятся» по очереди */
+body.standby-leaving:not(.standby) [data-sb] {
+    animation: standby-item-in .65s var(--standby-ease) both;
+    animation-delay: calc(var(--i, 0) * 55ms + 140ms);
+}
+
+/* Зона раскрытия: после первого раскрытия прозрачностью элементов управляет
+   JS через --peek (0..1, зависит от расстояния до курсора) */
+body.standby.standby-peeked [data-sb] {
+    animation: none;
+    visibility: visible;
+    opacity: var(--peek, 0);
+    transform:
+        translate(calc(var(--sb-dx) * (1 - var(--peek, 0))), calc(var(--sb-dy) * (1 - var(--peek, 0))))
+        scale(calc(.86 + .14 * var(--peek, 0)));
+    transition: opacity .22s ease-out, transform .22s ease-out !important;
+}
+
+/* ---------- Сайдбар: визуализация выходит за его рамки ---------- */
+body.standby .sidebar,
+body.standby-leaving .sidebar {
+    overflow: visible;          /* иначе рамка сайдбара обрежет свечение */
+}
+
+body.standby .visualizer-container {
+    position: absolute;
+    left: 0;
+    width: min(320px, calc(100vw - 24px));
+    top: 50%;
+    height: min(calc(100% - 100px), 600px);   /* снизу место под бегущую строку */
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 0;
+    z-index: 12;
+    pointer-events: none;
+    /* Проявление после тишины */
+    transition: opacity 1s ease, filter 1s ease;
+}
+
+body.standby #visualizer {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    transition: none;
+    /* никакой подложки/полоски — рисунок парит сам по себе */
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    -webkit-mask-image: none;
+            mask-image: none;
+    /* bloom: слои свечения от близкого к рассеянному */
+    filter:
+        saturate(1.25)
+        drop-shadow(0 0 4px  var(--accent-color))
+        drop-shadow(0 0 16px var(--accent-color))
+        drop-shadow(0 0 44px var(--accent-color))
+        drop-shadow(0 0 90px var(--accent-color));
+    filter:
+        saturate(1.25)
+        drop-shadow(0 0 4px  color-mix(in srgb, var(--accent-color) 95%, transparent))
+        drop-shadow(0 0 16px color-mix(in srgb, var(--accent-color) 75%, transparent))
+        drop-shadow(0 0 44px color-mix(in srgb, var(--accent-color) 55%, transparent))
+        drop-shadow(0 0 90px color-mix(in srgb, var(--accent-color) 35%, transparent));
+}
+
+body.standby #gifOverlay {
+    border-radius: 0;
+}
+
+body.standby .viz-expand-btn {
+    display: none;
+}
+
+/* Тишина: визуализация исчезает быстро */
+body.standby.standby-fog .visualizer-container {
+    opacity: 0;
+    filter: blur(22px);
+    transition: opacity .22s ease-out, filter .22s ease-out;
+}
+
+/* ---------- Webview: «окошко» ---------- */
+body.standby webview.active {
+    transform: scale(.955);
+    transition: transform var(--standby-dur) var(--standby-ease), opacity .4s ease;
+}
+
+/* Пока открыта зона раскрытия, окошко «подплывает» к нормальному размеру */
+body.standby.standby-peeking webview.active {
+    transform: scale(1);
+}
+
+/* Слои поверх webview.
+   --pr  : радиус зоны раскрытия, --vx/--vy : центр зоны (JS обновляет на лету)
+   Маска: (края по горизонтали ИЛИ вертикали) И (вне зоны раскрытия) */
+#standbyVeil,
+#standbyVeil-vignette {
+    --pr: 0px;
+    --vx: -999px;
+    --vy: -999px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--standby-left, 60px);
+    pointer-events: none;
+    opacity: 0;
+}
+
+#standbyVeil {
+    z-index: 5;
+    overflow: hidden;
+    -webkit-backdrop-filter: blur(0px);
+            backdrop-filter: blur(0px);
+    -webkit-mask-image:
+        radial-gradient(circle at var(--vx) var(--vy), transparent calc(var(--pr) * .62), #000 var(--pr)),
+        linear-gradient(to right,  #000 0, transparent 24%, transparent 76%, #000 100%),
+        linear-gradient(to bottom, #000 0, transparent 24%, transparent 76%, #000 100%);
+    -webkit-mask-composite: source-in, source-over, source-over;
+            mask-image:
+        radial-gradient(circle at var(--vx) var(--vy), transparent calc(var(--pr) * .62), #000 var(--pr)),
+        linear-gradient(to right,  #000 0, transparent 24%, transparent 76%, #000 100%),
+        linear-gradient(to bottom, #000 0, transparent 24%, transparent 76%, #000 100%);
+            mask-composite: intersect, add, add;
+    transition: opacity var(--standby-dur) ease,
+                backdrop-filter var(--standby-dur) ease,
+                -webkit-backdrop-filter var(--standby-dur) ease;
+}
+
+/* Виньетка цвета фона + лёгкое затемнение всего окна.
+   Слева плотнее, чтобы слиться с сайдбаром. */
+#standbyVeil-vignette {
+    z-index: 6;
+    background: color-mix(in srgb, var(--standby-edge) 24%, transparent);
+    box-shadow:
+        inset 0 0 60px 34px var(--standby-edge),
+        inset 0 0 150px 70px var(--standby-edge),
+        inset 90px 0 90px -20px var(--standby-edge);
+    -webkit-mask-image: radial-gradient(circle at var(--vx) var(--vy), transparent calc(var(--pr) * .62), #000 var(--pr));
+            mask-image: radial-gradient(circle at var(--vx) var(--vy), transparent calc(var(--pr) * .62), #000 var(--pr));
+    transition: opacity var(--standby-dur) ease;
+}
+
+body.standby #standbyVeil {
+    opacity: 1;
+    -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+}
+
+body.standby #standbyVeil-vignette {
+    opacity: 1;
+}
+
+/* ---------- Бегущая строка с названием ---------- */
+#standbyTicker {
+    position: absolute;
+    left: 0;                 /* на всю ширину, поверх сайдбара */
+    right: 0;
+    bottom: 18px;
+    height: 24px;
+    z-index: 11;             /* выше .sidebar (10) */
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(0px);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+    transition: opacity .6s ease, filter .6s ease;
+}
+
+body.standby.standby-ticker #standbyTicker {
+    opacity: 1;
+    transition: opacity 1.1s ease .35s, filter 1.1s ease .35s;
+}
+
+body.standby.standby-fog #standbyTicker {
+    opacity: 0;
+    filter: blur(10px);
+    transition: opacity .22s ease-out, filter .22s ease-out;
+}
+
+#standbyTicker .st-track {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    white-space: nowrap;
+    will-change: transform;
+}
+
+#standbyTicker .st-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .9em;
+    padding-right: 4.5em;
+    font-family: 'MH Raleway', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+    font-size: 13px;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-shadow:
+        0 0 12px color-mix(in srgb, var(--accent-color) 55%, transparent),
+        0 0 28px color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+
+#standbyTicker .st-artist { font-weight: 600; opacity: .92; }
+#standbyTicker .st-sep    { font-weight: 200; opacity: .5; }
+#standbyTicker .st-title  { font-weight: 300; opacity: .8; }
+
+#standbyTicker .st-item::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    margin-left: 3em;
+    border-radius: 50%;
+    background: var(--accent-color);
+    opacity: .7;
+    box-shadow: 0 0 10px var(--accent-color);
+}
+
+/* Заход справа, потом бесконечный круг */
+#standbyTicker.run .st-track {
+    animation:
+        st-intro var(--st-intro, 8s) linear both,
+        st-loop  var(--st-loop, 20s) linear var(--st-intro, 8s) infinite;
+}
+
+#standbyTicker.run.filled .st-track {
+    animation: st-loop var(--st-loop, 20s) linear infinite;
+}
+
+@keyframes st-intro {
+    from { transform: translateX(var(--st-w, 800px)); }
+    to   { transform: translateX(0); }
+}
+
+@keyframes st-loop {
+    from { transform: translateX(0); }
+    to   { transform: translateX(calc(var(--st-cycle, 600px) * -1)); }
+}
+
+/* ---------- Фоновые «процессы» ---------- */
+#particle-bg {
+    transition: opacity var(--standby-dur) ease;
+}
+
+body.standby #particle-bg {
+    opacity: 0;
+}
+
+body.standby .effect-layer,
+body.standby .eq-bar {
+    animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body { --standby-dur: .01s; }
+    body.standby [data-sb],
+    body.standby-leaving:not(.standby) [data-sb] {
+        animation-duration: .01s;
+        animation-delay: 0s;
+    }
+    #standbyTicker.run .st-track,
+    #standbyTicker.run.filled .st-track { animation: none; }
+}

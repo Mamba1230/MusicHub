@@ -1,10 +1,11 @@
 <!-- index.html -->
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
     <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js"></script>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="standby.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 <body class="dark-theme">
@@ -38,7 +39,7 @@
         <img id="splashGif" style="max-width: 200px; max-height: 200px; display: none; border-radius: 20px;">
     </div>
     <div class="splash-title" style="font-size: 28px; font-weight: 600; margin-bottom: 10px;">MusicHub</div>
-    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.6.5</div>
+    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.7.0</div>
     <div class="splash-tip" id="splashTip" style="font-size: 14px; color: var(--text-secondary); max-width: 400px; text-align: center; padding: 0 20px; margin-bottom: 20px;"></div>
     <div class="splash-progress" style="width: 300px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
         <div class="splash-progress-bar" style="width: 0%; height: 100%; background: var(--accent-color); transition: width 0.1s linear;"></div>
@@ -66,9 +67,9 @@
 
         <!-- Кнопки навигации -->
         <div class="nav-buttons">
-            <button class="nav-circle" onclick="goBack()" title="Назад">◀</button>
-            <button class="nav-circle" onclick="goForward()" title="Вперёд">▶</button>
-            <button class="nav-circle" onclick="reloadPage()" title="Обновить">↻</button>
+            <button data-i18n-title="ui.nazad_2" class="nav-circle" onclick="goBack()" title="Назад"><i class="ic ic-chevron-left"></i></button>
+            <button data-i18n-title="ui.vpered" class="nav-circle" onclick="goForward()" title="Вперёд"><i class="ic ic-chevron-right"></i></button>
+            <button data-i18n-title="ui.obnovit" class="nav-circle" onclick="reloadPage()" title="Обновить"><i class="ic ic-reload"></i></button>
         </div>
         
         <!-- URL бар - динамический -->
@@ -83,7 +84,7 @@
 <div class="extensions-bar">
     <!-- Громкость -->
     <div class="volume-control" id="volumeControl">
-        <div class="volume-icon" id="volumeIcon" title="Наведите для регулировки громкости">🔊</div>
+        <div data-i18n-title="ui.navedite_dlya_regulirovki_gromkosti" class="volume-icon" id="volumeIcon" title="Наведите для регулировки громкости"><i class="ic ic-volume"></i></div>
         <div class="volume-slider-container" id="volumeSliderContainer">
             <div style="display: flex; align-items: center; gap: 8px; min-width: 120px;">
                 <input type="range" id="volumeSlider" min="1" max="100" value="100" class="volume-slider">
@@ -93,14 +94,14 @@
     </div>
     
     <!-- Кнопка расширений -->
-    <button class="ext-btn" id="extensionsPanelBtn" title="Расширения и плагины">🔌</button>
+    <button data-i18n-title="ui.rasshireniya_i_plaginy" class="ext-btn" id="extensionsPanelBtn" title="Расширения и плагины"><i class="ic ic-plug"></i></button>
     
     <!-- Панель расширений (обложка + плагины) -->
     <div id="extensionsPanel">
     <!-- Заголовок панели -->
     <div class="ext-panel-header">
-        <span class="ext-panel-title">🎵 Панель</span>
-        <button id="closeExtensionsPanelBtn" class="ext-panel-close" title="Закрыть">✕</button>
+        <span class="ext-panel-title"><i class="ic ic-music"></i><span data-i18n="ui.panel">Панель</span></span>
+        <button data-i18n-title="ui.zakryt" id="closeExtensionsPanelBtn" class="ext-panel-close" title="Закрыть"><i class="ic ic-close"></i></button>
     </div>
 
     <!-- Сейчас играет (обложка + трек) -->
@@ -118,15 +119,15 @@
     <!-- Плагины -->
     <div class="ext-section">
         <div class="ext-section-header">
-            <span class="ext-section-title">🔌 Плагины</span>
+            <span class="ext-section-title"><i class="ic ic-plug"></i><span data-i18n="ui.plaginy">Плагины</span></span>
             <span id="pluginCountBadge" class="ext-badge">0</span>
         </div>
 
         <div id="extensionsList" class="extensions-list">
             <div class="ext-empty">
-                <div class="ext-empty-icon">📦</div>
-                <div class="ext-empty-text">Нет установленных плагинов</div>
-                <div class="ext-empty-hint">Откройте магазин, чтобы установить</div>
+                <div class="ext-empty-icon"><i class="ic ic-box"></i></div>
+                <div data-i18n="ui.net_ustanovlennyh_plaginov" class="ext-empty-text">Нет установленных плагинов</div>
+                <div data-i18n="ui.otkroyte_magazin_chtoby_ustanovit" class="ext-empty-hint">Откройте магазин, чтобы установить</div>
             </div>
         </div>
     </div>
@@ -134,10 +135,10 @@
     <!-- Кнопки действий -->
     <div class="ext-actions">
         <button id="pluginStoreBtn" class="ext-action-btn ext-action-store">
-            <span>🛒</span> Магазин плагинов
+            <span><i class="ic ic-cart"></i></span> <span data-i18n="ui.magazin_plaginov">Магазин плагинов</span>
         </button>
-        <button id="refreshPluginsBtn" class="ext-action-btn ext-action-refresh" title="Обновить список">
-            <span>🔄</span>
+        <button data-i18n-title="ui.obnovit_spisok" id="refreshPluginsBtn" class="ext-action-btn ext-action-refresh" title="Обновить список">
+            <span><i class="ic ic-reload"></i></span>
         </button>
     </div>
 </div>
@@ -161,18 +162,18 @@
     <button class="viz-expand-btn" onclick="expandVisualizer()">⤢</button>
 </div>
 
-            <button class="util-btn" id="miniBtn" onclick="toggleMini(this)">📌</button>
-            <button class="util-btn" id="settingsBtn">⚙</button>
-            <button class="util-btn" id="adaptiveVolumeBtn" title="Адаптивная громкость">🎤</button>
-            <button class="util-btn" id="hoverClickBtn" title="Наведи и кликни (hover-активация)">🖱️</button>
-            <button class="util-btn" id="chatBtn">💬</button>
+            <button class="util-btn" id="miniBtn" onclick="toggleMini(this)"><i class="ic ic-pin"></i></button>
+            <button class="util-btn" id="settingsBtn"><i class="ic ic-gear"></i></button>
+            <button data-i18n-title="ui.adaptivnaya_gromkost_2" class="util-btn" id="adaptiveVolumeBtn" title="Адаптивная громкость"><i class="ic ic-mic"></i></button>
+            <button data-i18n-title="ui.navedi_i_klikni_hover_aktivaciya" class="util-btn" id="hoverClickBtn" title="Наведи и кликни (hover-активация)"><i class="ic ic-mouse"></i></button>
+            <button class="util-btn" id="chatBtn"><i class="ic ic-chat"></i></button>
         </div>
 <div class="content" id="content">
     <div id="webviewLoader" class="webview-loader">
         <div class="loader-content">
             <div class="loader-logo">M</div>
             <div class="loader-spinner"></div>
-            <div class="loader-text">Загрузка сервиса...</div>
+            <div data-i18n="ui.zagruzka_servisa" class="loader-text">Загрузка сервиса...</div>
         </div>
     </div>
 </div>
@@ -185,10 +186,10 @@
 <div id="settings-panel">
     <!-- Заголовок -->
     <div class="settings-header">
-        <h3>✨ Настройки MusicHub</h3>
+        <h3><i class="ic ic-sparkles"></i><span data-i18n="ui.nastroyki_musichub">Настройки MusicHub</span></h3>
         <div class="settings-header-actions">
-            <input type="text" id="settingsSearch" placeholder="🔍 Поиск настроек..." class="settings-search">
-            <button class="close-btn" onclick="toggleSettings()">✕</button>
+            <input data-i18n-placeholder="ui.poisk_nastroek" type="text" id="settingsSearch" placeholder="Поиск настроек..." class="settings-search">
+            <button class="close-btn" onclick="toggleSettings()"><i class="ic ic-close"></i></button>
         </div>
     </div>
 
@@ -197,34 +198,34 @@
         <!-- Боковая панель категорий -->
         <nav class="settings-nav">
             <button class="settings-nav-item active" data-tab="appearance">
-                <span class="nav-icon">🎨</span><span class="nav-label">Внешний вид</span>
+                <span class="nav-icon"><i class="ic ic-palette"></i></span><span data-i18n="ui.vneshniy_vid" class="nav-label">Внешний вид</span>
             </button>
             <button class="settings-nav-item" data-tab="startup">
-                <span class="nav-icon">🚀</span><span class="nav-label">Запуск</span>
+                <span class="nav-icon"><i class="ic ic-rocket"></i></span><span data-i18n="ui.zapusk" class="nav-label">Запуск</span>
             </button>
             <button class="settings-nav-item" data-tab="audio">
-                <span class="nav-icon">🎤</span><span class="nav-label">Аудио</span>
+                <span class="nav-icon"><i class="ic ic-mic"></i></span><span data-i18n="ui.audio" class="nav-label">Аудио</span>
             </button>
             <button class="settings-nav-item" data-tab="viz">
-                <span class="nav-icon">🎵</span><span class="nav-label">Визуализация</span>
+                <span class="nav-icon"><i class="ic ic-music"></i></span><span data-i18n="ui.vizualizaciya" class="nav-label">Визуализация</span>
             </button>
             <button class="settings-nav-item" data-tab="services">
-                <span class="nav-icon">🌐</span><span class="nav-label">Сервисы</span>
+                <span class="nav-icon"><i class="ic ic-globe"></i></span><span data-i18n="ui.servisy" class="nav-label">Сервисы</span>
             </button>
             <button class="settings-nav-item" data-tab="plugins">
-                <span class="nav-icon">🔌</span><span class="nav-label">Плагины</span>
+                <span class="nav-icon"><i class="ic ic-plug"></i></span><span data-i18n="ui.plaginy_2" class="nav-label">Плагины</span>
             </button>
             <button class="settings-nav-item" data-tab="integrations">
-                <span class="nav-icon">🔗</span><span class="nav-label">Интеграции</span>
+                <span class="nav-icon"><i class="ic ic-link"></i></span><span data-i18n="ui.integracii" class="nav-label">Интеграции</span>
             </button>
             <button class="settings-nav-item" data-tab="hotkeys">
-                <span class="nav-icon">⌨️</span><span class="nav-label">Горячие клавиши</span>
+                <span class="nav-icon"><i class="ic ic-keyboard"></i></span><span data-i18n="ui.goryachie_klavishi" class="nav-label">Горячие клавиши</span>
             </button>
             <button class="settings-nav-item" data-tab="feedback">
-                <span class="nav-icon">📝</span><span class="nav-label">Обратная связь</span>
+                <span class="nav-icon"><i class="ic ic-pencil"></i></span><span data-i18n="ui.obratnaya_svyaz" class="nav-label">Обратная связь</span>
             </button>
             <button class="settings-nav-item" data-tab="about">
-                <span class="nav-icon">ℹ️</span><span class="nav-label">О программе</span>
+                <span class="nav-icon"><i class="ic ic-info"></i></span><span data-i18n="ui.o_programme" class="nav-label">О программе</span>
             </button>
         </nav>
 
@@ -234,21 +235,21 @@
             <!-- ============ ВНЕШНИЙ ВИД ============ -->
             <section class="settings-tab active" data-tab="appearance">
                 <div class="settings-card">
-                    <div class="card-title">🎨 Внешний вид</div>
+                    <div class="card-title"><i class="ic ic-palette"></i><span data-i18n="ui.vneshniy_vid_2">Внешний вид</span></div>
                     <div class="settings-grid">
                         <div class="setting-item">
-                            <label>Тема</label>
+                            <label data-i18n="ui.tema">Тема</label>
                             <select id="theme-select" onchange="changeThemeWithAnimation(this.value)">
-                                <option value="dark">🌙 Тёмная</option>
-                                <option value="light">☀️ Светлая</option>
+                                <option data-i18n="ui.temnaya" value="dark">Тёмная</option>
+                                <option data-i18n="ui.svetlaya" value="light">Светлая</option>
                             </select>
                         </div>
                         <div class="setting-item">
-                            <label>Акцентный цвет</label>
+                            <label data-i18n="ui.akcentnyy_cvet">Акцентный цвет</label>
                             <input type="color" id="cp" onchange="changeAccentColor(this.value)" value="#1DB954">
                         </div>
                         <div class="setting-item">
-                            <label>Масштаб</label>
+                            <label data-i18n="ui.masshtab">Масштаб</label>
                             <select id="zoom-select" onchange="setZoom(this.value)">
                                 <option value="0.8">80%</option>
                                 <option value="1.0" selected>100%</option>
@@ -256,82 +257,154 @@
                             </select>
                         </div>
                         <div class="setting-item">
-                            <label>Стиль кнопок окна</label>
+                            <label data-i18n="ui.stil_knopok_okna">Стиль кнопок окна</label>
                             <select id="windowButtonsStyle" onchange="changeWindowButtonsStyle(this.value)">
-                                <option value="win">Windows (▢ _ ✕)</option>
-                                <option value="mac">macOS (🔴🟡🟢)</option>
+                                <option value="win">Windows</option>
+                                <option value="mac">macOS</option>
                             </select>
                         </div>
                         <div class="setting-item">
-                            <label>Позиция кнопок</label>
+                            <label data-i18n="ui.poziciya_knopok">Позиция кнопок</label>
                             <select id="windowButtonsPosition" onchange="changeWindowButtonsPosition(this.value)">
-                                <option value="right">Справа</option>
-                                <option value="left">Слева</option>
+                                <option data-i18n="ui.sprava" value="right">Справа</option>
+                                <option data-i18n="ui.sleva" value="left">Слева</option>
                             </select>
                         </div>
                         <div class="setting-item">
-                            <label>Эффект кнопок</label>
+                            <label data-i18n="ui.effekt_knopok">Эффект кнопок</label>
                             <select id="btn-effect" onchange="changeBtnEffect(this.value)">
-                                <option value="pulse">💓 Пульсация</option>
-                                <option value="glow">✨ Свечение</option>
-                                <option value="none">🚫 Нет</option>
+                                <option data-i18n="ui.pulsaciya" value="pulse">Пульсация</option>
+                                <option data-i18n="ui.svechenie" value="glow">Свечение</option>
+                                <option data-i18n="ui.net" value="none">Нет</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">🌈 Цвет</div>
+                    <div class="card-title"><i class="ic ic-globe"></i><span data-i18n="ui.language">Язык / Language</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="autoColorFromArtwork"> 🎨 Авто-цвет из обложки
-                            </label>
-                            <div class="setting-hint">Акцентный цвет подстраивается под текущую обложку</div>
+                            <select id="language-select"></select>
                         </div>
-                        <div class="setting-item full-width">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="simpleGradientCheckbox"> 🌈 Цветной фон под обложку
-                            </label>
-                            <div class="setting-hint">Фон будет подсвечиваться цветом обложки</div>
+                        <div class="setting-item full-width language-actions">
+                            <button class="btn-secondary" id="openLocalesBtn"><i class="ic ic-folder"></i><span data-i18n="ui.open_locales">Папка языков</span></button>
+                            <button class="btn-secondary" id="reloadLocalesBtn"><i class="ic ic-reload"></i><span data-i18n="ui.reload_locales">Перечитать языки</span></button>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">🔊 Звук</div>
+                    <div class="card-title"><i class="ic ic-drop"></i><span data-i18n="ui.cvet">Цвет</span></div>
+                    <div class="settings-grid">
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="autoColorFromArtwork"> <span><i class="ic ic-palette"></i><span data-i18n="ui.avto_cvet_iz_oblozhki">Авто-цвет из обложки</span></span>
+                            </label>
+                            <div data-i18n="ui.akcentnyy_cvet_podstraivaetsya_pod_t" class="setting-hint">Акцентный цвет подстраивается под текущую обложку</div>
+                        </div>
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="simpleGradientCheckbox"> <span><i class="ic ic-drop"></i><span data-i18n="ui.cvetnoy_fon_pod_oblozhku">Цветной фон под обложку</span></span>
+                            </label>
+                            <div data-i18n="ui.fon_budet_podsvechivatsya_cvetom_obl" class="setting-hint">Фон будет подсвечиваться цветом обложки</div>
+                        </div>
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bgCustomCheckbox"> <span data-i18n="ui.bg_custom">Свой цвет фона</span>
+                            </label>
+                            <div data-i18n="ui.bg_custom_hint" class="setting-hint">Заменяет цветной фон под обложку</div>
+                        </div>
+                        <div class="setting-item full-width bg-custom-options" id="bgCustomOptions" style="display:none;">
+                            <div class="bg-custom-pickers">
+                                <div class="setting-item">
+                                    <label data-i18n="ui.bg_color_a">Цвет фона</label>
+                                    <input type="color" id="bgColorA" value="#1a1033">
+                                </div>
+                                <div class="setting-item">
+                                    <label data-i18n="ui.bg_color_b">Второй цвет</label>
+                                    <input type="color" id="bgColorB" value="#0b2a3a">
+                                </div>
+                            </div>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bgAnimCheckbox"> <span data-i18n="ui.bg_animate">Плавно переливаться между цветами</span>
+                            </label>
+                            <div class="bg-period-row" id="bgPeriodRow">
+                                <label data-i18n="ui.bg_period">Время смены</label>
+                                <input type="range" id="bgPeriod" min="6" max="60" step="1" value="14">
+                                <span id="bgPeriodVal">14 с</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="card-title"><i class="ic ic-moon"></i><span data-i18n="ui.rezhim_ozhidaniya">Режим ожидания</span></div>
+                    <div class="settings-grid">
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="standbyEnabled" checked> <span><i class="ic ic-moon"></i><span data-i18n="ui.vklyuchat_avtomaticheski">Включать автоматически</span></span>
+                            </label>
+                            <div data-i18n="ui.kogda_kursor_ushel_iz_okna_interfeys" class="setting-hint">Когда курсор ушёл из окна, интерфейс затемняется, остаётся только визуализация. Наведи мышь — всё вернётся.</div>
+                        </div>
+                        <div class="setting-item">
+                            <label data-i18n="ui.kursor_vne_okna_sek">Курсор вне окна (сек)</label>
+                            <input type="number" id="standbyDelay" min="2" max="600" step="1" value="8">
+                        </div>
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="standbyOnlyPlaying" checked> <span><i class="ic ic-music"></i><span data-i18n="ui.tolko_poka_igraet_muzyka">Только пока играет музыка</span></span>
+                            </label>
+                        </div>
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="standbyIdleEnabled"> <span><i class="ic ic-mouse"></i><span data-i18n="ui.takzhe_pri_bezdeystvii_myshi_vnutri">Также при бездействии мыши внутри окна</span></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label data-i18n="ui.bezdeystvie_sek">Бездействие (сек)</label>
+                            <input type="number" id="standbyIdleDelay" min="5" max="3600" step="5" value="45">
+                        </div>
+                        <div class="setting-item full-width">
+                            <button id="standbyTestBtn" class="btn-secondary" style="width: 100%;"><i class="ic ic-eye"></i><span data-i18n="ui.poprobovat_seychas">Попробовать сейчас</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="card-title"><i class="ic ic-volume"></i><span data-i18n="ui.zvuk">Звук</span></div>
                     <div class="settings-grid">
                         <div class="setting-item">
-                            <label>Звук переключения</label>
+                            <label data-i18n="ui.zvuk_pereklyucheniya">Звук переключения</label>
                             <select id="sound-select" onchange="changeSound(this.value)">
-                                <option value="off">🔇 Выключен</option>
-                                <option value="beep1" selected>🔊 Короткий писк</option>
-                                <option value="beep2">🔊 Двойной писк</option>
-                                <option value="click">🔊 Щелчок</option>
-                                <option value="whoosh">🔊 Вжух</option>
+                                <option data-i18n="ui.vyklyuchen" value="off">Выключен</option>
+                                <option data-i18n="ui.korotkiy_pisk" value="beep1" selected>Короткий писк</option>
+                                <option data-i18n="ui.dvoynoy_pisk" value="beep2">Двойной писк</option>
+                                <option data-i18n="ui.schelchok" value="click">Щелчок</option>
+                                <option data-i18n="ui.vzhuh" value="whoosh">Вжух</option>
                             </select>
                         </div>
                         <div class="setting-item">
-                            <label>Звук уведомлений</label>
+                            <label data-i18n="ui.zvuk_uvedomleniy">Звук уведомлений</label>
                             <select id="notify-sound-select" onchange="changeNotifySound(this.value)">
-                                <option value="off">🔇 Выключен</option>
-                                <option value="beep1" selected>🔊 Короткий писк</option>
-                                <option value="beep2">🔊 Двойной писк</option>
-                                <option value="click">🔊 Щелчок</option>
-                                <option value="whoosh">🔊 Вжух</option>
+                                <option data-i18n="ui.vyklyuchen" value="off">Выключен</option>
+                                <option data-i18n="ui.korotkiy_pisk" value="beep1" selected>Короткий писк</option>
+                                <option data-i18n="ui.dvoynoy_pisk" value="beep2">Двойной писк</option>
+                                <option data-i18n="ui.schelchok" value="click">Щелчок</option>
+                                <option data-i18n="ui.vzhuh" value="whoosh">Вжух</option>
                             </select>
                         </div>
                         <div class="setting-item full-width">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="showNotificationsCheckbox" checked> 🔔 Показывать уведомления
+                                <input type="checkbox" id="showNotificationsCheckbox" checked> <span><i class="ic ic-bell"></i><span data-i18n="ui.pokazyvat_uvedomleniya">Показывать уведомления</span></span>
                             </label>
-                            <div class="setting-hint">Всплывающие уведомления о смене трека и событиях</div>
+                            <div data-i18n="ui.vsplyvayuschie_uvedomleniya_o_smene" class="setting-hint">Всплывающие уведомления о смене трека и событиях</div>
                         </div>
                         <div class="setting-item full-width">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="showTrayControls"> 🎛️ Кнопки управления в трее
+                                <input type="checkbox" id="showTrayControls"> <span><i class="ic ic-sliders"></i><span data-i18n="ui.knopki_upravleniya_v_tree">Кнопки управления в трее</span></span>
                             </label>
-                            <div class="setting-hint">⏮ ▶/⏸ ⏭ в системном трее Windows. Можно перетащить на панель задач.</div>
+                            <div data-i18n="ui.v_sistemnom_tree_windows_mozhno_pere" class="setting-hint">Кнопки «назад / пауза / вперёд» в системном трее Windows. Можно перетащить на панель задач.</div>
                         </div>
                     </div>
                 </div>
@@ -340,25 +413,25 @@
             <!-- ============ ЗАПУСК ============ -->
             <section class="settings-tab" data-tab="startup">
                 <div class="settings-card">
-                    <div class="card-title">🚀 Запуск приложения</div>
+                    <div class="card-title"><i class="ic ic-rocket"></i><span data-i18n="ui.zapusk_prilozheniya">Запуск приложения</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="startWithSystem"> Запускать с системой
+                                <input type="checkbox" id="startWithSystem"> <span data-i18n="ui.zapuskat_s_sistemoy">Запускать с системой</span>
                             </label>
                         </div>
                         <div class="setting-item full-width">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="startMinimized"> Запускать свёрнутым
+                                <input type="checkbox" id="startMinimized"> <span data-i18n="ui.zapuskat_svernutym">Запускать свёрнутым</span>
                             </label>
                         </div>
                         <div class="setting-item full-width">
-                            <label>При запуске открывать</label>
+                            <label data-i18n="ui.pri_zapuske_otkryvat">При запуске открывать</label>
                             <select id="startupPage">
-                                <option value="last">📱 Последний сервис</option>
-                                <option value="home">🏠 Домашняя страница</option>
+                                <option data-i18n="ui.posledniy_servis" value="last">Последний сервис</option>
+                                <option data-i18n="ui.domashnyaya_stranica" value="home">Домашняя страница</option>
                             </select>
-                            <div class="setting-hint">Домашняя страница показывает текущий трек и управление плеером</div>
+                            <div data-i18n="ui.domashnyaya_stranica_pokazyvaet_teku" class="setting-hint">Домашняя страница показывает текущий трек и управление плеером</div>
                         </div>
                     </div>
                 </div>
@@ -367,74 +440,72 @@
             <!-- ============ АУДИО ============ -->
             <section class="settings-tab" data-tab="audio">
                 <div class="settings-card">
-                    <div class="card-title">🎤 Источник звука</div>
+                    <div class="card-title"><i class="ic ic-mic"></i><span data-i18n="ui.istochnik_zvuka">Источник звука</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
-                            <label>Режим захвата</label>
+                            <label data-i18n="ui.rezhim_zahvata">Режим захвата</label>
                             <select id="audioCaptureMode">
-                                <option value="0">Классический (микрофон)</option>
-                                <option value="1">Системный звук (C# WASAPI)</option>
+                                <option data-i18n="ui.klassicheskiy_mikrofon" value="0">Классический (микрофон)</option>
+                                <option data-i18n="ui.sistemnyy_zvuk_c_wasapi" value="1">Системный звук (C# WASAPI)</option>
                             </select>
-                            <div class="setting-hint">Классический — через выбранный микрофон. Системный — захват всего звука с компьютера.</div>
+                            <div data-i18n="ui.klassicheskiy_cherez_vybrannyy_mikro" class="setting-hint">Классический — через выбранный микрофон. Системный — захват всего звука с компьютера.</div>
                         </div>
                         <div class="setting-item full-width" id="classicDeviceContainer">
-                            <label>Устройство захвата (микрофон)</label>
+                            <label data-i18n="ui.ustroystvo_zahvata_mikrofon">Устройство захвата (микрофон)</label>
                             <select id="audio-device" onchange="selectAudioDevice(this.value)">
-                                <option value="">🔇 Выключено</option>
+                                <option data-i18n="ui.vyklyucheno" value="">Выключено</option>
                             </select>
                         </div>
                         <div class="setting-item full-width" id="modernDeviceContainer" style="display:none;">
-                            <label>Устройство для системного звука</label>
+                            <label data-i18n="ui.ustroystvo_dlya_sistemnogo_zvuka">Устройство для системного звука</label>
                             <select id="audioCaptureDevice">
-                                <option value="">Системное устройство по умолчанию</option>
+                                <option data-i18n="ui.sistemnoe_ustroystvo_po_umolchaniyu" value="">Системное устройство по умолчанию</option>
                             </select>
                         </div>
                         <div class="setting-item full-width">
-                            <div id="audioStatus" style="padding: 8px 12px; border-radius: 6px; background: var(--bg-secondary); font-size: 13px;">
-                                🎤 Классический режим (микрофон)
-                            </div>
+                            <div id="audioStatus" style="padding: 8px 12px; border-radius: 6px; background: var(--bg-secondary); font-size: 13px;"><i class="ic ic-mic"></i><span data-i18n="ui.klassicheskiy_rezhim_mikrofon">Классический режим (микрофон)</span></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">🔊 Адаптивная громкость</div>
+                    <div class="card-title"><i class="ic ic-volume"></i><span data-i18n="ui.adaptivnaya_gromkost">Адаптивная громкость</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="adaptiveVolumeEnabled"> Включить адаптивную громкость
+                                <input type="checkbox" id="adaptiveVolumeEnabled"> <span data-i18n="ui.vklyuchit_adaptivnuyu_gromkost">Включить адаптивную громкость</span>
                             </label>
-                            <div class="setting-hint">При шуме выше порога громкость снижается на указанный процент</div>
+                            <div data-i18n="ui.pri_shume_vyshe_poroga_gromkost_sniz" class="setting-hint">При шуме выше порога громкость снижается на указанный процент</div>
                         </div>
 
                         <div id="adaptiveVolumeSettings" style="display: none; width: 100%;">
                             <div class="setting-item full-width">
-                                <label>🎤 Микрофон для замера шума</label>
+                                <label><i class="ic ic-mic"></i><span data-i18n="ui.mikrofon_dlya_zamera_shuma">Микрофон для замера шума</span></label>
                                 <select id="noiseMicDevice">
-                                    <option value="">-- Выберите микрофон --</option>
+                                    <option data-i18n="ui.vyberite_mikrofon" value="">-- Выберите микрофон --</option>
                                 </select>
                             </div>
                             <div class="settings-grid">
                                 <div class="setting-item">
-                                    <label>📊 Порог шума (10–200)</label>
+                                    <label><i class="ic ic-chart"></i><span data-i18n="ui.porog_shuma_10_200">Порог шума (10–200)</span></label>
                                     <input type="number" id="noiseThreshold" min="10" max="200" step="5" value="60">
                                 </div>
                                 <div class="setting-item">
-                                    <label>🔉 Громкость при шуме (%)</label>
+                                    <label><i class="ic ic-volume-low"></i><span data-i18n="ui.gromkost_pri_shume">Громкость при шуме (%)</span></label>
                                     <input type="number" id="reducedVolumePercent" min="0" max="100" step="5" value="30">
                                 </div>
                                 <div class="setting-item">
-                                    <label>⏱️ Задержка восстановления (сек)</label>
+                                    <label><i class="ic ic-clock"></i><span data-i18n="ui.zaderzhka_vosstanovleniya_sek">Задержка восстановления (сек)</span></label>
                                     <input type="number" id="restoreDelaySec" min="0.5" max="10" step="0.5" value="3">
                                 </div>
                             </div>
                             <div class="setting-item full-width">
                                 <div class="audio-meter-box">
-                                    <div>📊 Уровень шума: <span id="currentNoiseLevel">0</span> / <span id="thresholdDisplay">60</span></div>
+                                    <div><span><i class="ic ic-chart"></i><span data-i18n="ui.uroven_shuma">Уровень шума:</span></span> <span id="currentNoiseLevel">0</span> / <span id="thresholdDisplay">60</span></div>
                                     <div class="audio-meter-track">
                                         <div id="noiseMeterBar"></div>
                                     </div>
-                                    <div>🎚️ Текущая громкость: <span id="currentVolumeDisplay">100</span>%</div>
+                                    <div><span><i class="ic ic-sliders"></i><span data-i18n="ui.tekuschaya_gromkost">Текущая громкость:</span></span> <span id="currentVolumeDisplay">100</span>%</div>
                                     <div id="volumeStatus"></div>
                                 </div>
                             </div>
@@ -446,39 +517,39 @@
             <!-- ============ ВИЗУАЛИЗАЦИЯ ============ -->
             <section class="settings-tab" data-tab="viz">
                 <div class="settings-card">
-                    <div class="card-title">🎵 Визуализация</div>
+                    <div class="card-title"><i class="ic ic-music"></i><span data-i18n="ui.vizualizaciya_2">Визуализация</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
-                            <label>Режим визуализации</label>
+                            <label data-i18n="ui.rezhim_vizualizacii">Режим визуализации</label>
                             <select id="viz-mode" onchange="changeVizMode(this.value)">
-                                <option value="bars">📊 Полоски</option>
-                                <option value="wave">🌊 Волна</option>
-                                <option value="circle">⭕ Круг</option>
-                                <option value="dots">🔴 Точки</option>
-                                <option value="particles">✨ Частицы</option>
-                                <option value="radial">🎯 Радиальный</option>
-                                <option value="galaxy">🌌 Галактика</option>
-                                <option value="aurora">🎆 Северное сияние</option>
-                                <option value="vortex">🌀 Вихрь</option>
-                                <option value="starburst">⭐ Звездный взрыв</option>
-                                <option value="gif">🎞️ GIF анимация</option>
+                                <option data-i18n="ui.poloski" value="bars">Полоски</option>
+                                <option data-i18n="ui.volna" value="wave">Волна</option>
+                                <option data-i18n="ui.krug" value="circle">Круг</option>
+                                <option data-i18n="ui.tochki" value="dots">Точки</option>
+                                <option data-i18n="ui.chasticy" value="particles">Частицы</option>
+                                <option data-i18n="ui.radialnyy" value="radial">Радиальный</option>
+                                <option data-i18n="ui.galaktika" value="galaxy">Галактика</option>
+                                <option data-i18n="ui.severnoe_siyanie" value="aurora">Северное сияние</option>
+                                <option data-i18n="ui.vihr" value="vortex">Вихрь</option>
+                                <option data-i18n="ui.zvezdnyy_vzryv" value="starburst">Звездный взрыв</option>
+                                <option data-i18n="ui.gif_animaciya" value="gif">GIF анимация</option>
                             </select>
                         </div>
                         <div class="setting-item full-width">
-                            <label>Чувствительность</label>
+                            <label data-i18n="ui.chuvstvitelnost">Чувствительность</label>
                             <input type="range" id="viz-sensitivity" min="0.1" max="3" step="0.1" value="1" onchange="setSensitivity(this.value)">
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">🎞️ GIF анимация</div>
+                    <div class="card-title"><i class="ic ic-film"></i><span data-i18n="ui.gif_animaciya">GIF анимация</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <div class="gif-controls">
                                 <input type="file" id="gifFileInput" accept="image/gif">
-                                <button id="previewGifBtn" class="btn-secondary">👁️ Предпросмотр</button>
-                                <button id="clearGifBtn" class="btn-danger">✕ Удалить</button>
+                                <button id="previewGifBtn" class="btn-secondary"><i class="ic ic-eye"></i><span data-i18n="ui.predprosmotr">Предпросмотр</span></button>
+                                <button id="clearGifBtn" class="btn-danger"><i class="ic ic-close"></i><span data-i18n="ui.udalit">Удалить</span></button>
                             </div>
                             <div id="gifPreview" class="gif-preview" style="display: none;">
                                 <img id="gifPreviewImg">
@@ -491,40 +562,40 @@
             <!-- ============ СЕРВИСЫ ============ -->
             <section class="settings-tab" data-tab="services">
                 <div class="settings-card">
-                    <div class="card-title">🎵 Музыкальные сервисы</div>
+                    <div class="card-title"><i class="ic ic-music"></i><span data-i18n="ui.muzykalnye_servisy">Музыкальные сервисы</span></div>
                     <div id="services-list" class="services-list"></div>
-                    <button id="resetServicesBtn" class="btn-danger" style="margin-top: 12px;">🔄 Сбросить до стандартных</button>
+                    <button id="resetServicesBtn" class="btn-danger" style="margin-top: 12px;"><i class="ic ic-reload"></i><span data-i18n="ui.sbrosit_do_standartnyh">Сбросить до стандартных</span></button>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">🌐 Кастомные сайты</div>
+                    <div class="card-title"><i class="ic ic-globe"></i><span data-i18n="ui.kastomnye_sayty">Кастомные сайты</span></div>
                     <div id="customSitesList" class="custom-sites-list"></div>
                     <div class="add-custom-site">
-                        <input type="text" id="newSiteName" placeholder="Название">
+                        <input data-i18n-placeholder="ui.nazvanie" type="text" id="newSiteName" placeholder="Название">
                         <input type="url" id="newSiteUrl" placeholder="https://...">
                     </div>
-                    <button id="addCustomSiteBtn" class="btn-primary add-site-btn">➕ Добавить сайт</button>
+                    <button id="addCustomSiteBtn" class="btn-primary add-site-btn"><i class="ic ic-plus"></i><span data-i18n="ui.dobavit_sayt">Добавить сайт</span></button>
                 </div>
             </section>
 
             <!-- ============ ПЛАГИНЫ ============ -->
             <section class="settings-tab" data-tab="plugins">
                 <div class="settings-card">
-                    <div class="card-title">🔌 Магазины плагинов</div>
+                    <div class="card-title"><i class="ic ic-plug"></i><span data-i18n="ui.magaziny_plaginov">Магазины плагинов</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <div id="customPluginStoresList" class="custom-stores-list"></div>
                             <div class="add-custom-store">
                                 <input type="url" id="newStoreUrl" placeholder="https://raw.githubusercontent.com/...">
-                                <button id="addCustomStoreBtn" class="btn-primary">➕ Добавить</button>
+                                <button id="addCustomStoreBtn" class="btn-primary"><i class="ic ic-plus"></i><span data-i18n="ui.dobavit">Добавить</span></button>
                             </div>
                             <div class="setting-hint">
-                                💡 Добавьте raw-ссылку на plugins.json с вашими плагинами.<br>
-                                Формат: <code>https://raw.githubusercontent.com/пользователь/репозиторий/refs/heads/main/plugins.json</code>
+                                <span><i class="ic ic-bulb"></i><span data-i18n="ui.dobavte_raw_ssylku_na_plugins_json_s">Добавьте raw-ссылку на plugins.json с вашими плагинами.</span></span><br>
+                                <span data-i18n="ui.format">Формат:</span> <code data-i18n="ui.https_raw_githubusercontent_com_polz">https://raw.githubusercontent.com/пользователь/репозиторий/refs/heads/main/plugins.json</code>
                             </div>
                         </div>
                         <div class="setting-item full-width">
-                            <button id="refreshPluginStoresBtn" class="btn-secondary" style="width: 100%;">🔄 Обновить все магазины</button>
+                            <button id="refreshPluginStoresBtn" class="btn-secondary" style="width: 100%;"><i class="ic ic-reload"></i><span data-i18n="ui.obnovit_vse_magaziny">Обновить все магазины</span></button>
                         </div>
                     </div>
                 </div>
@@ -533,79 +604,77 @@
             <!-- ============ ИНТЕГРАЦИИ ============ -->
             <section class="settings-tab" data-tab="integrations">
                 <div class="settings-card">
-                    <div class="card-title">🎮 Discord Rich Presence</div>
+                    <div class="card-title"><i class="ic ic-gamepad"></i>Discord Rich Presence</div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="discordRPCEnabled"> 💬 Показывать статус в Discord
+                                <input type="checkbox" id="discordRPCEnabled"> <span><i class="ic ic-chat"></i><span data-i18n="ui.pokazyvat_status_v_discord">Показывать статус в Discord</span></span>
                             </label>
-                            <div class="setting-hint">Отображает текущий трек и обложку в вашем профиле Discord</div>
+                            <div data-i18n="ui.otobrazhaet_tekuschiy_trek_i_oblozhk" class="setting-hint">Отображает текущий трек и обложку в вашем профиле Discord</div>
                         </div>
                         <div class="setting-item full-width" id="discordRPCStatus" style="display: none;">
-                            <div style="padding: 8px 12px; border-radius: 6px; background: var(--bg-secondary); font-size: 13px; color: #1DB954;">
-                                ✅ Discord RPC активен
-                            </div>
+                            <div style="padding: 8px 12px; border-radius: 6px; background: var(--bg-secondary); font-size: 13px; color: #1DB954;"><i class="ic ic-check"></i><span data-i18n="ui.discord_rpc_aktiven">Discord RPC активен</span></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">📱 Мобильное управление</div>
+                    <div class="card-title"><i class="ic ic-phone"></i><span data-i18n="ui.mobilnoe_upravlenie">Мобильное управление</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                                 <div>
-                                    <div style="font-size: 13px; font-weight: 600;">Управление с телефона</div>
-                                    <div class="setting-hint">Открой QR-код и управляй музыкой с телефона в одной Wi-Fi сети</div>
+                                    <div data-i18n="ui.upravlenie_s_telefona" style="font-size: 13px; font-weight: 600;">Управление с телефона</div>
+                                    <div data-i18n="ui.otkroy_qr_kod_i_upravlyay_muzykoy_s" class="setting-hint">Открой QR-код и управляй музыкой с телефона в одной Wi-Fi сети</div>
                                 </div>
-                                <button id="qrSettingsBtn" class="btn-primary">📱 Показать QR</button>
+                                <button id="qrSettingsBtn" class="btn-primary"><i class="ic ic-phone"></i><span data-i18n="ui.pokazat_qr">Показать QR</span></button>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">🖼️ Обложка трека</div>
+                    <div class="card-title"><i class="ic ic-image"></i><span data-i18n="ui.oblozhka_treka">Обложка трека</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
-                            <button id="openArtworkLinkBtn" class="btn-primary">🌐 Открыть обложку в браузере</button>
+                            <button id="openArtworkLinkBtn" class="btn-primary"><i class="ic ic-globe"></i><span data-i18n="ui.otkryt_oblozhku_v_brauzere">Открыть обложку в браузере</span></button>
                             <div class="setting-hint">
-                                Откроется страница с текущей обложкой: <code id="artworkUrlDisplay">http://127.0.0.1:3456/</code>
+                                <span data-i18n="ui.otkroetsya_stranica_s_tekuschey_oblo">Откроется страница с текущей обложкой:</span> <code id="artworkUrlDisplay">http://127.0.0.1:3456/</code>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-    <div class="card-title">🎬 OBS Оверлей</div>
+    <div class="card-title"><i class="ic ic-film"></i><span data-i18n="ui.obs_overley">OBS Оверлей</span></div>
     <div class="settings-grid">
         <div class="setting-item full-width">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                 <div>
-                    <div style="font-size: 13px; font-weight: 600;">Оверлей для OBS / стрима</div>
-                    <div class="setting-hint">
+                    <div data-i18n="ui.overley_dlya_obs_strima" style="font-size: 13px; font-weight: 600;">Оверлей для OBS / стрима</div>
+                    <div data-i18n="ui.prozrachnaya_kartochka_s_oblozhkoy_n" class="setting-hint">
                         Прозрачная карточка с обложкой, названием и артистом. Работает на том же порту 3456, без новых зависимостей.
                     </div>
                 </div>
-                <button id="overlayCopyBtn" class="btn-primary">📋 Скопировать URL</button>
+                <button id="overlayCopyBtn" class="btn-primary"><i class="ic ic-clipboard"></i><span data-i18n="ui.skopirovat_url">Скопировать URL</span></button>
             </div>
         </div>
 
         <div class="setting-item full-width">
-            <label>Адрес оверлея</label>
+            <label data-i18n="ui.adres_overleya">Адрес оверлея</label>
             <input type="text" id="overlayUrlInput" class="feedback-input"
                    value="http://127.0.0.1:3456/overlay" readonly
                    onclick="this.select()">
             <div class="setting-hint">
-                В OBS: <b>Источники → + → Браузер</b>, вставь этот адрес. Размер, например, 1920×1080. Фон прозрачный.
+                <span data-i18n="ui.v_obs">В OBS:</span> <b data-i18n="ui.istochniki_brauzer">Источники → + → Браузер</b><span data-i18n="ui.vstav_etot_adres_razmer_naprimer_192">, вставь этот адрес. Размер, например, 1920×1080. Фон прозрачный.</span>
             </div>
         </div>
 
         <div class="settings-grid">
             <div class="setting-item">
-                <label>Масштаб (<code>scale</code>)</label>
+                <label><span data-i18n="ui.masshtab_2">Масштаб (</span><code>scale</code>)</label>
                 <select id="overlayScale">
-                    <option value="">По умолчанию (1)</option>
+                    <option data-i18n="ui.po_umolchaniyu_1" value="">По умолчанию (1)</option>
                     <option value="0.5">0.5×</option>
                     <option value="0.75">0.75×</option>
                     <option value="1">1×</option>
@@ -617,29 +686,29 @@
                 </select>
             </div>
             <div class="setting-item">
-                <label>Позиция (<code>pos</code>)</label>
+                <label><span data-i18n="ui.poziciya">Позиция (</span><code>pos</code>)</label>
                 <select id="overlayPos">
-                    <option value="bl">Снизу слева (по умолч.)</option>
-                    <option value="br">Снизу справа</option>
-                    <option value="tl">Сверху слева</option>
-                    <option value="tr">Сверху справа</option>
+                    <option data-i18n="ui.snizu_sleva_po_umolch" value="bl">Снизу слева (по умолч.)</option>
+                    <option data-i18n="ui.snizu_sprava" value="br">Снизу справа</option>
+                    <option data-i18n="ui.sverhu_sleva" value="tl">Сверху слева</option>
+                    <option data-i18n="ui.sverhu_sprava" value="tr">Сверху справа</option>
                 </select>
             </div>
             <div class="setting-item">
-                <label>Скрывать через (<code>show</code>, сек)</label>
-                <input type="number" id="overlayShow" min="0" max="120" step="1" placeholder="Пусто = всегда видно">
-                <div class="setting-hint">0 или пусто — карточка висит постоянно</div>
+                <label><span data-i18n="ui.skryvat_cherez">Скрывать через (</span><code>show</code><span data-i18n="ui.sek">, сек)</span></label>
+                <input data-i18n-placeholder="ui.pusto_vsegda_vidno" type="number" id="overlayShow" min="0" max="120" step="1" placeholder="Пусто = всегда видно">
+                <div data-i18n="ui.0_ili_pusto_kartochka_visit_postoyan" class="setting-hint">0 или пусто — карточка висит постоянно</div>
             </div>
         </div>
 
         <div class="setting-item full-width">
-            <button id="overlayOpenBtn" class="btn-secondary" style="width: 100%;">🌐 Открыть оверлей в браузере</button>
+            <button id="overlayOpenBtn" class="btn-secondary" style="width: 100%;"><i class="ic ic-globe"></i><span data-i18n="ui.otkryt_overley_v_brauzere">Открыть оверлей в браузере</span></button>
         </div>
     </div>
 </div>
 
 <div class="settings-card">
-    <div class="card-title">🔌 Локальный API</div>
+    <div class="card-title"><i class="ic ic-plug"></i><span data-i18n="ui.lokalnyy_api">Локальный API</span></div>
     <div class="settings-grid">
         <div class="setting-item full-width">
             <label>URL</label>
@@ -649,18 +718,18 @@
         <div class="setting-item full-width">
             <label>API Key</label>
             <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="text" id="localApiKey" class="feedback-input" readonly
+                <input data-i18n-placeholder="ui.zagruzka" type="text" id="localApiKey" class="feedback-input" readonly
                        placeholder="Загрузка..." style="flex: 1; font-family: monospace;">
-                <button id="toggleApiKeyBtn" class="btn-secondary" type="button" title="Показать/скрыть">👁</button>
-                <button id="copyApiKeyBtn" class="btn-secondary" type="button" title="Копировать">📋</button>
-                <button id="apiHelpBtn" class="btn-secondary" type="button" title="Помощь по API">❓</button>
+                <button data-i18n-title="ui.pokazat_skryt" id="toggleApiKeyBtn" class="btn-secondary" type="button" title="Показать/скрыть"><i class="ic ic-eye"></i></button>
+                <button data-i18n-title="ui.kopirovat" id="copyApiKeyBtn" class="btn-secondary" type="button" title="Копировать"><i class="ic ic-clipboard"></i></button>
+                <button data-i18n-title="ui.pomosch_po_api" id="apiHelpBtn" class="btn-secondary" type="button" title="Помощь по API"><i class="ic ic-help"></i></button>
             </div>
             <div class="setting-hint">
-                Передавай в заголовке <code>X-API-Key</code>. Ключ меняется при перезапуске приложения.
+                <span data-i18n="ui.peredavay_v_zagolovke">Передавай в заголовке</span> <code>X-API-Key</code><span data-i18n="ui.klyuch_menyaetsya_pri_perezapuske_pr">. Ключ меняется при перезапуске приложения.</span>
             </div>
         </div>
         <div class="setting-item full-width">
-            <label>Пример (curl)</label>
+            <label data-i18n="ui.primer_curl">Пример (curl)</label>
             <pre style="background:var(--bg-secondary);padding:10px;border-radius:8px;font-size:11px;white-space:pre-wrap;">curl.exe -H "X-API-Key: <key>" http://127.0.0.1:3456/api/status
 
 curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1:3456/api/control</pre>
@@ -675,97 +744,97 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
             <!-- ============ ГОРЯЧИЕ КЛАВИШИ ============ -->
             <section class="settings-tab" data-tab="hotkeys">
                 <div class="settings-card">
-                    <div class="card-title">🎮 Переключение вкладок</div>
+                    <div class="card-title"><i class="ic ic-gamepad"></i><span data-i18n="ui.pereklyuchenie_vkladok">Переключение вкладок</span></div>
                     <div class="hotkey-settings">
                         <div class="hotkey-row">
-                            <label>Переключение вкладок</label>
+                            <label data-i18n="ui.pereklyuchenie_vkladok_2">Переключение вкладок</label>
                             <div class="hotkey-controls">
                                 <input type="checkbox" id="enableTabBinding" checked>
-                                <span>Вкл</span>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="tabBindingKey" value="Ctrl+Tab" readonly>
-                                <button id="changeTabBindingBtn">Изменить</button>
-                                <button id="resetTabBindingBtn">Сброс</button>
+                                <button data-i18n="ui.izmenit" id="changeTabBindingBtn">Изменить</button>
+                                <button data-i18n="ui.sbros" id="resetTabBindingBtn">Сброс</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="settings-card">
-                    <div class="card-title">⌨️ Управление плеером</div>
+                    <div class="card-title"><i class="ic ic-keyboard"></i><span data-i18n="ui.upravlenie_pleerom">Управление плеером</span></div>
                     <div class="hotkey-group">
                         <div class="hotkey-row">
-                            <label>🎮 Play/Pause</label>
+                            <label><i class="ic ic-gamepad"></i>Play/Pause</label>
                             <div class="hotkey-controls">
                                 <input type="text" id="hotkeyPlayPause" value="Ctrl+Shift+Space" readonly>
-                                <button class="hotkey-change-btn" data-action="playpause">Изменить</button>
+                                <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="playpause">Изменить</button>
                             </div>
                         </div>
                         <div class="hotkey-row">
-                            <label>⏭ Next</label>
+                            <label><i class="ic ic-next"></i>Next</label>
                             <div class="hotkey-controls">
                                 <input type="text" id="hotkeyNext" value="Ctrl+Shift+Right" readonly>
-                                <button class="hotkey-change-btn" data-action="next">Изменить</button>
+                                <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="next">Изменить</button>
                             </div>
                         </div>
                         <div class="hotkey-row">
-                            <label>⏮ Previous</label>
+                            <label><i class="ic ic-prev"></i>Previous</label>
                             <div class="hotkey-controls">
                                 <input type="text" id="hotkeyPrev" value="Ctrl+Shift+Left" readonly>
-                                <button class="hotkey-change-btn" data-action="prev">Изменить</button>
+                                <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="prev">Изменить</button>
                             </div>
                         </div>
                         <div class="hotkey-row">
-                            <label>⏹ Stop</label>
+                            <label><i class="ic ic-stop"></i>Stop</label>
                             <div class="hotkey-controls">
                                 <input type="text" id="hotkeyStop" value="Ctrl+Shift+." readonly>
-                                <button class="hotkey-change-btn" data-action="stop">Изменить</button>
+                                <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="stop">Изменить</button>
                             </div>
                         </div>
                         <div class="hotkey-row">
-                            <label>🔊 Volume Up</label>
+                            <label><i class="ic ic-volume"></i>Volume Up</label>
                             <div class="hotkey-controls">
                                 <input type="text" id="hotkeyVolumeup" value="Ctrl+Shift+Up" readonly>
-                                <button class="hotkey-change-btn" data-action="volumeup">Изменить</button>
+                                <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="volumeup">Изменить</button>
                             </div>
                         </div>
                         <div class="hotkey-row">
-                            <label>🔉 Volume Down</label>
+                            <label><i class="ic ic-volume-low"></i>Volume Down</label>
                             <div class="hotkey-controls">
                                 <input type="text" id="hotkeyVolumedown" value="Ctrl+Shift+Down" readonly>
-                                <button class="hotkey-change-btn" data-action="volumedown">Изменить</button>
+                                <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="volumedown">Изменить</button>
                             </div>
                         </div>
                     </div>
-                    <button id="resetHotkeysBtn" class="btn-secondary" style="margin-top: 12px; width: 100%;">🔄 Сбросить все</button>
+                    <button id="resetHotkeysBtn" class="btn-secondary" style="margin-top: 12px; width: 100%;"><i class="ic ic-reload"></i><span data-i18n="ui.sbrosit_vse">Сбросить все</span></button>
                 </div>
             </section>
 
                         <!-- ============ ОБРАТНАЯ СВЯЗЬ ============ -->
             <section class="settings-tab" data-tab="feedback">
                 <div class="settings-card">
-                    <div class="card-title">📝 Связаться с разработчиком</div>
+                    <div class="card-title"><i class="ic ic-pencil"></i><span data-i18n="ui.svyazatsya_s_razrabotchikom">Связаться с разработчиком</span></div>
                     <div class="settings-grid">
                         <div class="setting-item full-width">
                             <div class="feedback-rating-display" id="feedbackStars">⭐⭐⭐⭐⭐</div>
                             <input type="range" id="feedbackRating" min="0.5" max="5" step="0.5" value="5" class="feedback-slider">
                             <div style="text-align: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
-                                Оценка: <span id="feedbackRatingValue">5.0</span>
+                                <span data-i18n="ui.ocenka">Оценка:</span> <span id="feedbackRatingValue">5.0</span>
                             </div>
                         </div>
                         
                         <div class="setting-item full-width">
-                            <label>Что понравилось / не понравилось? (баги, идеи)</label>
-                            <textarea id="feedbackText" class="feedback-textarea" placeholder="Опиши проблему или предложение..."></textarea>
+                            <label data-i18n="ui.chto_ponravilos_ne_ponravilos_bagi_i">Что понравилось / не понравилось? (баги, идеи)</label>
+                            <textarea data-i18n-placeholder="ui.opishi_problemu_ili_predlozhenie" id="feedbackText" class="feedback-textarea" placeholder="Опиши проблему или предложение..."></textarea>
                         </div>
 
                         <div class="setting-item full-width">
-                            <label>Ссылки на скриншоты (Imgur, Gyazo и т.д.)</label>
+                            <label data-i18n="ui.ssylki_na_skrinshoty_imgur_gyazo_i_t">Ссылки на скриншоты (Imgur, Gyazo и т.д.)</label>
                             <input type="text" id="feedbackLinks" class="feedback-input" placeholder="https://imgur.com/... , https://...">
-                            <div class="setting-hint">Вставь ссылки через запятую, если есть визуальные баги.</div>
+                            <div data-i18n="ui.vstav_ssylki_cherez_zapyatuyu_esli_e" class="setting-hint">Вставь ссылки через запятую, если есть визуальные баги.</div>
                         </div>
 
                         <div class="setting-item full-width">
-                            <button id="submitFeedbackBtn" class="btn-primary" style="width: 100%; padding: 12px;">🚀 Отправить отзыв</button>
+                            <button id="submitFeedbackBtn" class="btn-primary" style="width: 100%; padding: 12px;"><i class="ic ic-rocket"></i><span data-i18n="ui.otpravit_otzyv">Отправить отзыв</span></button>
                         </div>
                     </div>
                 </div>
@@ -776,28 +845,24 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
             <section class="settings-tab" data-tab="about">
 
                 <div class="settings-card">
-    <div class="card-title">💾 Резервная копия настроек</div>
+    <div class="card-title"><i class="ic ic-save"></i><span data-i18n="ui.rezervnaya_kopiya_nastroek">Резервная копия настроек</span></div>
     <div class="settings-grid">
         <div class="setting-item full-width">
             <div class="backup-actions">
-                <button id="exportSettingsBtn" class="btn-primary">
-                    ⬇️ Экспорт настроек
-                </button>
-                <button id="importSettingsBtn" class="btn-secondary">
-                    ⬆️ Импорт настроек
-                </button>
+                <button id="exportSettingsBtn" class="btn-primary"><i class="ic ic-download"></i><span data-i18n="ui.eksport_nastroek">Экспорт настроек</span></button>
+                <button id="importSettingsBtn" class="btn-secondary"><i class="ic ic-upload"></i><span data-i18n="ui.import_nastroek">Импорт настроек</span></button>
                 <input type="file" id="importSettingsFile" accept=".json,application/json" style="display: none;">
             </div>
             <div class="setting-hint">
-                Экспорт сохраняет все настройки в JSON-файл. Импорт восстанавливает их из файла.
-                <br>⚠️ При импорте настройки <b>перезапишут</b> текущие и приложение перезагрузится.
+                <span data-i18n="ui.eksport_sohranyaet_vse_nastroyki_v_j">Экспорт сохраняет все настройки в JSON-файл. Импорт восстанавливает их из файла.</span>
+                <br><span><i class="ic ic-warning"></i><span data-i18n="ui.pri_importe_nastroyki">При импорте настройки</span></span> <b data-i18n="ui.perezapishut">перезапишут</b> <span data-i18n="ui.tekuschie_i_prilozhenie_perezagruzit">текущие и приложение перезагрузится.</span>
             </div>
         </div>
     </div>
 </div>
 <div class="settings-card" style="border-color: rgba(255, 68, 68, 0.3);">
-    <h3 style="color: #ff4444;">⚠️ Сброс настроек</h3>
-    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+    <h3 style="color: #ff4444;"><i class="ic ic-warning"></i><span data-i18n="ui.sbros_nastroek">Сброс настроек</span></h3>
+    <p data-i18n="ui.vernut_vse_nastroyki_prilozheniya_k" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
         Вернуть все настройки приложения к стандартным. Статистика, история треков и аккаунт сохранятся.
     </p>
     <button id="resetSettingsBtn" style="
@@ -810,27 +875,23 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
         font-size: 14px;
         font-weight: 600;
         transition: all 0.2s;
-    " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-        🗑️ Сбросить настройки к дефолтным
-    </button>
+    " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'"><i class="ic ic-trash"></i><span data-i18n="ui.sbrosit_nastroyki_k_defoltnym">Сбросить настройки к дефолтным</span></button>
 </div>
                 <div class="settings-card">
-                    <div class="card-title">ℹ️ О MusicHub</div>
+                    <div class="card-title"><i class="ic ic-info"></i><span data-i18n="ui.o_musichub">О MusicHub</span></div>
                     <div class="about-info">
                         <div class="about-row">
-    <span>Версия</span>
-    <b id="easterEggVersion" class="easter-egg-version">3.6.5</b>
+    <span data-i18n="ui.versiya">Версия</span>
+    <b id="easterEggVersion" class="easter-egg-version">3.7.0</b>
 </div>
-                        <div class="about-row"><span>Разработчик</span><b>Mamba1230</b></div>
+                        <div class="about-row"><span data-i18n="ui.razrabotchik">Разработчик</span><b>Mamba1230</b></div>
                         <div class="about-row"><span>GitHub</span>
                             <a href="#" id="githubFooterLink" style="color: var(--accent-color);">
                                 <i class="fa fa-github"></i> Mamba1230/MusicHub
                             </a>
                         </div>
                     </div>
-                    <button onclick="window.forceCheckUpdates && window.forceCheckUpdates()" class="btn-secondary" style="width: 100%; margin-top: 12px;">
-                    🔄 Проверить обновления
-                    </button>
+                    <button onclick="window.forceCheckUpdates && window.forceCheckUpdates()" class="btn-secondary" style="width: 100%; margin-top: 12px;"><i class="ic ic-reload"></i><span data-i18n="ui.proverit_obnovleniya">Проверить обновления</span></button>
                 </div>
 
             </section>
@@ -844,35 +905,33 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 <div id="chat-panel" class="mh-drawer">
     <div class="mh-modal-header">
         <h3 class="mh-modal-title">
-            <span class="emoji">💬</span>
+            <span class="emoji"><i class="ic ic-chat"></i></span>
             MusicHub Chat
         </h3>
         <div class="mh-modal-actions">
-            <button class="mh-modal-close" onclick="closeChat()" title="Закрыть">✕</button>
+            <button data-i18n-title="ui.zakryt" class="mh-modal-close" onclick="closeChat()" title="Закрыть"><i class="ic ic-close"></i></button>
         </div>
     </div>
 
-    <div class="chat-status" id="chat-status">
-        🔌 Подключение...
-    </div>
+    <div class="chat-status" id="chat-status"><i class="ic ic-plug"></i><span data-i18n="ui.podklyuchenie">Подключение...</span></div>
 
     <div class="chat-messages" id="chat-messages">
         <div class="chat-message incoming">
-            <div class="message-sender">🎵 MusicHub Bot</div>
-            Добро пожаловать в чат! Здесь можно вводить команды /help и писать ии агенту.
-            <div class="message-time">только что</div>
+            <div class="message-sender"><i class="ic ic-music"></i>MusicHub Bot</div>
+            <span data-i18n="ui.dobro_pozhalovat_v_chat_zdes_mozhno">Добро пожаловать в чат! Здесь можно вводить команды /help и писать ии агенту.</span>
+            <div data-i18n="ui.tolko_chto" class="message-time">только что</div>
         </div>
         <div class="chat-typing" id="chatTyping" style="display: none;">
-            <span>✍️</span>
-            <span id="typingUser"></span> печатает...
+            <span><i class="ic ic-pencil"></i></span>
+            <span id="typingUser"></span> <span data-i18n="ui.pechataet">печатает...</span>
         </div>
     </div>
 
     <div class="chat-input-area">
-        <input type="text" class="chat-input" id="chat-input"
+        <input data-i18n-placeholder="ui.vvedite_soobschenie" type="text" class="chat-input" id="chat-input"
                placeholder="Введите сообщение..."
                onkeypress="handleChatKeypress(event)">
-        <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+        <button class="chat-send-btn" onclick="sendChatMessage()"><i class="ic ic-send"></i></button>
     </div>
 </div>
 
@@ -880,19 +939,19 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 
 <div id="premiumModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20000; justify-content: center; align-items: center;">
     <div style="background: var(--bg-primary); border-radius: 20px; padding: 28px; max-width: 400px; width: 90%; text-align: center;">
-        <h3 style="color: gold; margin-bottom: 20px;">💎 MusicHub Premium</h3>
+        <h3 style="color: gold; margin-bottom: 20px;"><i class="ic ic-gem"></i>MusicHub Premium</h3>
         <div style="text-align: left; margin-bottom: 20px;">
-            <div style="margin: 8px 0;">✅ 10+ визуализаций</div>
-            <div style="margin: 8px 0;">✅ Безлимитный AI в чате</div>
-            <div style="margin: 8px 0;">✅ Кастомные сайты (до 5)</div>
+            <div style="margin: 8px 0;"><i class="ic ic-check"></i><span data-i18n="ui.10_vizualizaciy">10+ визуализаций</span></div>
+            <div style="margin: 8px 0;"><i class="ic ic-check"></i><span data-i18n="ui.bezlimitnyy_ai_v_chate">Безлимитный AI в чате</span></div>
+            <div style="margin: 8px 0;"><i class="ic ic-check"></i><span data-i18n="ui.kastomnye_sayty_do_5">Кастомные сайты (до 5)</span></div>
         </div>
-        <button onclick="closePremiumModal()" style="background: transparent; color: var(--text-secondary); padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; cursor: pointer;">Закрыть</button>
+        <button data-i18n="ui.zakryt" onclick="closePremiumModal()" style="background: transparent; color: var(--text-secondary); padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; cursor: pointer;">Закрыть</button>
     </div>
 </div>
 
 <!-- ============ ONBOARDING ============ -->
 <div id="onboarding">
-    <button class="onb-skip" id="onbSkip">Пропустить →</button>
+    <button data-i18n="ui.propustit" class="onb-skip" id="onbSkip">Пропустить →</button>
     
     <div class="onb-container">
         <div class="onb-dots" id="onbDots">
@@ -904,39 +963,39 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 
 <!-- ШАГ 1: Приветствие -->
 <div class="onb-card active" data-step="0">
-    <div class="onb-icon">🎵</div>
-    <h1 class="onb-title">Добро пожаловать в MusicHub</h1>
-    <p class="onb-subtitle">
+    <div class="onb-icon"><i class="ic ic-music"></i></div>
+    <h1 data-i18n="ui.dobro_pozhalovat_v_musichub" class="onb-title">Добро пожаловать в MusicHub</h1>
+    <p data-i18n="ui.tvoy_muzykalnyy_hab_v_odnom_okne_vse" class="onb-subtitle">
         Твой музыкальный хаб в одном окне. Все сервисы, визуализации и умное управление — здесь.
     </p>
     
     <div class="onb-features">
         <div class="onb-feature">
-            <span class="onb-feature-icon">🎧</span>
+            <span class="onb-feature-icon"><i class="ic ic-headphones"></i></span>
             <div class="onb-feature-text">
-                <span class="onb-feature-name">Все сервисы</span>
-                <span class="onb-feature-desc">Яндекс, YouTube, VK, SoundCloud</span>
+                <span data-i18n="ui.vse_servisy" class="onb-feature-name">Все сервисы</span>
+                <span data-i18n="ui.yandeks_youtube_vk_soundcloud" class="onb-feature-desc">Яндекс, YouTube, VK, SoundCloud</span>
             </div>
         </div>
         <div class="onb-feature">
-            <span class="onb-feature-icon">🎨</span>
+            <span class="onb-feature-icon"><i class="ic ic-palette"></i></span>
             <div class="onb-feature-text">
-                <span class="onb-feature-name">10+ визуализаций</span>
-                <span class="onb-feature-desc">Реагируют на музыку в реальном времени</span>
+                <span data-i18n="ui.10_vizualizaciy_2" class="onb-feature-name">10+ визуализаций</span>
+                <span data-i18n="ui.reagiruyut_na_muzyku_v_realnom_vreme" class="onb-feature-desc">Реагируют на музыку в реальном времени</span>
             </div>
         </div>
         <div class="onb-feature">
-            <span class="onb-feature-icon">🤖</span>
+            <span class="onb-feature-icon"><i class="ic ic-bot"></i></span>
             <div class="onb-feature-text">
-                <span class="onb-feature-name">AI-помощник</span>
-                <span class="onb-feature-desc">Поиск, команды, статистика</span>
+                <span data-i18n="ui.ai_pomoschnik" class="onb-feature-name">AI-помощник</span>
+                <span data-i18n="ui.poisk_komandy_statistika" class="onb-feature-desc">Поиск, команды, статистика</span>
             </div>
         </div>
         <div class="onb-feature">
-            <span class="onb-feature-icon">🔌</span>
+            <span class="onb-feature-icon"><i class="ic ic-plug"></i></span>
             <div class="onb-feature-text">
-                <span class="onb-feature-name">Плагины</span>
-                <span class="onb-feature-desc">Расширяй возможности</span>
+                <span data-i18n="ui.plaginy_2" class="onb-feature-name">Плагины</span>
+                <span data-i18n="ui.rasshiryay_vozmozhnosti" class="onb-feature-desc">Расширяй возможности</span>
             </div>
         </div>
     </div>
@@ -945,22 +1004,22 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
     <div class="onb-agree-box">
         <input type="checkbox" id="onbAgree">
         <label for="onbAgree" style="cursor:pointer;">
-            Я согласен с <a href="#" onclick="event.preventDefault(); event.stopPropagation(); showTermsModal();">условиями использования</a> и даю согласие на сбор анонимной статистики (клики, ошибки, использование функций) для улучшения приложения.
+            <span data-i18n="ui.ya_soglasen_s">Я согласен с</span> <a data-i18n="ui.usloviyami_ispolzovaniya" href="#" onclick="event.preventDefault(); event.stopPropagation(); showTermsModal();">условиями использования</a> <span data-i18n="ui.i_dayu_soglasie_na_sbor_anonimnoy_st">и даю согласие на сбор анонимной статистики (клики, ошибки, использование функций) для улучшения приложения.</span>
         </label>
     </div>
 </div>
 
         <!-- ШАГ 2: Сервисы -->
         <div class="onb-card" data-step="1">
-            <div class="onb-icon">🎼</div>
-            <h1 class="onb-title">Выбери сервисы</h1>
-            <p class="onb-subtitle">
+            <div class="onb-icon"><i class="ic ic-music"></i></div>
+            <h1 data-i18n="ui.vyberi_servisy" class="onb-title">Выбери сервисы</h1>
+            <p data-i18n="ui.kakie_muzykalnye_servisy_ty_ispolzue" class="onb-subtitle">
                 Какие музыкальные сервисы ты используешь? Можно выбрать до двух основных.
             </p>
             <div class="onb-services" id="onbServices">
                 <button class="onb-service selected" data-service="yandex">
                     <span class="onb-service-icon">Y</span>
-                    <span class="onb-service-name">Яндекс Музыка</span>
+                    <span data-i18n="ui.yandeks_muzyka" class="onb-service-name">Яндекс Музыка</span>
                 </button>
                 <button class="onb-service selected" data-service="youtube">
                     <span class="onb-service-icon">YT</span>
@@ -983,14 +1042,14 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 
         <!-- ШАГ 3: Внешний вид -->
         <div class="onb-card" data-step="2">
-            <div class="onb-icon">🎨</div>
-            <h1 class="onb-title">Настрой под себя</h1>
-            <p class="onb-subtitle">
+            <div class="onb-icon"><i class="ic ic-palette"></i></div>
+            <h1 data-i18n="ui.nastroy_pod_sebya" class="onb-title">Настрой под себя</h1>
+            <p data-i18n="ui.vyberi_akcentnyy_cvet_i_temu_vse_moz" class="onb-subtitle">
                 Выбери акцентный цвет и тему. Всё можно изменить позже в настройках.
             </p>
             <div class="onb-settings-grid">
                 <div class="onb-setting">
-                    <div class="onb-setting-label">Акцентный цвет</div>
+                    <div data-i18n="ui.akcentnyy_cvet" class="onb-setting-label">Акцентный цвет</div>
                     <div class="onb-color-picker" id="onbColors">
                         <div class="onb-color-swatch selected" data-color="#1DB954" style="background:#1DB954; color:#1DB954;"></div>
                         <div class="onb-color-swatch" data-color="#bc4240" style="background:#bc4240; color:#bc4240;"></div>
@@ -1001,14 +1060,14 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                     </div>
                 </div>
                 <div class="onb-setting">
-                    <div class="onb-setting-label">Тема интерфейса</div>
+                    <div data-i18n="ui.tema_interfeysa" class="onb-setting-label">Тема интерфейса</div>
                     <div class="onb-toggle-row">
-                        <span>Тёмная</span>
+                        <span data-i18n="ui.temnaya_2">Тёмная</span>
                         <label class="onb-switch">
                             <input type="checkbox" id="onbLightTheme">
                             <span class="onb-switch-slider"></span>
                         </label>
-                        <span>Светлая</span>
+                        <span data-i18n="ui.svetlaya_2">Светлая</span>
                     </div>
                 </div>
             </div>
@@ -1016,38 +1075,38 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 
         <!-- ШАГ 4: Готово (Карусель) -->
         <div class="onb-card" data-step="3">
-            <div class="onb-icon">🚀</div>
-            <h1 class="onb-title">Всё готово!</h1>
-            <p class="onb-subtitle">
+            <div class="onb-icon"><i class="ic ic-rocket"></i></div>
+            <h1 data-i18n="ui.vse_gotovo" class="onb-title">Всё готово!</h1>
+            <p data-i18n="ui.nazhmi_nachat_i_vpered_za_muzykoy_vo" class="onb-subtitle">
                 Нажми «Начать» — и вперёд за музыкой. Вот несколько советов, которые пригодятся.
             </p>
             
             <div class="onb-carousel-wrap">
                 <div class="onb-carousel">
                     <div class="onb-carousel-item">
-                        <span class="onb-carousel-icon">⌨️</span>
+                        <span class="onb-carousel-icon"><i class="ic ic-keyboard"></i></span>
                         <span class="onb-carousel-title">Ctrl+Tab</span>
-                        <span class="onb-carousel-desc">Переключение между сервисами, даже когда окно неактивно</span>
+                        <span data-i18n="ui.pereklyuchenie_mezhdu_servisami_dazh" class="onb-carousel-desc">Переключение между сервисами, даже когда окно неактивно</span>
                     </div>
                     <div class="onb-carousel-item">
-                        <span class="onb-carousel-icon">🖱️</span>
+                        <span class="onb-carousel-icon"><i class="ic ic-mouse"></i></span>
                         <span class="onb-carousel-title">Hover Click</span>
-                        <span class="onb-carousel-desc">Наведи и задержи курсор на кнопке, чтобы кликнуть</span>
+                        <span data-i18n="ui.navedi_i_zaderzhi_kursor_na_knopke_c" class="onb-carousel-desc">Наведи и задержи курсор на кнопке, чтобы кликнуть</span>
                     </div>
                     <div class="onb-carousel-item">
-                        <span class="onb-carousel-icon">📌</span>
-                        <span class="onb-carousel-title">Поверх окон</span>
-                        <span class="onb-carousel-desc">Закрепи окно поверх остальных кнопкой в сайдбаре</span>
+                        <span class="onb-carousel-icon"><i class="ic ic-pin"></i></span>
+                        <span data-i18n="ui.poverh_okon" class="onb-carousel-title">Поверх окон</span>
+                        <span data-i18n="ui.zakrepi_okno_poverh_ostalnyh_knopkoy" class="onb-carousel-desc">Закрепи окно поверх остальных кнопкой в сайдбаре</span>
                     </div>
                     <div class="onb-carousel-item">
-                        <span class="onb-carousel-icon">💬</span>
-                        <span class="onb-carousel-title">AI-чат</span>
-                        <span class="onb-carousel-desc">Пиши "включи музыку" или "найди трек" прямо в чат</span>
+                        <span class="onb-carousel-icon"><i class="ic ic-chat"></i></span>
+                        <span data-i18n="ui.ai_chat" class="onb-carousel-title">AI-чат</span>
+                        <span data-i18n="ui.pishi_vklyuchi_muzyku_ili_naydi_trek" class="onb-carousel-desc">Пиши "включи музыку" или "найди трек" прямо в чат</span>
                     </div>
                     <div class="onb-carousel-item">
-                        <span class="onb-carousel-icon">🎨</span>
-                        <span class="onb-carousel-title">Визуализации</span>
-                        <span class="onb-carousel-desc">Разверни на весь экран кнопкой ⤢ в сайдбаре</span>
+                        <span class="onb-carousel-icon"><i class="ic ic-palette"></i></span>
+                        <span data-i18n="ui.vizualizacii" class="onb-carousel-title">Визуализации</span>
+                        <span data-i18n="ui.razverni_na_ves_ekran_knopkoy_v_sayd" class="onb-carousel-desc">Разверни на весь экран кнопкой ⤢ в сайдбаре</span>
                     </div>
                 </div>
             </div>
@@ -1056,17 +1115,19 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
         <!-- Навигация -->
         <div class="onb-nav">
             <div class="onb-nav-left">
-                <button class="onb-btn onb-btn-ghost" id="onbBack" disabled>← Назад</button>
+                <button data-i18n="ui.nazad" class="onb-btn onb-btn-ghost" id="onbBack" disabled>← Назад</button>
             </div>
             <div class="onb-nav-right">
-                <button class="onb-btn onb-btn-primary" id="onbNext">Далее →</button>
-                <button class="onb-btn onb-btn-primary" id="onbFinish" style="display:none;">🚀 Начать</button>
+                <button data-i18n="ui.dalee" class="onb-btn onb-btn-primary" id="onbNext">Далее →</button>
+                <button class="onb-btn onb-btn-primary" id="onbFinish" style="display:none;"><i class="ic ic-rocket"></i><span data-i18n="ui.nachat">Начать</span></button>
             </div>
         </div>
     </div>
 </div>
 
+    <script src="i18n-renderer.js"></script>
     <script src="renderer.js"></script>
+    <script src="standby.js"></script>
 
     <!-- ============ МОДАЛКА: ПОМОЩЬ ПО API ============ -->
 <div id="apiHelpModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -1079,43 +1140,39 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 
         <!-- Заголовок -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary, #fff); margin: 0;">
-                🧭 Помощь по Локальному API
-            </h2>
+            <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary, #fff); margin: 0;"><i class="ic ic-compass"></i><span data-i18n="ui.pomosch_po_lokalnomu_api">Помощь по Локальному API</span></h2>
             <button id="apiHelpClose" style="background: none; border: none; color: #666;
-                    font-size: 24px; cursor: pointer; padding: 4px 8px; border-radius: 8px;">✕</button>
+                    font-size: 24px; cursor: pointer; padding: 4px 8px; border-radius: 8px;"><i class="ic ic-close"></i></button>
         </div>
 
         <p style="font-size: 13px; color: var(--text-secondary, #999); margin-bottom: 16px;">
-            Базовый URL: <code>http://127.0.0.1:3456</code><br>
-            Авторизация: заголовок <code>X-API-Key: &lt;ключ из настроек&gt;</code>
+            <span data-i18n="ui.bazovyy_url">Базовый URL:</span> <code>http://127.0.0.1:3456</code><br>
+            <span data-i18n="ui.avtorizaciya_zagolovok">Авторизация: заголовок</span> <code data-i18n="ui.x_api_key_klyuch_iz_nastroek">X-API-Key: &lt;ключ из настроек&gt;</code>
         </p>
 
         <!-- Эндпоинты -->
         <details open style="margin-bottom: 12px;">
-            <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
-                📊 GET /api/status — текущий трек
+            <summary data-i18n="ui.get_api_status_tekuschiy_trek" style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
+                <i class="ic ic-chart"></i>GET /api/status — текущий трек
             </summary>
             <div style="padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-top: 6px;">
-                <p style="font-size: 12px; color: var(--text-secondary, #999); margin-bottom: 8px;">Возвращает JSON с текущим треком, обложкой и прогрессом.</p>
+                <p data-i18n="ui.vozvraschaet_json_s_tekuschim_trekom" style="font-size: 12px; color: var(--text-secondary, #999); margin-bottom: 8px;">Возвращает JSON с текущим треком, обложкой и прогрессом.</p>
                 <pre style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
                             font-size: 11px; overflow-x: auto; margin: 0; white-space: pre-wrap;">curl.exe -H "X-API-Key: &lt;key&gt;" http://127.0.0.1:3456/api/status</pre>
                 <button class="api-copy-example" data-copy='curl.exe -H "X-API-Key: KEY" http://127.0.0.1:3456/api/status'
                         style="margin-top: 8px; background: rgba(255,255,255,0.05); border: 1px solid #333;
-                               color: #888; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px;">
-                    📋 Скопировать
-                </button>
+                               color: #888; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px;"><i class="ic ic-clipboard"></i><span data-i18n="ui.skopirovat">Скопировать</span></button>
             </div>
         </details>
 
         <details style="margin-bottom: 12px;">
-            <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
-                🎮 POST /api/control — управление плеером
+            <summary data-i18n="ui.post_api_control_upravlenie_pleerom" style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
+                <i class="ic ic-gamepad"></i>POST /api/control — управление плеером
             </summary>
             <div style="padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-top: 6px;">
                 <p style="font-size: 12px; color: var(--text-secondary, #999); margin-bottom: 8px;">
-                    Тело (JSON): <code>{ "action": "..." }</code><br>
-                    Действия: <code>toggle</code>, <code>next</code>, <code>prev</code>, <code>stop</code>, <code>seek</code>
+                    <span data-i18n="ui.telo_json">Тело (JSON):</span> <code>{ "action": "..." }</code><br>
+                    <span data-i18n="ui.deystviya">Действия:</span> <code>toggle</code>, <code>next</code>, <code>prev</code>, <code>stop</code>, <code>seek</code>
                 </p>
 
                 <p style="font-size: 11px; font-weight: 600; color: var(--text-primary, #fff); margin: 8px 0 4px;">Play/Pause:</p>
@@ -1123,29 +1180,27 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                             font-size: 11px; overflow-x: auto; margin: 0; white-space: pre-wrap;">curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: &lt;key&gt;" http://127.0.0.1:3456/api/control</pre>
                 <button class="api-copy-example" data-copy='curl.exe --json "{\"action\":\"toggle\"}" -H "X-API-Key: KEY" http://127.0.0.1:3456/api/control'
                         style="margin-top: 6px; background: rgba(255,255,255,0.05); border: 1px solid #333;
-                               color: #888; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px;">
-                    📋 Скопировать
-                </button>
+                               color: #888; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px;"><i class="ic ic-clipboard"></i><span data-i18n="ui.skopirovat">Скопировать</span></button>
 
-                <p style="font-size: 11px; font-weight: 600; color: var(--text-primary, #fff); margin: 12px 0 4px;">Следующий трек:</p>
+                <p data-i18n="ui.sleduyuschiy_trek" style="font-size: 11px; font-weight: 600; color: var(--text-primary, #fff); margin: 12px 0 4px;">Следующий трек:</p>
                 <pre style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
                             font-size: 11px; overflow-x: auto; margin: 0; white-space: pre-wrap;">curl.exe --json '{\"action\":\"next\"}' -H "X-API-Key: &lt;key&gt;" http://127.0.0.1:3456/api/control</pre>
 
-                <p style="font-size: 11px; font-weight: 600; color: var(--text-primary, #fff); margin: 12px 0 4px;">Перемотка на 60 сек (позиция в мс):</p>
+                <p data-i18n="ui.peremotka_na_60_sek_poziciya_v_ms" style="font-size: 11px; font-weight: 600; color: var(--text-primary, #fff); margin: 12px 0 4px;">Перемотка на 60 сек (позиция в мс):</p>
                 <pre style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
                             font-size: 11px; overflow-x: auto; margin: 0; white-space: pre-wrap;">curl.exe --json '{\"action\":\"seek\",\"position\":60000}' -H "X-API-Key: &lt;key&gt;" http://127.0.0.1:3456/api/control</pre>
             </div>
         </details>
 
         <details style="margin-bottom: 12px;">
-            <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
-                🐘 PowerShell — Invoke-RestMethod (рекомендуется)
+            <summary data-i18n="ui.powershell_invoke_restmethod_rekomen" style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
+                PowerShell — Invoke-RestMethod (рекомендуется)
             </summary>
             <div style="padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-top: 6px;">
                 <p style="font-size: 12px; color: var(--text-secondary, #999); margin-bottom: 8px;">
-                    В PowerShell <code>curl</code> — это алиас на <code>Invoke-WebRequest</code>, поэтому используй <code>Invoke-RestMethod</code> или <code>curl.exe</code>.
+                    <span data-i18n="ui.v_powershell">В PowerShell</span> <code>curl</code> <span data-i18n="ui.eto_alias_na">— это алиас на</span> <code>Invoke-WebRequest</code><span data-i18n="ui.poetomu_ispolzuy">, поэтому используй</span> <code>Invoke-RestMethod</code> <span data-i18n="ui.ili">или</span> <code>curl.exe</code>.
                 </p>
-                <pre style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
+                <pre data-i18n="ui.headers_x_api_key_key_toggle_invoke" style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
                             font-size: 11px; overflow-x: auto; margin: 0; white-space: pre-wrap;">$headers = @{ "X-API-Key" = "&lt;key&gt;" }
 
 # Toggle
@@ -1160,18 +1215,16 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3456/api/control" -Method POST `
                 <button class="api-copy-example" data-copy='$headers = @{ "X-API-Key" = "KEY" }
 Invoke-RestMethod -Uri "http://127.0.0.1:3456/api/control" -Method POST -Headers $headers -ContentType "application/json" -Body (@{ action = "toggle" } | ConvertTo-Json)'
                         style="margin-top: 8px; background: rgba(255,255,255,0.05); border: 1px solid #333;
-                               color: #888; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px;">
-                    📋 Скопировать
-                </button>
+                               color: #888; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px;"><i class="ic ic-clipboard"></i><span data-i18n="ui.skopirovat">Скопировать</span></button>
             </div>
         </details>
 
         <details style="margin-bottom: 12px;">
-            <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
-                📡 SSE /api/events — подписка на изменения
+            <summary data-i18n="ui.sse_api_events_podpiska_na_izmeneniy" style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
+                <i class="ic ic-broadcast"></i>SSE /api/events — подписка на изменения
             </summary>
             <div style="padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-top: 6px;">
-                <p style="font-size: 12px; color: var(--text-secondary, #999); margin-bottom: 8px;">
+                <p data-i18n="ui.server_budet_prisylat_sobytiya_pri_s" style="font-size: 12px; color: var(--text-secondary, #999); margin-bottom: 8px;">
                     Сервер будет присылать события при смене трека и play/pause.
                 </p>
                 <pre style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
@@ -1180,8 +1233,8 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3456/api/control" -Method POST -Headers
         </details>
 
         <details style="margin-bottom: 12px;">
-            <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
-                🎧 GET /api/devices — аудиоустройства
+            <summary data-i18n="ui.get_api_devices_audioustroystva" style="cursor: pointer; font-weight: 600; color: var(--text-primary, #fff); padding: 8px 0;">
+                <i class="ic ic-headphones"></i>GET /api/devices — аудиоустройства
             </summary>
             <div style="padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-top: 6px;">
                 <pre style="background: var(--bg-primary, #0a0a0a); color: #d4d4d4; padding: 10px; border-radius: 8px;
@@ -1193,10 +1246,8 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3456/api/control" -Method POST -Headers
         <div style="display: flex; justify-content: space-between; align-items: center;
                     margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color, #333);">
             <button id="apiHelpInsertKey" style="background: rgba(255,255,255,0.05); border: 1px solid #333;
-                    color: #888; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 12px;">
-                🔑 Вставить мой ключ
-            </button>
-            <button id="apiHelpCloseBtn" style="background: var(--accent-color, #1DB954); color: #000;
+                    color: #888; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 12px;"><i class="ic ic-key"></i><span data-i18n="ui.vstavit_moy_klyuch">Вставить мой ключ</span></button>
+            <button data-i18n="ui.ponyatno" id="apiHelpCloseBtn" style="background: var(--accent-color, #1DB954); color: #000;
                     border: none; border-radius: 10px; padding: 10px 20px; cursor: pointer;
                     font-size: 14px; font-weight: 600;">
                 Понятно

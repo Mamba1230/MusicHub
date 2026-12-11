@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
+using System.Collections.Generic;
 
 namespace MediaInfoWatcher
 {
@@ -47,6 +48,8 @@ namespace MediaInfoWatcher
         static Stream stdout;
 
         // Запуск: MediaInfoWatcher.exe [parentPid]
+        static string ownAumid = "";
+
         static async Task Main(string[] args)
         {
             stdout = Console.OpenStandardOutput();
@@ -63,9 +66,10 @@ namespace MediaInfoWatcher
             sessionManager.CurrentSessionChanged += (s, e) => OnSessionChanged();
             OnSessionChanged();
 
-            // Условия завершения
             if (args.Length > 0 && int.TryParse(args[0], out int pid))
                 _ = WatchParentPidAsync(pid);
+            if (args.Length > 1)
+                ownAumid = args[1];   // ← AUMID из main
             _ = WatchStdinAsync();
 
             try { await Task.Delay(Timeout.Infinite, appCts.Token); }
@@ -354,28 +358,57 @@ namespace MediaInfoWatcher
 
         static (int pid, string name, string path) FindSourceProcess(string aumid)
         {
-            // Для UWP AUMID имеет вид "PackageFamily!App", а в пути лежит только PackageFamily
+            if (string.IsNullOrEmpty(aumid)) return NoSource;
+
+            // AUMID у UWP: "PackageFamily!App"
             string key = aumid;
             int bang = aumid.IndexOf('!');
             if (bang > 0) key = aumid.Substring(0, bang);
+
+            // Достаём «человеческое» имя из AUMID:
+            //   "com.musichub.app" → ["com.musichub.app", "musichub", "app"]
+            //   "electron"         → ["electron"]
+            //   "MusicHub.exe"     → ["musichub", "musichub.exe"]
+            string lower = key.ToLowerInvariant();
+            var candidates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            candidates.Add(lower);
+            candidates.Add(lower.Replace(".exe", ""));
+
+            // Части через точку — берём те, что длиннее 3 символов (отсекает "com", "app")
+            foreach (var part in lower.Split('.', '_', '-'))
+            {
+                if (part.Length > 3) candidates.Add(part);
+            }
 
             Process[] all;
             try { all = Process.GetProcesses(); }
             catch { return NoSource; }
 
             var result = NoSource;
+
             foreach (var p in all)
             {
                 try
                 {
-                    // Берём первый подходящий, но Dispose нужен для всех -> без break
-                    if (result.pid == 0 && p.MainWindowHandle != IntPtr.Zero)
+                    if (result.pid != 0) break;
+
+                    string procName = "";
+                    try { procName = p.ProcessName ?? ""; } catch { }
+
+                    string path = null;
+                    try { path = p.MainModule?.FileName; } catch { }
+
+                    // УБРАНО: p.MainWindowHandle != IntPtr.Zero
+                    // Иначе свёрнутое в трей окно (MainWindowHandle = 0) отбрасывается
+
+                    string combined = (procName + " " + (path ?? "")).ToLowerInvariant();
+
+                    foreach (var candidate in candidates)
                     {
-                        string path = p.MainModule?.FileName;   // у системных процессов бросит - это нормально
-                        if (!string.IsNullOrEmpty(path) &&
-                            path.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (combined.IndexOf(candidate, StringComparison.OrdinalIgnoreCase) >= 0)
                         {
-                            result = (p.Id, p.ProcessName, path);
+                            result = (p.Id, procName, path ?? "");
+                            break;
                         }
                     }
                 }

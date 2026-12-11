@@ -1,6 +1,6 @@
 {
   "name": "musichub",
-  "version": "3.6.5",
+  "version": "3.7.0",
   "description": "MusicHub - десктопный музыкальный плеер-агрегатор",
   "author": "Mamba1230",
   "main": "main.js",
@@ -108,6 +108,10 @@
       {
     "from": "icons/",
     "to": "icons/"
+      },
+      {
+        "from": "locales/",
+        "to": "locales/"
       }
     ],
     "win": {

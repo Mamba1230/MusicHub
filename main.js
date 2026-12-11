@@ -1,9 +1,103 @@
 // main.js
 
-const { app, BrowserWindow, session, ipcMain, Tray, Menu, globalShortcut, shell, nativeImage } = require('electron');
+// ============================================================
+// ОГЛАВЛЕНИЕ (номера строк — в этом файле)
+// ============================================================
+//    1. ИМПОРТЫ И ЗАВИСИМОСТИ  [стр. 62]
+//    2. КОНСТАНТЫ, ВЕРСИЯ И ГЛОБАЛЬНОЕ СОСТОЯНИЕ  [стр. 84]
+//    3. ЛОКАЛЬНЫЙ API-КЛЮЧ, IP И ОСТАНОВКА МОБИЛЬНОГО СЕРВЕРА  [стр. 132]
+//    4. ХЕЛПЕРЫ: ОБЛОЖКА И ТРЕК ИЗ ФАЙЛОВ  [стр. 245]
+//    5. AUTH-ПРОЦЕСС И AI-ЗАПРОСЫ (GIGACHAT)  [стр. 273]
+//    6. КОНФИГ ПРИЛОЖЕНИЯ  [стр. 512]
+//    7. DISCORD RPC  [стр. 579]
+//    8. ГИБКИЕ ГОРЯЧИЕ КЛАВИШИ (MAIN.JS) - ИСПРАВЛЕННАЯ ВЕРСИЯ  [стр. 781]
+//    9. ОСНОВНЫЕ ФУНКЦИИ  [стр. 789]
+//   10. ЗАГРУЗКА ИЗ ФАЙЛА  [стр. 983]
+//   11. ИНИЦИАЛИЗАЦИЯ  [стр. 1028]
+//   12. ОБРАБОТЧИКИ IPC  [стр. 1054]
+//   13. МЕДИА-КОМАНДЫ  [стр. 1080]
+//   14. ЗАПУСК ПРИ СТАРТЕ  [стр. 1112]
+//   15. МОБИЛЬНЫЙ СЕРВЕР (WebSocket + HTTP)  [стр. 1139]
+//   16. ЗАПУСК МОБИЛЬНОГО СЕРВЕРА  [стр. 1199]
+//   17. ОТПРАВКА СТАТУСА ВСЕМ КЛИЕНТАМ (WebSocket)  [стр. 1362]
+//   18. ОТПРАВКА ТОЛЬКО ПРОГРЕССА (отдельное сообщение)  [стр. 1420]
+//   19. ОБРАБОТКА КОМАНД С МОБИЛЬНОГО  [стр. 1440]
+//   20. ОБНОВЛЕНИЕ СТАТУСА ИЗ RENDERER (через IPC)  [стр. 1463]
+//   21. ОБНОВЛЕНИЕ СТАТУСА ИЗ RENDERER (через другой канал)  [стр. 1537]
+//   22. КОМАНДЫ С МОБИЛЬНОГО (через WebSocket)  [стр. 1616]
+//   23. ЗАПУСК СЕРВЕРА ПРИ СТАРТЕ  [стр. 1638]
+//   24. СИСТЕМА ПЛАГИНОВ (main.js) — ИСПРАВЛЕННАЯ  [стр. 1737]
+//   25. МАГАЗИН ПЛАГИНОВ (main.js)  [стр. 2106]
+//   26. ПЕРЕДАЧА СТАТУСА В ПЛАГИНЫ (ПРОСТОЙ МОСТ)  [стр. 2298]
+//   27. TRAY CONTROLS  [стр. 2655]
+//   28. ВНЕШНИЕ ССЫЛКИ  [стр. 2780]
+//   29. УПРАВЛЕНИЕ МЕДИА-КНОПКАМИ ЧЕРЕЗ VOLUMECONTROLLER  [стр. 2806]
+//   30. ОБРАБОТЧИКИ МЕДИА-КНОПОК  [стр. 2826]
+//   31. AI-КОМАНДЫ (РАЗБОР И ВЫПОЛНЕНИЕ)  [стр. 2856]
+//   32. VOLUME CONTROLLER (ВНЕШНИЙ ПРОЦЕСС ГРОМКОСТИ)  [стр. 2926]
+//   33. ОКНО: createWindow (ПЕРВОЕ ОБЪЯВЛЕНИЕ)  [стр. 2997]
+//   34. ТРЕЙ: ОБЛОЖКА  [стр. 3016]
+//   35. MEDIA WATCHER (media_watcher.exe -> stdout, JSON по строкам)  [стр. 3108]
+//   36. OBS-ОВЕРЛЕЙ (тот же порт 3456, SSE)  [стр. 3169]
+//   37. МЕДИА-ФАЙЛЫ, ПРОТОКОЛ, ГРОМКОСТЬ WEBVIEW И IPC МЕДИА  [стр. 3379]
+//   38. ЛОКАЛЬНЫЕ СЕРВЕРЫ: ОБЛОЖКА, HTTP API, SSE  [стр. 3518]
+//   39. /api/status  [стр. 3587]
+//   40. /api/control  [стр. 3614]
+//   41. /api/devices  [стр. 3662]
+//   42. /api/events (SSE)  [стр. 3680]
+//   43. ОКНО ОБЛОЖКИ  [стр. 3727]
+//   44. IPC HANDLERS  [стр. 3761]
+//   45. РАСШИРЕНИЯ  [стр. 3831]
+//   46. СОЗДАНИЕ ОКНА  [стр. 3866]
+//   47. ПОЛУЧЕНИЕ УСТРОЙСТВ ДЛЯ C#  [стр. 3983]
+//   48. СОХРАНЕНИЕ НАСТРОЕК АУДИО  [стр. 4018]
+//   49. ПОЛУЧЕНИЕ НАСТРОЕК АУДИО  [стр. 4038]
+//   50. ПОЗИЦИИ СКРОЛЛА WEBVIEW  [стр. 4086]
+//   51. ЗАПУСК  [стр. 4102]
+//   52. СТРАНИЦА ЗАПУСКА (IPC)  [стр. 4126]
+//   53. ФИНАЛЬНЫЙ ЗАПУСК ПРИЛОЖЕНИЯ  [стр. 4147]
+// ============================================================
+
+
+// ============================================================
+// ИМПОРТЫ И ЗАВИСИМОСТИ
+// ============================================================
+
+const { app, BrowserWindow, session, ipcMain, Tray, Menu, globalShortcut, shell, nativeImage, screen } = require('electron');
+
+// ============================================================
+// ФЛАГИ CHROMIUM И USER-AGENT — только здесь, ДО app.ready,
+// иначе Chromium их игнорирует.
+// ============================================================
+// Единый UA для всех сессий и webview: без "Electron/..." и "musichub/...",
+// версия Chrome совпадает с реальной (иначе YouTube видит рассинхрон с Client Hints).
+const MH_USER_AGENT = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
+app.userAgentFallback = MH_USER_AGENT;
+
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+// ---- Сетевые настройки: по умолчанию как в обычном Chrome ----
+// Если у провайдера рвутся соединения к Google (ERR_CONNECTION_RESET /
+// ERR_CONNECTION_TIMED_OUT на googlevideo.com), пробуйте менять эти флаги
+// по одному и перезапускать приложение ПОЛНОСТЬЮ.
+const MH_NET = {
+    disableQuic: false,      // true = только TCP (HTTP/2). Попробуйте true, если false не помогает
+    disableKyber: false,     // true = меньший TLS ClientHello (помогает при кривом DPI)
+    systemDnsOnly: false,    // true = отключить встроенный резолвер Chromium (ломает DoH/ECH)
+    dohMode: 'automatic',    // 'off' | 'automatic' | 'secure'
+    dohServers: ['https://cloudflare-dns.com/dns-query', 'https://dns.google/dns-query']
+};
+if (MH_NET.disableQuic) app.commandLine.appendSwitch('disable-quic');
+if (MH_NET.systemDnsOnly) app.commandLine.appendSwitch('disable-async-dns');
+// один вызов: повторный appendSwitch('disable-features') затирает предыдущий
+app.commandLine.appendSwitch('disable-features',
+    ['AutoplayIgnoreWebAudio'].concat(MH_NET.disableKyber ? ['PostQuantumKyber', 'TLS13Kyber'] : []).join(','));
 
 const path = require('path');
 const fs = require('fs');
+const i18n = require('./i18n-main');
+i18n.init();                       // язык выбирается из locales/*.cfg
+const _t = i18n.t, _tn = i18n.tn;
 const { exec, spawn } = require('child_process');
 const crypto = require('crypto');
 const http = require('http');
@@ -18,12 +112,16 @@ const nircmdPath = path.join(__dirname, 'nircmd.exe');
 const DiscordRPC = require('discord-rpc');
 const net = require('net');
 
+// ============================================================
+// КОНСТАНТЫ, ВЕРСИЯ И ГЛОБАЛЬНОЕ СОСТОЯНИЕ
+// ============================================================
+
 const PIPE_NAME = '\\\\.\\pipe\\musichub-auth';
 let authProcess = null;
 let authRestartCount = 0;
 const MAX_RESTARTS = 5;
 
-const APP_VERSION = '3.6.5';
+const APP_VERSION = '3.7.0';
 
 // Константы
 const CHROME_STORE_API = 'https://clients2.google.com/service/update2/crx';
@@ -51,6 +149,7 @@ console.log('🔑 Local API token (persisted):', API_TOKEN);
 let win;
 let tray = null;
 let isQuitting = false;
+i18n.register({ relaunch: () => { isQuitting = true; app.relaunch(); app.quit(); } });
 let activeTab = 'yandex';
 let theme = 'dark';
 let startMinimizedFlag = false;
@@ -62,6 +161,10 @@ let currentAccentColor = '#1DB954';
 
 
 
+// ============================================================
+// ЛОКАЛЬНЫЙ API-КЛЮЧ, IP И ОСТАНОВКА МОБИЛЬНОГО СЕРВЕРА
+// ============================================================
+
 const express = require('express');
 const WebSocket = require('ws');
 const os = require('os');
@@ -71,7 +174,7 @@ let mainWindow = null;
 let mobileServer = null;
 let mobileWs = null;
 let currentMobileStatus = {
-    title: 'Не играет',
+    title: _t('main.ne_igraet'),
     artist: '—',
     album: '—',
     artwork: '',
@@ -93,7 +196,7 @@ ipcMain.handle('set-local-api-key', (event, customKey) => {
         // Если у тебя есть функция saveCustomApiKey, вызывай её
         // return { success: true, key: saveCustomApiKey(customKey) };
         // Пока просто заглушка:
-        return { success: false, error: 'Смена ключа не реализована' };
+        return { success: false, error: _t('main.smena_klyucha_ne_realizovana') };
     } catch (e) {
         return { success: false, error: e.message };
     }
@@ -171,6 +274,10 @@ setTimeout(() => {
 }, 2000);
 
 
+// ============================================================
+// ХЕЛПЕРЫ: ОБЛОЖКА И ТРЕК ИЗ ФАЙЛОВ
+// ============================================================
+
 function getArtworkFromFile() {
     return mediaState.coverBase64
         ? `data:${mediaState.coverMime};base64,${mediaState.coverBase64}`
@@ -180,7 +287,7 @@ function getArtworkFromFile() {
 function getTrackInfoFromFile() {
     if (!mediaState.title) return null;
     return {
-        title: mediaState.title || 'Не играет',
+        title: mediaState.title || _t('main.ne_igraet'),
         artist: mediaState.artist || '—',
         album: mediaState.album || '—'
     };
@@ -194,6 +301,10 @@ function getTrackInfoFromFile() {
 
 
 
+
+// ============================================================
+// AUTH-ПРОЦЕСС И AI-ЗАПРОСЫ (GIGACHAT)
+// ============================================================
 
 function startAuthProcess() {
     const isDev = !app.isPackaged;
@@ -316,7 +427,8 @@ ipcMain.handle('ask-ai', async (event, question, history, context) => {
             type: 'ai-request',
             question,
             history: Array.isArray(history) ? history : [],  // ← массив
-            context: context || {}
+            context: context || {},
+            lang: i18n.getLocale()
         });
         return response;
     } catch (err) {
@@ -330,7 +442,8 @@ ipcMain.handle('ask-ai-commentary', async (event, prompt) => {
     try {
         const response = await requestAI({
             type: 'ai-commentary',
-            prompt
+            prompt,
+            lang: i18n.getLocale()
         });
         return response;
     } catch (err) {
@@ -429,6 +542,10 @@ app.on('will-quit', () => {
 
 
 
+
+// ============================================================
+// КОНФИГ ПРИЛОЖЕНИЯ
+// ============================================================
 
 // Конфиг
 const configPath = path.join(app.getPath('userData'), 'config.json');
@@ -542,12 +659,12 @@ function updateDiscordPresence(trackInfo) {
         return;
     }
 
-    const title = trackInfo?.title || 'Не играет';
+    const title = trackInfo?.title || _t('main.ne_igraet');
     const artist = trackInfo?.artist || '';
 
     const presence = {
         details: title,
-        state: artist || 'Ожидание',
+        state: artist || _t('main.ozhidanie'),
         // startTimestamp сюда больше НЕ кладём — он считается ниже из реальной позиции
         largeImageKey: 'musichub_icon',
         largeImageText: `MusicHub v${APP_VERSION}`,
@@ -669,7 +786,7 @@ global.toggleDiscordRPC = toggleDiscordRPC;
 global.updateDiscordPresence = updateDiscordPresence;
 global.rpc = rpc;
 global.rpcEnabled = rpcEnabled;
-global.currentTrackInfo = { title: 'Не играет', artist: '' };
+global.currentTrackInfo = { title: _t('main.ne_igraet'), artist: '' };
 
 // Обработчики IPC
 ipcMain.on('toggle-discord-rpc', (event, enabled) => {
@@ -1283,7 +1400,7 @@ ws.on('connection', (client) => {
 function broadcastMobileStatus() {
     if (!mobileWs) return;
 
-    if (!currentMobileStatus.title || currentMobileStatus.title === 'Не играет' || currentMobileStatus.title === 'null') {
+    if (!currentMobileStatus.title || currentMobileStatus.title === _t('main.ne_igraet') || currentMobileStatus.title === 'null') {
         return;
     }
 
@@ -1309,7 +1426,7 @@ function broadcastTrackChanged(status) {
     const data = {
         type: 'track_changed',
         data: {
-            title: status.title || 'Не играет',
+            title: status.title || _t('main.ne_igraet'),
             artist: status.artist || '—',
             artwork: status.artwork || '',
             service: status.service || '',
@@ -1319,7 +1436,7 @@ function broadcastTrackChanged(status) {
     };
 
     // === ПРОВЕРКА: ЕСЛИ НЕТ НАЗВАНИЯ — НЕ ОТПРАВЛЯЕМ ===
-    if (!data.data.title || data.data.title === 'Не играет' || data.data.title === 'null') {
+    if (!data.data.title || data.data.title === _t('main.ne_igraet') || data.data.title === 'null') {
         // Если нет названия — не отправляем, чтобы не затереть
         return;
     }
@@ -1699,8 +1816,8 @@ function loadPlugins() {
                     id: manifest.id,
                     name: manifest.name,
                     version: manifest.version || '1.0.0',
-                    description: manifest.description || 'Нет описания',
-                    author: manifest.author || 'Неизвестен',
+                    description: manifest.description || _t('main.net_opisaniya'),
+                    author: manifest.author || _t('main.neizvesten'),
                     path: pluginPath,
                     manifest: manifest,
                     icon: manifest.icon ? path.join(pluginPath, manifest.icon) : null,
@@ -1758,19 +1875,19 @@ function loadPlugins() {
 async function installPlugin(pluginPath) {
     const manifestPath = path.join(pluginPath, 'manifest.json');
     if (!fs.existsSync(manifestPath)) {
-        throw new Error('Манифест не найден');
+        throw new Error(_t('main.manifest_ne_nayden'));
     }
     
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     if (!manifest.id) {
-        throw new Error('В манифесте нет id');
+        throw new Error(_t('main.v_manifeste_net_id'));
     }
     
     const targetPath = path.join(USER_PLUGINS_PATH, manifest.id);
     
     // Проверяем, не установлен ли уже
     if (fs.existsSync(targetPath)) {
-        throw new Error(`Плагин "${manifest.name}" уже установлен`);
+        throw new Error(_t('main.plagin_0_uzhe_ustanovlen', manifest.name));
     }
     
     // Создаём папку если нет
@@ -1789,7 +1906,7 @@ async function installPlugin(pluginPath) {
 async function uninstallPlugin(pluginId) {
     const pluginPath = path.join(USER_PLUGINS_PATH, pluginId);
     if (!fs.existsSync(pluginPath)) {
-        throw new Error('Плагин не найден');
+        throw new Error(_t('main.plagin_ne_nayden'));
     }
     
     await fs.promises.rm(pluginPath, { recursive: true, force: true });
@@ -1801,7 +1918,7 @@ let activePluginPopups = new Map(); // pluginId → BrowserWindow
 async function openPluginPopup(pluginId) {
     const plugin = loadedPlugins.find(p => p.id === pluginId);
     if (!plugin) {
-        throw new Error('Плагин не найден');
+        throw new Error(_t('main.plagin_ne_nayden'));
     }
     
     // === ПРОВЕРКА: УЖЕ ОТКРЫТ ===
@@ -1927,7 +2044,7 @@ async function openPluginPopup(pluginId) {
                     <div class="placeholder-icon">🎛️</div>
                     <div class="placeholder-name">${plugin.name}</div>
                     <div class="placeholder-version">v${plugin.version}</div>
-                    <div class="placeholder-desc">${plugin.description || 'Нет описания'}</div>
+                    <div class="placeholder-desc">${plugin.description || _t('main.net_opisaniya')}</div>
                 </div>
             </body>
             </html>
@@ -2289,7 +2406,7 @@ function downloadAndInstallPlugin(pluginId, downloadUrl) {
                         .catch(reject);
                 } else {
                     cleanup();
-                    reject(new Error(`Скачивание не удалось: ${state}`));
+                    reject(new Error(_t('main.skachivanie_ne_udalos_0', state)));
                 }
             });
         }
@@ -2304,7 +2421,7 @@ function downloadAndInstallPlugin(pluginId, downloadUrl) {
         setTimeout(() => {
             if (!settled) {
                 cleanup();
-                reject(new Error('Таймаут скачивания'));
+                reject(new Error(_t('main.taymaut_skachivaniya')));
             }
         }, 60000);
     });
@@ -2317,12 +2434,12 @@ async function installPluginFromZip(pluginId, zipPath, extractPath) {
         
         // Проверяем что файл существует
         if (!fs.existsSync(zipPath)) {
-            throw new Error('ZIP файл не найден');
+            throw new Error(_t('main.zip_fayl_ne_nayden'));
         }
         
         const stats = fs.statSync(zipPath);
         if (stats.size === 0) {
-            throw new Error('ZIP файл пустой');
+            throw new Error(_t('main.zip_fayl_pustoy'));
         }
         console.log(`📦 Размер ZIP: ${stats.size} байт`);
         
@@ -2380,7 +2497,7 @@ async function installPluginFromZip(pluginId, zipPath, extractPath) {
             }
             
             if (!foundManifest) {
-                throw new Error('Манифест (manifest.json) не найден');
+                throw new Error(_t('main.manifest_manifest_json_ne_nayden'));
             }
         }
         
@@ -2479,7 +2596,7 @@ async function downloadFileWithRetry(url, filePath, maxRetries = 3) {
                     request.destroy();
                     if (!finished) {
                         finished = true;
-                        reject(new Error(`Таймаут загрузки (${url})`));
+                        reject(new Error(_t('main.taymaut_zagruzki_0', url)));
                     }
                 });
                 
@@ -2501,7 +2618,7 @@ async function downloadFileWithRetry(url, filePath, maxRetries = 3) {
             // Проверяем, что файл создался
             const stats = await fsPromises.stat(filePath);
             if (stats.size === 0) {
-                throw new Error('Скачан пустой файл');
+                throw new Error(_t('main.skachan_pustoy_fayl'));
             }
             console.log(`✅ Файл сохранён: ${filePath} (${stats.size} байт)`);
             return true;
@@ -2553,7 +2670,7 @@ ipcMain.handle('install-plugin-from-store', async (event, pluginId, downloadUrl)
         console.error('❌ Ошибка установки:', error);
         return { 
             success: false, 
-            error: error.message || 'Неизвестная ошибка' 
+            error: error.message || _t('main.neizvestnaya_oshibka') 
         };
     }
 });
@@ -2588,7 +2705,7 @@ function createTrayControls() {
     if (!prevTray) {
         const prevIcon = nativeImage.createFromPath(path.join(ICONS_DIR, 'tray-prev.png'));
         prevTray = new Tray(prevIcon);
-        prevTray.setToolTip('MusicHub: Назад');
+        prevTray.setToolTip(_t('main.musichub_nazad'));
         prevTray.on('click', () => {
             console.log('[TRAY] Previous clicked');
             sendMediaCommand('previous');
@@ -2611,7 +2728,7 @@ function createTrayControls() {
     if (!nextTray) {
         const nextIcon = nativeImage.createFromPath(path.join(ICONS_DIR, 'tray-next.png'));
         nextTray = new Tray(nextIcon);
-        nextTray.setToolTip('MusicHub: Вперёд');
+        nextTray.setToolTip(_t('main.musichub_vpered'));
         nextTray.on('click', () => {
             console.log('[TRAY] Next clicked');
             sendMediaCommand('next');
@@ -2694,6 +2811,10 @@ ipcMain.on('toggle-tray-controls', (event, enabled) => {
 
 
 
+// ============================================================
+// ВНЕШНИЕ ССЫЛКИ
+// ============================================================
+
 ipcMain.on('open-external-url', (event, url) => {
     console.log(`🔗 Открываем musichub:// URL: ${url}`);
     
@@ -2766,6 +2887,10 @@ ipcMain.handle('media-ping', async () => {
     }
 });
 
+// ============================================================
+// AI-КОМАНДЫ (РАЗБОР И ВЫПОЛНЕНИЕ)
+// ============================================================
+
 ipcMain.handle('parse-ai-command', (event, text) => {
     // Парсим команды из текста
     const commands = [];
@@ -2831,6 +2956,10 @@ ipcMain.handle('execute-ai-command', async (event, commandData) => {
     }
 });
 
+
+// ============================================================
+// VOLUME CONTROLLER (ВНЕШНИЙ ПРОЦЕСС ГРОМКОСТИ)
+// ============================================================
 
 let volumeControllerProcess = null;
 let volumeControllerRestartTimer = null;
@@ -2899,6 +3028,10 @@ function stopVolumeController() {
     }
 }
 
+// ============================================================
+// ОКНО: createWindow (ПЕРВОЕ ОБЪЯВЛЕНИЕ)
+// ============================================================
+
 function createWindow() {
     mainWindow = new BrowserWindow({
         width: 1200,
@@ -2913,6 +3046,10 @@ function createWindow() {
     mainWindow.loadFile('index.html');
 }
 
+
+// ============================================================
+// ТРЕЙ: ОБЛОЖКА
+// ============================================================
 
 let currentTrayRequest = null; // для отмены предыдущего запроса
 
@@ -3120,9 +3257,20 @@ function sendToRenderer(channel, payload) {
     } catch (e) { /* окно закрывается */ }
 }
 
+// Названия, которые не считаются треком (не засоряем Discord, API, оверлей и мобильный интерфейс).
+// Яндекс Музыка при открытии отдаёт системе заголовок страницы как «трек».
+const IGNORED_MEDIA_TITLES = [
+    _t('main.poisk_muzyki_podkastov_i_audioknig')
+];
+function isIgnoredMediaTitle(title) {
+    const t = String(title || '').toLowerCase();
+    return IGNORED_MEDIA_TITLES.some(x => t.includes(x.toLowerCase()));
+}
+
 function handleWatcherMessage(msg) {
     switch (msg.type) {
         case 'info': {
+            if (isIgnoredMediaTitle(msg.title)) return;   // это заголовок страницы, а не трек
             // Позицию при смене play/pause фиксируем, пока состояние ещё старое
             const frozenPos = getMediaPositionMs();
             const wasPlaying = mediaState.is_playing;
@@ -3262,6 +3410,10 @@ function stopMediaWatcher() {
     mediaWatcherProcess = null;
 }
 
+// ============================================================
+// МЕДИА-ФАЙЛЫ, ПРОТОКОЛ, ГРОМКОСТЬ WEBVIEW И IPC МЕДИА
+// ============================================================
+
 function getMediaFilesPath() {
     if (app.isPackaged) {
         return app.getPath('userData');  // %APPDATA%/MusicHub
@@ -3396,6 +3548,10 @@ ipcMain.handle('media-get-state', async () => ({
     has_timeline: !!mediaState.timeline,
     position_ms: mediaState.timeline ? getMediaPositionMs() : 0
 }));
+
+// ============================================================
+// ЛОКАЛЬНЫЕ СЕРВЕРЫ: ОБЛОЖКА, HTTP API, SSE
+// ============================================================
 
 // Запускаем при старте
 app.whenReady().then(() => {
@@ -3551,7 +3707,7 @@ else if (url === '/api/devices') {
         })
         .catch(e => {
             res.writeHead(502, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'VolumeController недоступен', detail: e.message }));
+            res.end(JSON.stringify({ error: _t('main.volumecontroller_nedostupen'), detail: e.message }));
         });
 }
 
@@ -3601,6 +3757,10 @@ else if (url === '/api/events') {
 }
 
 
+
+// ============================================================
+// ОКНО ОБЛОЖКИ
+// ============================================================
 
 function updateCurrentArtwork() {
     if (mediaState.coverBase64) {
@@ -3715,7 +3875,7 @@ async function loadExtensions() {
 ipcMain.handle('open-extension-popup', async (event, extId) => {
     const extensionPath = path.join(EXTENSIONS_PATH, extId);
     const manifestPath = path.join(extensionPath, 'manifest.json');
-    if (!fs.existsSync(manifestPath)) throw new Error('Манифест не найден');
+    if (!fs.existsSync(manifestPath)) throw new Error(_t('main.manifest_ne_nayden'));
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     
     const infoWin = new BrowserWindow({
@@ -3726,16 +3886,16 @@ ipcMain.handle('open-extension-popup', async (event, extId) => {
         show: false,
         webPreferences: { nodeIntegration: false, contextIsolation: true }
     });
-    const infoHtml = `<html><body><h1>${manifest.name}</h1><p>Версия ${manifest.version}</p></body></html>`;
+    const infoHtml = `<html><body><h1>${manifest.name}</h1><p>${_t('main.versiya')} ${manifest.version}</p></body></html>`;
     infoWin.loadURL(`data:text/html,${encodeURIComponent(infoHtml)}`);
     infoWin.once('ready-to-show', () => infoWin.show());
     return { success: true };
 });
 
 ipcMain.handle('get-extensions', async () => []);
-ipcMain.handle('install-extension', async () => ({ success: false, error: 'В разработке' }));
+ipcMain.handle('install-extension', async () => ({ success: false, error: _t('main.v_razrabotke') }));
 ipcMain.handle('uninstall-extension', async () => false);
-ipcMain.handle('install-from-chrome', async () => ({ success: false, error: 'В разработке' }));
+ipcMain.handle('install-from-chrome', async () => ({ success: false, error: _t('main.v_razrabotke') }));
 
 // ========== СОЗДАНИЕ ОКНА ==========
 function createWindow() {
@@ -3770,25 +3930,17 @@ function createWindow() {
         setupWindowHotkeys();
     }, 500);
 
-    const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
-    session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
-        details.requestHeaders['User-Agent'] = ua;
-        callback({ cancel: false, requestHeaders: details.requestHeaders });
+    // UA задаётся глобально через app.userAgentFallback (см. начало файла).
+    // Явно дублируем на сессиях webview на случай, если они созданы раньше.
+    ['persist:music', 'persist:custom', 'persist:temp'].forEach(function (part) {
+        try { session.fromPartition(part).setUserAgent(MH_USER_AGENT); } catch (e) {}
     });
-
-
-    session.fromPartition('persist:music');
-    app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-app.commandLine.appendSwitch('disable-features', 'AutoplayIgnoreWebAudio');
 
     win.loadFile('index.html');
 
     win.webContents.on('will-attach-webview', (event, webPreferences, params) => {
     // Разрешаем автовоспроизведение
     webPreferences.autoplayPolicy = 'no-user-gesture-required';
-    // Отключаем ограничения для звука
-    webPreferences.webSecurity = false;
-    webPreferences.allowRunningInsecureContent = true;
 });
     
     win.webContents.on('will-attach-webview', (event, webPreferences, params) => {
@@ -3796,8 +3948,8 @@ app.commandLine.appendSwitch('disable-features', 'AutoplayIgnoreWebAudio');
     delete webPreferences.preload;
     webPreferences.nodeIntegration = false;
     webPreferences.contextIsolation = true;
-    webPreferences.webSecurity = false;
-    webPreferences.allowRunningInsecureContent = true;
+    webPreferences.webSecurity = true;
+    webPreferences.allowRunningInsecureContent = false;
 });
 
 // Глобальный обработчик ошибок
@@ -3949,13 +4101,17 @@ function loadConfig() {
     if (fs.existsSync(iconPath)) {
         tray = new Tray(iconPath);
         tray.setContextMenu(Menu.buildFromTemplate([
-            { label: 'Развернуть', click: () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } } },
-            { label: 'Выход', click: () => { isQuitting = true; app.quit(); } }
+            { label: _t('main.razvernut'), click: () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } } },
+            { label: _t('main.vyhod'), click: () => { isQuitting = true; app.quit(); } }
         ]));
         tray.on('double-click', () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } });
     }
 }
 
+
+// ============================================================
+// ПОЗИЦИИ СКРОЛЛА WEBVIEW
+// ============================================================
 
 let scrollPositions = new Map();
 
@@ -3993,6 +4149,10 @@ app.on('second-instance', (event, commandLine, workingDirectory) => {
 });
 
 
+// ============================================================
+// СТРАНИЦА ЗАПУСКА (IPC)
+// ============================================================
+
 ipcMain.on('set-startup-page', (event, page) => {
     startupPage = page;
     console.log(`💾 Сохранение startupPage в main: ${page}`);
@@ -4010,12 +4170,83 @@ ipcMain.handle('get-startup-page', () => {
 
 
 
-app.whenReady().then(() => {
-    app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-    globalShortcut.unregisterAll();
-    app.commandLine.appendSwitch('ignore-certificate-errors');
+// ============================================================
+// РЕЖИМ ОЖИДАНИЯ: СЛЕЖЕНИЕ ЗА КУРСОРОМ
+// ============================================================
+// Страница приложения не получает события мыши, когда курсор над webview
+// или вне окна, поэтому позицию курсора опрашиваем здесь и шлём в renderer.
+// Опрос работает только пока режим ожидания включён в настройках.
 
-    app.allowRendererProcessReuse = true;
+let standbyWatchTimer = null;
+const standbyPrev = { inside: null, active: null, x: 0, y: 0 };
+
+function pollStandbyCursor() {
+    if (!win || win.isDestroyed()) return;
+
+    const active = win.isVisible() && !win.isMinimized();
+    const p = screen.getCursorScreenPoint();
+    let inside = false;
+    if (active) {
+        const b = win.getBounds();
+        inside = p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
+    }
+
+    // координаты внутри окна нужны renderer'у: над webview он мышь не видит
+    const c = win.getContentBounds();
+    let dist = Math.hypot(p.x - standbyPrev.x, p.y - standbyPrev.y);
+    const changed = inside !== standbyPrev.inside || active !== standbyPrev.active;
+    // Курсор только что вернулся в окно — считаем это движением
+    if (inside && standbyPrev.inside === false) dist = Math.max(dist, 4);
+
+    standbyPrev.x = p.x;
+    standbyPrev.y = p.y;
+    standbyPrev.inside = inside;
+    standbyPrev.active = active;
+
+    if (changed || (inside && dist >= 2)) {
+        sendToRenderer('standby-cursor', { inside, active, dist: Math.round(dist), x: p.x - c.x, y: p.y - c.y });
+    }
+}
+
+function setStandbyWatch(enabled) {
+    if (enabled && !standbyWatchTimer) {
+        standbyPrev.inside = null;
+        standbyPrev.active = null;
+        standbyWatchTimer = setInterval(pollStandbyCursor, 50);   // чаще, чтобы ловить «встряску»
+    } else if (!enabled && standbyWatchTimer) {
+        clearInterval(standbyWatchTimer);
+        standbyWatchTimer = null;
+    }
+}
+
+ipcMain.on('standby-watch', (event, enabled) => setStandbyWatch(!!enabled));
+
+// Клики и колесо в webview: режим ожидания пропускает их и не просыпается
+app.on('web-contents-created', (_event, contents) => {
+    contents.on('input-event', (_e, input) => {
+        if (!standbyWatchTimer || contents.getType() !== 'webview') return;
+        if (input.type === 'mouseDown' || input.type === 'mouseWheel') sendToRenderer('standby-webview-input');
+    });
+});
+app.on('will-quit', () => setStandbyWatch(false));
+
+
+// ============================================================
+// ФИНАЛЬНЫЙ ЗАПУСК ПРИЛОЖЕНИЯ
+// ============================================================
+
+app.whenReady().then(() => {
+    globalShortcut.unregisterAll();
+
+    // DNS-over-HTTPS как в браузере: обходит подмену/блокировку DNS у провайдера
+    if (MH_NET.dohMode !== 'off') {
+        try {
+            app.configureHostResolver({
+                secureDnsMode: MH_NET.dohMode,
+                secureDnsServers: MH_NET.dohServers
+            });
+        } catch (e) { console.log('DoH не настроен:', e.message); }
+    }
     startArtworkServer();
     createWindow();
     
@@ -4030,7 +4261,7 @@ app.whenReady().then(() => {
                     if (rpc) {
                         rpc.setActivity({
                             details: `MusicHub v${APP_VERSION}`,
-                            state: 'Слушаю музыку 🎵',
+                            state: _t('main.slushayu_muzyku'),
                             largeImageKey: 'spotify',
                             largeImageText: 'MusicHub'
                         }).then(() => {
@@ -4091,6 +4322,7 @@ app.whenReady().then(() => {
     registerShortcut();
 });
 
+
 app.on('will-quit', () => {
     stopMediaWatcher();
         if (volumeControllerProcess) {
@@ -4099,4 +4331,62 @@ app.on('will-quit', () => {
     }
     globalShortcut.unregisterAll();
     if (httpServer) httpServer.close();
+});
+
+app.whenReady().then(() => { const { webContents } = require('electron'); const reportPath = path.join(app.getPath('userData'), 'memory-report.json'); const samples = []; let writing = false;
+const timer = setInterval(async () => {
+    if (writing) return;
+    writing = true;
+
+    try {
+        const pages = webContents.getAllWebContents().flatMap(wc => {
+            try {
+                if (wc.isDestroyed()) return [];
+                return [{
+                    id: wc.id,
+                    pid: wc.getOSProcessId(),
+                    type: wc.getType(),
+                    // Не сохраняем URL, query-параметры и токены.
+                    audible: wc.isCurrentlyAudible()
+                }];
+            } catch {
+                return [];
+            }
+        });
+
+        samples.push({
+            time: new Date().toISOString(),
+            windowVisible: !!win && !win.isDestroyed()
+                && win.isVisible() && !win.isMinimized(),
+            mainMemory: process.memoryUsage(),
+            electronProcesses: app.getAppMetrics().map(m => ({
+                pid: m.pid,
+                type: m.type,
+                name: m.name || '',
+                cpuPercent: m.cpu.percentCPUUsage,
+                workingSetMB: +(m.memory.workingSetSize / 1024).toFixed(1),
+                privateMB: Number.isFinite(m.memory.privateBytes)
+                    ? +(m.memory.privateBytes / 1024).toFixed(1)
+                    : null
+            })),
+            pages
+        });
+
+        if (samples.length > 40) samples.shift();
+
+        await fs.promises.writeFile(
+            reportPath,
+            JSON.stringify(samples, null, 2),
+            'utf8'
+        );
+    } catch (e) {
+        console.warn('[Memory diagnostic]', e.message);
+    } finally {
+        writing = false;
+    }
+}, 15000);
+
+timer.unref();
+app.once('before-quit', () => clearInterval(timer));
+console.log('[Memory diagnostic] Отчёт:', reportPath);
 });

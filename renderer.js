@@ -1,3 +1,138 @@
+// ============================================================
+// ОГЛАВЛЕНИЕ (номера строк — в этом файле)
+// ============================================================
+//    1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ: ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ  [стр. 134]
+//    2. ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ  [стр. 220]
+//    3. НАСТРОЙКИ ПО УМОЛЧАНИЮ И СБРОС  [стр. 225]
+//    4. ОТЛАДКА И СЛУЖЕБНЫЕ ФЛАГИ  [стр. 380]
+//    5. МЕДИА-КОМАНДЫ И ГРОМКОСТЬ (UI)  [стр. 417]
+//    6. ОСНОВНЫЕ ДЕЙСТВИЯ  [стр. 522]
+//    7. ПАРСИНГ КОМАНД  [стр. 628]
+//    8. ИНИЦИАЛИЗАЦИЯ МЕДИА-УПРАВЛЕНИЯ  [стр. 771]
+//    9. ГЛОБАЛЬНЫЕ ФУНКЦИИ ДЛЯ КОНСОЛИ  [стр. 961]
+//   10. АВТОЗАПУСК МЕДИА-УПРАВЛЕНИЯ  [стр. 987]
+//   11. СТАТИСТИКА ПРОСЛУШИВАНИЯ: ХЕЛПЕРЫ  [стр. 998]
+//   12. ПРЕМИУМ: УСТРОЙСТВО, СТАТУС И ФУНКЦИИ  [стр. 1092]
+//   13. ТОСТЫ И МУЗЫКАЛЬНЫЕ ДЕЙСТВИЯ  [стр. 1195]
+//   14. ЗВУКОВЫЕ ЭФФЕКТЫ  [стр. 1358]
+//   15. САЙДБАР: РЕСАЙЗ  [стр. 1499]
+//   16. АУДИО-УСТРОЙСТВО И ВИЗУАЛИЗАЦИЯ  [стр. 1643]
+//   17. СЕРВИСЫ, WEBVIEW И НАВИГАЦИЯ  [стр. 2288]
+//   18. АКЦЕНТНЫЙ ЦВЕТ, РЕЖИМ ВИЗУАЛИЗАЦИИ, МИНИ-РЕЖИМ  [стр. 2572]
+//   19. ПАНЕЛЬ НАСТРОЕК И ПРЕМИУМ-МОДАЛКА  [стр. 2678]
+//   20. УМНАЯ СТАТИСТИКА  [стр. 2983]
+//   21. СТАТИСТИКА И ИСТОРИЯ  [стр. 3197]
+//   22. ВРЕМЕННЫЙ WEBVIEW И НОРМАЛИЗАЦИЯ URL  [стр. 3282]
+//   23. СТРАНИЦА ЗАПУСКА  [стр. 3404]
+//   24. ОБРАБОТЧИКИ НАСТРОЕК  [стр. 3560]
+//   25. ПРЕМИУМ: ОБНОВЛЕНИЕ UI  [стр. 3777]
+//   26. ИНИЦИАЛИЗАЦИЯ ГОРЯЧИХ КЛАВИШ  [стр. 3966]
+//   27. АКЦЕНТНЫЙ ЦВЕТ И ГРАДИЕНТ  [стр. 4222]
+//   28. ВНЕШНИЕ ССЫЛКИ И ВРЕМЕННЫЕ WEBVIEW  [стр. 4355]
+//   29. QR-КОД (МОБИЛЬНОЕ ПОДКЛЮЧЕНИЕ)  [стр. 4593]
+//   30. МАГАЗИН ПЛАГИНОВ (RENDERER) — ИСПРАВЛЕННАЯ ВЕРСИЯ  [стр. 4807]
+//   31. КАСТОМНЫЕ МАГАЗИНЫ  [стр. 4815]
+//   32. ЗАГРУЗКА ПЛАГИНОВ ИЗ ВСЕХ МАГАЗИНОВ  [стр. 4929]
+//   33. ОСНОВНЫЕ ФУНКЦИИ МАГАЗИНА  [стр. 4982]
+//   34. ЗАГРУЗКА СПИСКА УСТАНОВЛЕННЫХ ПЛАГИНОВ  [стр. 5194]
+//   35. ОТКРЫТИЕ МАГАЗИНА ПЛАГИНОВ  [стр. 5289]
+//   36. ПЕРЕДАЧА СТАТУСА В ПЛАГИНЫ  [стр. 5421]
+//   37. ИНИЦИАЛИЗАЦИЯ  [стр. 5453]
+//   38. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ (DOMContentLoaded)  [стр. 5613]
+//   39. КАСТОМНЫЙ ЗВУК  [стр. 5748]
+//   40. ЗАГРУЗКА WEBVIEW: БЕЗОПАСНЫЙ loadURL, ИНДИКАТОР ЗАГРУЗКИ, ДИАЛОГ «ПРОДОЛЖИТЬ»  [стр. 5842]
+//   41. ПОЛЬЗОВАТЕЛЬСКИЕ САЙТЫ: КНОПКИ СЕРВИСОВ И WEBVIEW  [стр. 6132]
+//   42. ЗВУК И ПОКАЗ УВЕДОМЛЕНИЙ  [стр. 6319]
+//   43. ПРЕМИУМ: ТЕСТОВЫЕ ФУНКЦИИ И ГЕНЕРАЦИЯ КЛЮЧА  [стр. 6368]
+//   44. КНОПКИ ОКНА: ПОЗИЦИЯ И СТИЛЬ  [стр. 6492]
+//   45. URL-БАР: ОТСЛЕЖИВАНИЕ  [стр. 6528]
+//   46. ОБЛОЖКА ТЕКУЩЕГО ТРЕКА И ЦВЕТОВЫЕ УТИЛИТЫ  [стр. 6638]
+//   47. OBS Оверлей  [стр. 6731]
+//   48. ОБЛОЖКА В MAIN И АВТО-ЦВЕТ  [стр. 6804]
+//   49. ПРОСТОЙ ГРАДИЕНТ  [стр. 6980]
+//   50. СИСТЕМА ОБЛОЖЕК: PUSH-СОБЫТИЯ ОТ MediaInfoWatcher  [стр. 7091]
+//   51. ПОЛУЧЕНИЕ ССЫЛКИ НА ТЕКУЩИЙ ТРЕК  [стр. 7166]
+//   52. ТАЙМЛАЙН, ИСТОЧНИК И ПЕРЕМОТКА (данные GSMTC через media_watcher)  [стр. 7377]
+//   53. ИНИЦИАЛИЗАЦИЯ ДОМАШНЕЙ СТРАНИЦЫ (В КОНЦЕ ФАЙЛА)  [стр. 7660]
+//   54. ИСТОРИЯ ПРОСЛУШИВАНИЯ  [стр. 8333]
+//   55. ВСТРОЕННЫЙ (ВИРТУАЛЬНЫЙ) ПЛАГИН — Debug Tool  [стр. 8482]
+//   56. ГЛОБАЛЬНЫЙ АУДИО-КОНТРОЛЬ (GainNode)  [стр. 8691]
+//   57. АУДИО-СТРИМИНГ (ПРЯМОЕ УПРАВЛЕНИЕ)  [стр. 8842]
+//   58. API ФУНКЦИИ  [стр. 8855]
+//   59. ИНИЦИАЛИЗАЦИЯ  [стр. 8929]
+//   60. ЗАГРУЗКА УСТРОЙСТВ (БЕЗ ИЗМЕНЕНИЙ)  [стр. 8991]
+//   61. АКТИВАЦИЯ МИКРОФОНА (БЕЗ ИЗМЕНЕНИЙ)  [стр. 9038]
+//   62. НАСТРОЙКА UI  [стр. 9086]
+//   63. СТАТУС (БЕЗ ИЗМЕНЕНИЙ)  [стр. 9171]
+//   64. MODERN AUDIO (БЕЗ ИЗМЕНЕНИЙ)  [стр. 9186]
+//   65. СОХРАНЕНИЕ ПРИ ВЫХОДЕ  [стр. 9324]
+//   66. ОТЛАДКА  [стр. 9330]
+//   67. ЗАГРУЗКА ГОРЯЧИХ КЛАВИШ ПРИ СТАРТЕ (RENDERER)  [стр. 9353]
+//   68. TRAY CONTROLS  [стр. 9447]
+//   69. ПРОГРЕСС ТРЕКА ДЛЯ МОБИЛЬНОГО (реальная позиция из GSMTC, без накрутки таймером)  [стр. 9532]
+//   70. ПЕРЕХВАТ СОБЫТИЙ  [стр. 9582]
+//   71. HOVER CLICK — "Наведи и кликни" (ПОЛНАЯ ВЕРСИЯ)  [стр. 9696]
+//   72. СОЗДАНИЕ И УПРАВЛЕНИЕ КОЛЬЦОМ  [стр. 9709]
+//   73. ПРОВЕРКА КЛИКАБЕЛЬНОСТИ В ОСНОВНОМ ОКНЕ  [стр. 9779]
+//   74. УПРАВЛЕНИЕ ОТСЧЁТОМ  [стр. 9813]
+//   75. ИНЖЕКТ В WEBVIEW (С ПОДДЕРЖКОЙ ПОКАЗА КОЛЬЦА)  [стр. 9891]
+//   76. ОБРАБОТЧИК СООБЩЕНИЙ ИЗ WEBVIEW  [стр. 10067]
+//   77. ОБРАБОТЧИКИ МЫШИ В ОСНОВНОМ ОКНЕ  [стр. 10120]
+//   78. ОТПРАВКА СТАТУСА ВО ВСЕ WEBVIEW  [стр. 10151]
+//   79. ПЕРЕКЛЮЧЕНИЕ HOVER CLICK  [стр. 10165]
+//   80. ИНИЦИАЛИЗАЦИЯ  [стр. 10189]
+//   81. HOVER-АКТИВАЦИЯ САМОЙ КНОПКИ 🖱️ (задержка 1.5 сек)  [стр. 10193]
+//   82. ПЕРЕХВАТ СОЗДАНИЯ WEBVIEW  [стр. 10319]
+//   83. ГЛОБАЛЬНЫЕ ФУНКЦИИ ДЛЯ КОНСОЛИ  [стр. 10343]
+//   84. ПОЛНАЯ СИСТЕМА ГОРЯЧИХ КЛАВИШ (РАБОТАЕТ СО ВСЕМИ КЛАВИШАМИ)  [стр. 10646]
+//   85. НОРМАЛИЗАЦИЯ КЛАВИШ  [стр. 10665]
+//   86. ПРОВЕРКА КОМБИНАЦИИ  [стр. 10730]
+//   87. ОБРАБОТЧИКИ СОБЫТИЙ  [стр. 10760]
+//   88. РЕГИСТРАЦИЯ КЛАВИШ  [стр. 10848]
+//   89. UI  [стр. 10904]
+//   90. ИНИЦИАЛИЗАЦИЯ  [стр. 10986]
+//   91. ОБРАБОТЧИК ИЗ MAIN ДЛЯ RENDERER КЛАВИШ  [стр. 11039]
+//   92. ЗАПУСК  [стр. 11057]
+//   93. ПРОВЕРКА ОБНОВЛЕНИЙ (С УМНЫМ ИГНОРИРОВАНИЕМ)  [стр. 11093]
+//   94. НАСТРОЙКИ — ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК + ПОИСК  [стр. 11332]
+//   95. ПОИСК В YOUTUBE MUSIC ЧЕРЕЗ NEUROСЕТЬ  [стр. 11423]
+//   96. ОПРЕДЕЛЕНИЕ PLAY/PAUSE ПО АУДИОДАННЫМ ОТ C#  [стр. 11666]
+//   97. ОТПРАВКА СТАТУСА В МОБИЛЬНЫЙ СЕРВЕР  [стр. 11767]
+//   98. ПЕРЕМОТКА С МОБИЛЬНОГО  [стр. 11896]
+//   99. ЭКСПОРТ / ИМПОРТ НАСТРОЕК  [стр. 11978]
+//  100. DISCORD RPC  [стр. 12308]
+//  101. СИСТЕМА КОМАНДНЫХ КОДОВ ДЛЯ НЕЙРОСЕТИ  [стр. 12569]
+//  102. ОБРАБОТЧИК ОТВЕТОВ НЕЙРОСЕТИ  [стр. 12679]
+//  103. ФУНКЦИЯ ДЛЯ НЕЙРОСЕТИ (КАК ОНА БУДЕТ ОТПРАВЛЯТЬ КОМАНДЫ)  [стр. 12706]
+//  104. МОДИФИЦИРОВАННАЯ ФУНКЦИЯ ДЛЯ ЧАТА  [стр. 12735]
+//  105. ТЕСТОВЫЕ ФУНКЦИИ  [стр. 12756]
+//  106. АДАПТИВНАЯ ГРОМКОСТЬ (РАБОТАЕТ ЧЕРЕЗ VolumeManager)  [стр. 12792]
+//  107. УПРАВЛЕНИЕ ГРОМКОСТЬЮ С АВТО-СКРЫТИЕМ  [стр. 13247]
+//  108. ИНИЦИАЛИЗАЦИЯ  [стр. 13392]
+//  109. TRAY CONTROLS INIT  [стр. 13410]
+//  110. ЧАТ: СОСТОЯНИЕ, ОНЛАЙН И УВЕДОМЛЕНИЯ  [стр. 13440]
+//  111. БАЗА ЗНАНИЙ И GIGACHAT  [стр. 13490]
+//  112. ПОЛЬЗОВАТЕЛЬСКИЕ САЙТЫ: СПИСОК  [стр. 13713]
+//  113. GIF-ФОН  [стр. 13797]
+//  114. СПЛЕШ-ЭКРАН  [стр. 13901]
+//  115. ПРОСТОЙ ПОЛЗУНОК ГРОМКОСТИ (ТОЛЬКО ЧЕРЕЗ VolumeController)  [стр. 14009]
+//  116. ПАСХАЛКА — клик по версии  [стр. 14318]
+//  117. ПАНЕЛЬ РАСШИРЕНИЙ — ЕДИНАЯ ИНИЦИАЛИЗАЦИЯ  [стр. 14642]
+//  118. ONBOARDING — приветствие при первом запуске (UPDATED)  [стр. 15090]
+//  119. ТЕЛЕМЕТРИЯ (СБОР АНОНИМНОЙ СТАТИСТИКИ)  [стр. 15253]
+//  120. ОБРАТНАЯ СВЯЗЬ (ФОРМА ОТЗЫВА)  [стр. 15347]
+//  121. ПОМОЩЬ ПО ЛОКАЛЬНОМУ API  [стр. 15461]
+//  122. ЧАТ: UI, ИСТОРИЯ И ОТПРАВКА  [стр. 15615]
+//  123. ОСНОВНАЯ ФУНКЦИЯ ОТПРАВКИ СООБЩЕНИЯ В AI  [стр. 15881]
+//  124. ДЕЛАЕМ ФУНКЦИИ ГЛОБАЛЬНЫМИ  [стр. 16086]
+//  125. ЧАТ: WEBSOCKET-СОЕДИНЕНИЕ И КОМАНДЫ  [стр. 16107]
+//  126. ПАНЕЛЬ ОБЛОЖКИ  [стр. 16442]
+// ============================================================
+
+// ============================================================
+// СОСТОЯНИЕ ПРИЛОЖЕНИЯ: ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+// ============================================================
+
  // renderer.js
         let audioContext = null;
         let analyser = null;
@@ -15,6 +150,8 @@
         let soundEnabled = true;
         let soundType = 'beep1';
         
+        // Иконка-SVG: ic('play') → <i class="ic ic-play"></i>
+        function ic(name) { return '<i class="ic ic-' + name + '"></i>'; }
         let isFullscreen = false;
         let fullscreenAnimationFrame = null;
         
@@ -46,7 +183,7 @@ let chatHistory = []; // История диалога для контекста
 const MAX_HISTORY = 40; // Сколько последних сообщений хранить
 
         const services = [
-            { id: 'yandex', name: 'Яндекс Музыка', url: 'https://music.yandex.ru', icon: 'Y' },
+            { id: 'yandex', name: _t('js.yandeks_muzyka'), url: 'https://music.yandex.ru', icon: 'Y' },
             { id: 'youtube', name: 'YouTube Music', url: 'https://music.youtube.com', icon: 'YT' },
             { id: 'soundcloud', name: 'SoundCloud', url: 'https://soundcloud.com/stream', icon: 'SC' },
             { id: 'apple music', name: 'Apple Music', url: 'https://music.apple.com', icon: 'AM' },
@@ -70,7 +207,7 @@ openExternal: (url) => ipcRenderer.invoke('open-external', url)
 window.testStartupPage = function(page) {
     console.log(`🧪 Тест: устанавливаю startupPage = ${page}`);
     saveStartupPageSetting(page);
-    showToast(`🧪 Установлено: ${page === 'last' ? 'Последний сервис' : 'Домашняя страница'}`, 'info');
+    showToast(_t('js.ustanovleno_0', page === 'last' ? _t('js.posledniy_servis') : _t('js.domashnyaya_stranica')), 'info');
     
     // Проверяем сохранение
     setTimeout(() => {
@@ -83,7 +220,11 @@ window.testStartupPage = function(page) {
 // ============================================================
 // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ
 // ============================================================
-const APP_VERSION = '3.6.5';
+const APP_VERSION = '3.7.0';
+
+// ============================================================
+// НАСТРОЙКИ ПО УМОЛЧАНИЮ И СБРОС
+// ============================================================
 
 const DEFAULT_SETTINGS = {
     // Внешний вид
@@ -142,6 +283,13 @@ const DEFAULT_SETTINGS = {
     customSites: '[]',
     customPluginStores: '[]',
 
+    // Режим ожидания
+    standbyEnabled: 'true',
+    standbyOnlyPlaying: 'true',
+    standbyDelay: '8',
+    standbyIdleEnabled: 'false',
+    standbyIdleDelay: '45',
+
     // Интеграции
     discordRPCEnabled: 'false',
 
@@ -175,10 +323,10 @@ const DEFAULT_SETTINGS = {
 
 function resetSettingsToDefaults() {
     const confirmed = confirm(
-        '🗑️ Сбросить ВСЕ настройки к стандартным?\n\n' +
-        '✅ Сохранятся: статистика, история треков, аккаунт, плагины\n' +
-        '❌ Сбросятся: тема, цвет, звуки, визуализация, громкость, горячие клавиши, сервисы\n\n' +
-        'Приложение перезагрузится.'
+        _t('js.sbrosit_vse_nastroyki_k_standartnym') +
+        _t('js.sohranyatsya_statistika_istoriya_tre') +
+        _t('js.sbrosyatsya_tema_cvet_zvuki_vizualiz') +
+        _t('js.prilozhenie_perezagruzitsya')
     );
 
     if (!confirmed) return;
@@ -211,7 +359,7 @@ function resetSettingsToDefaults() {
 
         // 3. Уведомление + перезагрузка
         if (typeof showToast === 'function') {
-            showToast('🔄 Настройки сброшены! Перезагрузка...', 'success');
+            showToast(_t('js.nastroyki_sbrosheny_perezagruzka'), 'success');
         }
 
         setTimeout(() => location.reload(), 1000);
@@ -219,7 +367,7 @@ function resetSettingsToDefaults() {
     } catch (err) {
         console.error('Ошибка сброса настроек:', err);
         if (typeof showToast === 'function') {
-            showToast('❌ Ошибка сброса: ' + err.message, 'error');
+            showToast(_t('js.oshibka_sbrosa') + err.message, 'error');
         }
     }
 }
@@ -235,6 +383,10 @@ localStorage.setItem('appVersion', APP_VERSION);
 
 // Проверка при загрузке
 console.log('📋 Текущая startupPage в localStorage:', localStorage.getItem('startupPage'));
+
+// ============================================================
+// ОТЛАДКА И СЛУЖЕБНЫЕ ФЛАГИ
+// ============================================================
 
 window.debugBindings = function() {
     console.log('=== ОТЛАДКА БИНДОВ ===');
@@ -268,6 +420,10 @@ setTimeout(() => {
     window.debugBindings();
 }, 2000);
 
+
+// ============================================================
+// МЕДИА-КОМАНДЫ И ГРОМКОСТЬ (UI)
+// ============================================================
 
 const COMMAND_CODES = {
     PLAY: '🎵[CMD:PLAY]',
@@ -362,10 +518,10 @@ function updatePlayButton(isPlayingState) {
     if (!playBtn || !playIcon) return;
 
     if (isPlayingState) {
-        playIcon.textContent = '⏸';
+        playIcon.innerHTML = ic('pause');
         playBtn.classList.add('playing');
     } else {
-        playIcon.textContent = '▶';
+        playIcon.innerHTML = ic('play');
         playBtn.classList.remove('playing');
     }
 }
@@ -376,14 +532,14 @@ async function handlePlayPause() {
     const before = isMediaPlaying;
     const success = await sendMediaCommand('playpause');
     if (!success) {
-        if (typeof showToast === 'function') showToast('❌ Не удалось переключить воспроизведение', 'error');
+        if (typeof showToast === 'function') showToast(_t('js.ne_udalos_pereklyuchit_vosproizveden'), 'error');
         return false;
     }
 
     // Оптимистичный UI: мгновенно отражаем ожидаемое состояние
     updatePlayButton(!before);
     if (typeof showToast === 'function') {
-        showToast(!before ? '▶️ Воспроизведение' : '⏸ Пауза', 'success');
+        showToast(!before ? _t('js.vosproizvedenie') : _t('js.pauza'), 'success');
     }
 
     // Через 700 мс спрашиваем реальное состояние — если расходится, применяем его.
@@ -403,17 +559,17 @@ async function handlePlayPause() {
 async function handleStop() {
     const success = await sendMediaCommand('stop');
     if (!success) {
-        if (typeof showToast === 'function') showToast('❌ Не удалось остановить', 'error');
+        if (typeof showToast === 'function') showToast(_t('js.ne_udalos_ostanovit'), 'error');
         return false;
     }
 
     updatePlayButton(false);
     const statusEl = document.getElementById('mediaStatus');
     if (statusEl) {
-        statusEl.textContent = '⏹ Остановлено';
+        statusEl.textContent = _t('js.ostanovleno');
         statusEl.className = 'media-status-stopped';
     }
-    if (typeof showToast === 'function') showToast('⏹ Воспроизведение полностью остановлено', 'info');
+    if (typeof showToast === 'function') showToast(_t('js.vosproizvedenie_polnostyu_ostanovlen'), 'info');
 
     // После стопа тоже сверяемся: keybd_event асинхронный, watcher шлёт info с задержкой
     setTimeout(async () => {
@@ -434,15 +590,15 @@ async function handleStop() {
         updatePlayButton(false);
         const statusEl = document.getElementById('mediaStatus');
         if (statusEl) {
-            statusEl.textContent = '⏹ Остановлено';
+            statusEl.textContent = _t('js.ostanovleno');
             statusEl.className = 'media-status-stopped';
         }
         if (typeof showToast === 'function') {
-            showToast('⏹ Воспроизведение полностью остановлено', 'info');
+            showToast(_t('js.vosproizvedenie_polnostyu_ostanovlen'), 'info');
         }
     } else {
         if (typeof showToast === 'function') {
-            showToast('❌ Не удалось остановить', 'error');
+            showToast(_t('js.ne_udalos_ostanovit'), 'error');
         }
     }
     return success;
@@ -452,11 +608,11 @@ async function handleNext() {
     const success = await sendMediaCommand('next');
     if (success) {
         if (typeof showToast === 'function') {
-            showToast('⏭ Следующий трек', 'success');
+            showToast(_t('js.sleduyuschiy_trek'), 'success');
         }
     } else {
         if (typeof showToast === 'function') {
-            showToast('❌ Не удалось переключить', 'error');
+            showToast(_t('js.ne_udalos_pereklyuchit'), 'error');
         }
     }
     return success;
@@ -466,11 +622,11 @@ async function handlePrevious() {
     const success = await sendMediaCommand('previous');
     if (success) {
         if (typeof showToast === 'function') {
-            showToast('⏮ Предыдущий трек', 'success');
+            showToast(_t('js.predyduschiy_trek'), 'success');
         }
     } else {
         if (typeof showToast === 'function') {
-            showToast('❌ Не удалось переключить', 'error');
+            showToast(_t('js.ne_udalos_pereklyuchit'), 'error');
         }
     }
     return success;
@@ -595,7 +751,7 @@ function handleAIResponse(responseText) {
         cleanText = cleanText.replace(/\s+/g, ' ').trim();
         
         return {
-            text: cleanText || '✅ Команда выполнена!',
+            text: cleanText || _t('js.komanda_vypolnena'),
             commands: commands
         };
     }
@@ -611,7 +767,7 @@ async function handleChatAICommand(message) {
         const results = await executeAICommands(commands);
         const cleanText = message.replace(/🎵\[CMD:[^\]]+\]/g, '').trim();
         return {
-            text: cleanText || '✅ Команда выполнена!',
+            text: cleanText || _t('js.komanda_vypolnena'),
             results: results
         };
     }
@@ -656,7 +812,7 @@ if (volumeSlider) {
                     executeAICommands(commands);
                     const resultDiv = document.getElementById('aiCommandResult');
                     if (resultDiv) {
-                        resultDiv.textContent = `✅ Выполнено: ${commands.map(c => c.command).join(', ')}`;
+                        resultDiv.textContent = _t('js.vypolneno_0', commands.map(c => c.command).join(', '));
                     }
                 } else {
                     if (typeof askGigaChat === 'function') {
@@ -678,7 +834,7 @@ if (volumeSlider) {
             await executeAICommands(commands);
             const resultDiv = document.getElementById('aiCommandResult');
             if (resultDiv) {
-                resultDiv.textContent = `✅ Выполнено: "${command}"`;
+                resultDiv.textContent = _t('js.vypolneno_0_2', command);
             }
         };
     });
@@ -711,7 +867,7 @@ if (window.electronAPI && window.electronAPI.onHotkeyPressed) {
                     const newVal = Math.min(100, parseInt(sliderUp.value) + 10);
                     sliderUp.value = newVal;
                     sliderUp.dispatchEvent(new Event('input'));
-                    showToast(`🔊 Громкость: ${newVal}%`, 'info');
+                    showToast(_t('js.gromkost_0', newVal), 'info');
                 }
                 break;
             case 'volumedown':
@@ -720,7 +876,7 @@ if (window.electronAPI && window.electronAPI.onHotkeyPressed) {
                     const newVal = Math.max(0, parseInt(sliderDown.value) - 10);
                     sliderDown.value = newVal;
                     sliderDown.dispatchEvent(new Event('input'));
-                    showToast(`🔉 Громкость: ${newVal}%`, 'info');
+                    showToast(_t('js.gromkost_0_2', newVal), 'info');
                 }
                 break;
             default:
@@ -846,11 +1002,15 @@ if (document.readyState === 'loading') {
 }
 
 
+// ============================================================
+// СТАТИСТИКА ПРОСЛУШИВАНИЯ: ХЕЛПЕРЫ
+// ============================================================
+
 function formatTime(seconds) {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    if (hours > 0) return `${hours} ч ${minutes} мин`;
-    return `${minutes} мин`;
+    if (hours > 0) return _t('js.0_ch_1_min', hours, minutes);
+    return _t('js.0_min', minutes);
 }
 
 function getTopArtistsByTime(limit = 5) {
@@ -873,7 +1033,7 @@ function getDetailedStatsForLastDays(days = 7) {
         const date = new Date();
         date.setDate(date.getDate() - i);
         const dateStr = getLocalDateStr(date);
-        const dayName = date.toLocaleDateString('ru', { weekday: 'short' });
+        const dayName = date.toLocaleDateString(I18N.tag, { weekday: 'short' });
         const seconds = dailyTime[dateStr] || 0;
         result.push({
             date: dateStr,
@@ -896,7 +1056,7 @@ function getTotalListenTime() {
 }
 
 function addListenTimeToArtist(artist, seconds) {
-    if (!artist || artist === 'Неизвестен') return;
+    if (!artist || artist === _t('js.neizvesten')) return;
     if (seconds < 30) return;
     
     let artistStats = JSON.parse(localStorage.getItem('artistListenTimeSeconds') || '{}');
@@ -935,6 +1095,10 @@ function updateDailyStats(seconds) {
 }
 
 
+
+// ============================================================
+// ПРЕМИУМ: УСТРОЙСТВО, СТАТУС И ФУНКЦИИ
+// ============================================================
 
 async function getDeviceId() {
     let deviceId = localStorage.getItem('device_id');
@@ -999,6 +1163,13 @@ function closePremiumModal() {
             }
             
             animate() {
+                // Режим ожидания: частицы не рисуем, проверяем раз в полсекунды
+                if (document.hidden ||
+                    document.documentElement.classList.contains('mh-light-graphics') ||
+                    document.body.classList.contains('standby')) {
+                    setTimeout(() => this.animate(), 500);
+                    return;
+                }
                 this.ctx.clearRect(0, 0, this.width, this.height);
                 this.particles.forEach(p => {
                     p.x += p.speedX;
@@ -1035,6 +1206,10 @@ function closePremiumModal() {
         }
 
          
+// ============================================================
+// ТОСТЫ И МУЗЫКАЛЬНЫЕ ДЕЙСТВИЯ
+// ============================================================
+
 function showToast(message, type = 'info', playSound = false) {
     if (playSound && notifySoundEnabled) {
         playNotificationSound();
@@ -1044,7 +1219,9 @@ function showToast(message, type = 'info', playSound = false) {
     
     const toast = document.createElement('div');
     toast.className = 'toast-notification';
-    const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : '🎵';
+    const icon = type === 'success' ? ic('check') : type === 'error' ? ic('close') : ic('info');
+    // Эмодзи в начале текста не нужен: иконка уже показана SVG-значком
+    message = String(message).replace(/^(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2300-\u23FF\u2139\u2B00-\u2BFF\u2705\u274C\u2728][\uFE0F\u200D]*\s*)+/u, '');
     toast.innerHTML = `
         <div class="toast-icon">${icon}</div>
         <div class="toast-message">${message}</div>
@@ -1068,7 +1245,7 @@ function doMusicAction(action) {
     const webview = document.querySelector('webview.active');
     if (!webview) {
         console.log('❌ Нет активного webview');
-        showToast('❌ Нет активного сервиса', 'error');
+        showToast(_t('js.net_aktivnogo_servisa'), 'error');
         return;
     }
     
@@ -1132,7 +1309,7 @@ function doMusicAction(action) {
          
         function captureVisualizer() {
     if (!hasFeature('screenshot')) {
-        showToast('⭐ Скриншоты доступны в Premium версии', 'info');
+        showToast(_t('js.skrinshoty_dostupny_v_premium_versii'), 'info');
         return;
     }
     
@@ -1145,7 +1322,7 @@ function doMusicAction(action) {
         link.download = `visualizer-${Date.now()}.png`;
         link.href = canvas.toDataURL();
         link.click();
-        showToast('📸 Скриншот сохранен!', 'success');
+        showToast(_t('js.skrinshot_sohranen'), 'success');
     }
 }
 
@@ -1169,7 +1346,7 @@ function doMusicAction(action) {
                 changeTheme(theme);
                 setTimeout(() => overlay.remove(), 400);
             }, 200);
-            showToast(`🌓 Тема изменена на ${theme === 'dark' ? 'темную' : 'светлую'}`, 'info');
+            showToast(_t('js.tema_izmenena_na_0', theme === 'dark' ? _t('js.temnuyu') : _t('js.svetluyu')), 'info');
         }
         
         function changeTheme(theme) {
@@ -1194,6 +1371,10 @@ function doMusicAction(action) {
         }
 
          
+// ============================================================
+// ЗВУКОВЫЕ ЭФФЕКТЫ
+// ============================================================
+
 function playTone(ctx, freq, duration) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -1318,6 +1499,7 @@ function playSwitchSound() {
     
     // Загружаем настройки градиента и авто-цвета
     initSimpleGradient();
+    initCustomBackground();
     loadAutoColorSetting();
             
             changeTheme(savedTheme);
@@ -1331,6 +1513,10 @@ function playSwitchSound() {
         }
 
          
+// ============================================================
+// САЙДБАР: РЕСАЙЗ
+// ============================================================
+
 function initSidebarResizer() {
     const sidebar = document.getElementById('sidebar');
     if (!sidebar) return;
@@ -1446,12 +1632,12 @@ function initSidebarResizer() {
                 const audioInputs = devices.filter(d => d.kind === 'audioinput');
                 
                 const select = document.getElementById('audio-device');
-                select.innerHTML = '<option value="">🔇 Выключено</option>';
+                select.innerHTML = `<option value="">${_t('js.vyklyucheno')}</option>`;
                 
                 audioInputs.forEach(device => {
                     const option = document.createElement('option');
                     option.value = device.deviceId;
-                    let label = device.label || 'Микрофон';
+                    let label = device.label || _t('js.mikrofon');
                     if (label.toLowerCase().includes('cable') || label.toLowerCase().includes('vb-audio')) {
                         label = '🎵 ' + label;
                     }
@@ -1471,6 +1657,10 @@ function initSidebarResizer() {
         }
 
          
+// ============================================================
+// АУДИО-УСТРОЙСТВО И ВИЗУАЛИЗАЦИЯ
+// ============================================================
+
 async function selectAudioDevice(deviceId) {
     // Если мы в Modern-режиме – полностью игнорируем выбор микрофона
     if (audioMode !== 0) return;
@@ -1526,6 +1716,11 @@ async function selectAudioDevice(deviceId) {
         function initTitlebarEqualizer() {
             const eqBars = document.querySelectorAll('.eq-bar');
             function updateEq() {
+                // Режим ожидания: эквалайзер скрыт, не тратим кадры
+                if (document.body.classList.contains('standby')) {
+                    setTimeout(updateEq, 400);
+                    return;
+                }
                 if(analyser && !useFakeVisualizer && eqBars.length) {
                     const data = new Uint8Array(analyser.frequencyBinCount);
                     analyser.getByteFrequencyData(data);
@@ -1597,7 +1792,7 @@ function drawVisualization(ctx, width, height, accentColor, dataArray, isFullscr
             if (!currentGifUrl || !gifOverlay.src || currentGifUrl === 'undefined') {
                 ctx.fillStyle = accentColor;
                 ctx.font = '12px monospace';
-                ctx.fillText('Выберите GIF в настройках', 10, 30);
+                ctx.fillText(_t('js.vyberite_gif_v_nastroykah'), 10, 30);
                 if (gifOverlay) gifOverlay.style.display = 'none';
                 break;
             }
@@ -1914,133 +2109,435 @@ case 'starburst':
         }
 
          
+        // ============================================================
+        // ПОЛНОЭКРАННАЯ ВИЗУАЛИЗАЦИЯ (этап 3)
+        // Все настройки здесь (масштаб, чувствительность, режим, фон)
+        // хранятся отдельно (ключи fsViz*) и не влияют на малое окно.
+        // ============================================================
+        const FS_SVG = {
+            settings: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><circle cx="15" cy="17" r="2.4" fill="currentColor"/></svg>',
+            close: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+            upload: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg>',
+            trash: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>'
+        };
+
+        function fsStore(key, fallback) {
+            try {
+                const v = localStorage.getItem('fsViz' + key);
+                return (v === null || v === undefined) ? fallback : v;
+            } catch (e) { return fallback; }
+        }
+        function fsSave(key, value) {
+            try {
+                if (value === null || value === undefined) localStorage.removeItem('fsViz' + key);
+                else localStorage.setItem('fsViz' + key, String(value));
+            } catch (e) {}
+        }
+
         function expandVisualizer() {
             if (isFullscreen) return;
-            
+
+            const FS_PREMIUM = ['galaxy', 'aurora', 'vortex', 'starburst'];
+            const st = {
+                mode: fsStore('Mode', null) || currentVizMode,
+                scale: parseFloat(fsStore('Scale', '1')) || 1,
+                sens: fsStore('Sens', null) !== null ? parseFloat(fsStore('Sens', '1')) : vizSensitivity,
+                bg: fsStore('Bg', 'blur'),
+                chroma: fsStore('Chroma', '#00ff00'),
+                color: fsStore('Color', '#141414')
+            };
+            if (FS_PREMIUM.includes(st.mode) && !hasFeature('full_viz')) st.mode = 'bars';
+            if (!['blur', 'chroma', 'color'].includes(st.bg)) st.bg = 'blur';
+
             const overlay = document.createElement('div');
             overlay.className = 'viz-fullscreen-overlay';
-            
+
+            const dragStrip = document.createElement('div');
+            dragStrip.className = 'vfs-drag';
+
             const canvas = document.createElement('canvas');
             canvas.className = 'viz-fullscreen-canvas';
-            const size = Math.min(window.innerWidth, window.innerHeight) * 0.8;
-            canvas.width = size;
-            canvas.height = size;
-            canvas.style.width = '80vmin';
-            canvas.style.height = '80vmin';
-            
+            canvas.id = 'viz-fullscreen-canvas';
+
+            const gifImg = document.createElement('img');
+            gifImg.className = 'vfs-gif';
+            gifImg.style.display = 'none';
+
+            const gifHint = document.createElement('div');
+            gifHint.className = 'vfs-gif-hint';
+            gifHint.textContent = _t('js.fs_no_gif');
+            gifHint.style.display = 'none';
+
+            // --- кнопки сверху справа ---
+            const controls = document.createElement('div');
+            controls.className = 'vfs-controls';
+            const settingsBtn = document.createElement('button');
+            settingsBtn.className = 'vfs-btn';
+            settingsBtn.innerHTML = FS_SVG.settings;
+            settingsBtn.title = _t('js.fs_settings');
             const closeBtn = document.createElement('button');
-            closeBtn.textContent = '✕';
-            closeBtn.className = 'viz-fullscreen-btn';
-            closeBtn.onclick = () => closeFullscreen();
-            
-            const modeBtn = document.createElement('button');
-            modeBtn.textContent = '🎨';
-            modeBtn.className = 'viz-mode-btn';
-            modeBtn.onclick = () => {
-                const modes = ['bars', 'wave', 'circle', 'dots', 'particles', 'radial', 'galaxy', 'aurora', 'vortex', 'starburst', 'gif'];
-                const currentIndex = modes.indexOf(currentVizMode);
-                const nextMode = modes[(currentIndex + 1) % modes.length];
-                changeVizMode(nextMode);
-                document.getElementById('viz-mode').value = nextMode;
-                showToast(`🎨 Режим: ${nextMode}`, 'info');
-            };
-            
+            closeBtn.className = 'vfs-btn vfs-btn-close';
+            closeBtn.innerHTML = FS_SVG.close;
+            closeBtn.title = _t('js.fs_close');
+            controls.appendChild(settingsBtn);
+            controls.appendChild(closeBtn);
+
+            // --- панель настроек ---
+            const panel = document.createElement('div');
+            panel.className = 'vfs-panel';
+
+            function row(labelText) {
+                const r = document.createElement('div');
+                r.className = 'vfs-row';
+                const l = document.createElement('div');
+                l.className = 'vfs-label';
+                l.textContent = labelText;
+                r.appendChild(l);
+                panel.appendChild(r);
+                return r;
+            }
+            function rangeRow(labelText, min, max, step, value, fmt, onInput) {
+                const r = row(labelText);
+                const wrap = document.createElement('div');
+                wrap.className = 'vfs-range';
+                const inp = document.createElement('input');
+                inp.type = 'range';
+                inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+                const val = document.createElement('span');
+                val.className = 'vfs-val';
+                val.textContent = fmt(value);
+                inp.addEventListener('input', () => {
+                    val.textContent = fmt(inp.value);
+                    onInput(parseFloat(inp.value));
+                });
+                wrap.appendChild(inp);
+                wrap.appendChild(val);
+                r.appendChild(wrap);
+                return inp;
+            }
+
+            // Режим визуализации
+            const modeRow = row(_t('js.fs_mode'));
+            const modeSel = document.createElement('select');
+            modeSel.className = 'vfs-select';
+            const srcSel = document.getElementById('viz-mode');
+            if (srcSel) {
+                Array.from(srcSel.options).forEach(o => {
+                    const opt = document.createElement('option');
+                    opt.value = o.value;
+                    opt.textContent = o.textContent.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+                    modeSel.appendChild(opt);
+                });
+            }
+            modeSel.value = st.mode;
+            modeRow.appendChild(modeSel);
+
+            // Масштаб и чувствительность
+            const scaleInp = rangeRow(_t('js.fs_scale'), 0.3, 2, 0.05, st.scale,
+                v => Math.round(v * 100) + '%',
+                v => { st.scale = v; fsSave('Scale', v); applyLayout(); });
+            const sensInp = rangeRow(_t('js.fs_sens'), 0.1, 3, 0.1, st.sens,
+                v => parseFloat(v).toFixed(1),
+                v => { st.sens = v; fsSave('Sens', v); });
+
+            // GIF
+            const gifRow = row('GIF');
+            const gifBtns = document.createElement('div');
+            gifBtns.className = 'vfs-btnrow';
+            const gifInput = document.createElement('input');
+            gifInput.type = 'file';
+            gifInput.accept = 'image/gif';
+            gifInput.style.display = 'none';
+            const gifLoadBtn = document.createElement('button');
+            gifLoadBtn.className = 'vfs-chip';
+            gifLoadBtn.innerHTML = FS_SVG.upload + '<span>' + _t('js.fs_gif_load') + '</span>';
+            const gifClearBtn = document.createElement('button');
+            gifClearBtn.className = 'vfs-chip';
+            gifClearBtn.innerHTML = FS_SVG.trash + '<span>' + _t('js.fs_gif_clear') + '</span>';
+            gifBtns.appendChild(gifLoadBtn);
+            gifBtns.appendChild(gifClearBtn);
+            gifBtns.appendChild(gifInput);
+            gifRow.appendChild(gifBtns);
+
+            // Фон
+            const bgRow = row(_t('js.fs_bg'));
+            const seg = document.createElement('div');
+            seg.className = 'vfs-seg';
+            const bgButtons = {};
+            [['blur', 'js.fs_bg_blur'], ['chroma', 'js.fs_bg_chroma'], ['color', 'js.fs_bg_color']].forEach(([id, key]) => {
+                const b = document.createElement('button');
+                b.textContent = _t(key);
+                b.addEventListener('click', () => { st.bg = id; fsSave('Bg', id); applyBackground(); });
+                bgButtons[id] = b;
+                seg.appendChild(b);
+            });
+            bgRow.appendChild(seg);
+
+            const colorWrap = document.createElement('div');
+            colorWrap.className = 'vfs-colorwrap';
+            const swatches = document.createElement('div');
+            swatches.className = 'vfs-swatches';
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.className = 'vfs-color';
+            colorWrap.appendChild(swatches);
+            colorWrap.appendChild(colorInput);
+            bgRow.appendChild(colorWrap);
+
+            const CHROMA_PRESETS = ['#00ff00', '#0000ff', '#ff00ff', '#000000'];
+            function buildSwatches() {
+                swatches.innerHTML = '';
+                if (st.bg !== 'chroma') return;
+                CHROMA_PRESETS.forEach(c => {
+                    const s = document.createElement('button');
+                    s.className = 'vfs-swatch' + (st.chroma.toLowerCase() === c ? ' active' : '');
+                    s.style.background = c;
+                    s.addEventListener('click', () => {
+                        st.chroma = c; fsSave('Chroma', c); colorInput.value = c;
+                        applyBackground();
+                    });
+                    swatches.appendChild(s);
+                });
+            }
+            colorInput.addEventListener('input', () => {
+                if (st.bg === 'chroma') { st.chroma = colorInput.value; fsSave('Chroma', st.chroma); }
+                else { st.color = colorInput.value; fsSave('Color', st.color); }
+                applyBackground();
+            });
+
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'vfs-chip vfs-reset';
+            resetBtn.textContent = _t('js.fs_reset');
+            const note = document.createElement('div');
+            note.className = 'vfs-note';
+            note.textContent = _t('js.fs_hint_only');
+            panel.appendChild(resetBtn);
+            panel.appendChild(note);
+
+            overlay.appendChild(dragStrip);
             overlay.appendChild(canvas);
-            overlay.appendChild(closeBtn);
-            overlay.appendChild(modeBtn);
+            overlay.appendChild(gifImg);
+            overlay.appendChild(gifHint);
+            overlay.appendChild(controls);
+            overlay.appendChild(panel);
             document.body.appendChild(overlay);
-            
+
+            // ---------- применение настроек ----------
+            function baseSize() {
+                return Math.min(window.innerWidth, window.innerHeight) * 0.8 * st.scale;
+            }
+            function applyLayout() {
+                const size = Math.max(60, Math.min(4096, Math.round(baseSize())));
+                if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
+                canvas.style.setProperty('width', size + 'px', 'important');
+                canvas.style.setProperty('height', size + 'px', 'important');
+                gifImg.style.width = size + 'px';
+                gifImg.style.height = size + 'px';
+            }
+            function applyBackground() {
+                Object.keys(bgButtons).forEach(k => bgButtons[k].classList.toggle('active', k === st.bg));
+                overlay.classList.toggle('vfs-flat', st.bg !== 'blur');
+                if (st.bg === 'blur') {
+                    overlay.style.removeProperty('background');
+                    overlay.style.removeProperty('backdrop-filter');
+                    overlay.style.removeProperty('-webkit-backdrop-filter');
+                } else {
+                    const c = st.bg === 'chroma' ? st.chroma : st.color;
+                    overlay.style.setProperty('background', c, 'important');
+                    overlay.style.setProperty('backdrop-filter', 'none', 'important');
+                    overlay.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+                    colorInput.value = c;
+                }
+                colorWrap.style.display = st.bg === 'blur' ? 'none' : 'flex';
+                buildSwatches();
+            }
+            function applyMode() {
+                const isGif = st.mode === 'gif';
+                canvas.style.visibility = isGif ? 'hidden' : 'visible';
+                if (isGif && currentGifUrl && currentGifUrl !== 'undefined') {
+                    if (gifImg.getAttribute('src') !== currentGifUrl) gifImg.src = currentGifUrl;
+                    gifImg.style.display = 'block';
+                    gifHint.style.display = 'none';
+                } else {
+                    gifImg.style.display = 'none';
+                    gifHint.style.display = isGif ? 'block' : 'none';
+                }
+            }
+
+            modeSel.addEventListener('change', () => {
+                const m = modeSel.value;
+                if (FS_PREMIUM.includes(m) && !hasFeature('full_viz')) {
+                    showToast(_t('js.etot_rezhim_vizualizacii_dostupen_v'), 'info');
+                    modeSel.value = st.mode;
+                    return;
+                }
+                st.mode = m; fsSave('Mode', m); applyMode();
+            });
+
+            gifLoadBtn.addEventListener('click', () => gifInput.click());
+            gifInput.addEventListener('change', () => {
+                const file = gifInput.files[0];
+                gifInput.value = '';
+                if (!file) return;
+                if (!file.type.includes('gif')) { showToast(_t('js.fs_gif_bad'), 'error'); return; }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const data = ev.target.result;
+                    currentGifUrl = data;
+                    try {
+                        localStorage.setItem('gifVisualizerUrl', data);
+                    } catch (e) {
+                        showToast(_t('js.fs_gif_big'), 'info');
+                    }
+                    const small = document.getElementById('gifOverlay');
+                    if (small) { small.src = data; small.style.display = 'none'; }
+                    try { showGifPreview(data); } catch (e) {}
+                    st.mode = 'gif'; fsSave('Mode', 'gif');
+                    modeSel.value = 'gif';
+                    applyMode();
+                    showToast(_t('js.fs_gif_loaded'), 'success');
+                };
+                reader.readAsDataURL(file);
+            });
+            gifClearBtn.addEventListener('click', () => {
+                currentGifUrl = null;
+                try { localStorage.removeItem('gifVisualizerUrl'); } catch (e) {}
+                const small = document.getElementById('gifOverlay');
+                if (small) { small.removeAttribute('src'); small.style.display = 'none'; }
+                try { document.getElementById('gifPreview').style.display = 'none'; } catch (e) {}
+                gifImg.removeAttribute('src');
+                applyMode();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                ['Mode', 'Scale', 'Sens', 'Bg', 'Chroma', 'Color'].forEach(k => fsSave(k, null));
+                st.mode = FS_PREMIUM.includes(currentVizMode) && !hasFeature('full_viz') ? 'bars' : currentVizMode;
+                st.scale = 1; st.sens = vizSensitivity; st.bg = 'blur';
+                st.chroma = '#00ff00'; st.color = '#141414';
+                modeSel.value = st.mode;
+                scaleInp.value = 1; scaleInp.dispatchEvent(new Event('input'));
+                sensInp.value = st.sens; sensInp.dispatchEvent(new Event('input'));
+                fsSave('Scale', null); fsSave('Sens', null);
+                applyMode(); applyBackground(); applyLayout();
+            });
+
+            // ---------- автоскрытие кнопок ----------
+            let hideTimer = null, panelOpen = false, uiHover = false, lastY = 9999;
+            function showUI() {
+                overlay.classList.remove('vfs-idle');
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(maybeHide, 2500);
+            }
+            function maybeHide() {
+                if (panelOpen || uiHover || lastY < 70) { hideTimer = setTimeout(maybeHide, 1000); return; }
+                overlay.classList.add('vfs-idle');
+            }
+            function setPanel(open) {
+                panelOpen = open;
+                panel.classList.toggle('open', open);
+                settingsBtn.classList.toggle('active', open);
+                showUI();
+            }
+            settingsBtn.addEventListener('click', () => setPanel(!panelOpen));
+            closeBtn.addEventListener('click', () => closeFullscreen());
+            [controls, panel].forEach(el => {
+                el.addEventListener('mouseenter', () => { uiHover = true; showUI(); });
+                el.addEventListener('mouseleave', () => { uiHover = false; showUI(); });
+            });
+            const onMove = (e) => {
+                lastY = e.clientY;
+                if (e.clientY < 110) showUI();
+            };
+            const onKey = (e) => {
+                if (e.key !== 'Escape') return;
+                if (panelOpen) setPanel(false); else closeFullscreen();
+            };
+            const onResize = () => applyLayout();
+            overlay.addEventListener('mousemove', onMove);
+            overlay.addEventListener('mouseleave', () => { lastY = 9999; });
+            document.addEventListener('keydown', onKey);
+            window.addEventListener('resize', onResize);
+            overlay._vfsCleanup = () => {
+                clearTimeout(hideTimer);
+                document.removeEventListener('keydown', onKey);
+                window.removeEventListener('resize', onResize);
+            };
+
+            applyLayout();
+            applyBackground();
+            applyMode();
+            showUI();
+
             isFullscreen = true;
-            startFullscreenVisualizer(canvas);
-            showToast('✨ Полноэкранный режим', 'success');
+            startFullscreenVisualizer(canvas, st, gifImg, overlay);
         }
 
         function closeFullscreen() {
-    if (!isFullscreen) return;
-    if (fullscreenAnimationFrame) cancelAnimationFrame(fullscreenAnimationFrame);
-    const overlay = document.querySelector('.viz-fullscreen-overlay');
-    if (overlay) overlay.remove();
-    isFullscreen = false;
-    startVisualizer();
-}
-
-        function startFullscreenVisualizer(canvas) {
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width;
-    const height = canvas.height;
-    
-     
-    const mainGifOverlay = document.getElementById('gifOverlay');
-    if (mainGifOverlay) mainGifOverlay.style.display = 'none';
-    
-     
-    let fullscreenGif = null;
-if (currentGifUrl && currentVizMode === 'gif') {
-    fullscreenGif = document.createElement('img');
-    fullscreenGif.src = currentGifUrl;
-    fullscreenGif.style.position = 'absolute';
-    fullscreenGif.style.top = '50%';
-    fullscreenGif.style.left = '50%';
-    fullscreenGif.style.transform = 'translate(-50%, -50%)';
-    fullscreenGif.style.maxWidth = '90%';
-    fullscreenGif.style.maxHeight = '90%';
-    fullscreenGif.style.minWidth = '300px';
-    fullscreenGif.style.minHeight = '300px';
-    fullscreenGif.style.width = 'auto';
-    fullscreenGif.style.height = 'auto';
-    fullscreenGif.style.objectFit = 'contain';
-    fullscreenGif.style.borderRadius = '20px';
-    document.querySelector('.viz-fullscreen-overlay').appendChild(fullscreenGif);
-}
-    
-    function draw() {
-        if (!isFullscreen) return;
-        ctx.clearRect(0, 0, width, height);
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#1DB954';
-        
-        if (currentVizMode === 'gif' && fullscreenGif) {
-             
-            let gifIntensity = 0.5;
-            if (analyser && !useFakeVisualizer) {
-                const dataArray = new Uint8Array(analyser.frequencyBinCount);
-                analyser.getByteFrequencyData(dataArray);
-                let sum = 0;
-                for (let i = 0; i < Math.min(dataArray.length, 32); i++) sum += dataArray[i];
-                gifIntensity = Math.min(1, Math.max(0.05, (sum / 32 / 255) * vizSensitivity));
+            if (!isFullscreen) return;
+            if (fullscreenAnimationFrame) cancelAnimationFrame(fullscreenAnimationFrame);
+            const overlay = document.querySelector('.viz-fullscreen-overlay');
+            if (overlay) {
+                if (overlay._vfsCleanup) overlay._vfsCleanup();
+                overlay.remove();
             }
-            
-            let scale, rotation, opacity;
-            if (gifIntensity < 0.05) {
-                 
-                scale = 0.5;
-                rotation = 0;
-                opacity = 0;
-            } else {
-                 
-                scale = 0.6 + gifIntensity * 0.6;
-                rotation = (gifIntensity - 0.5) * 0.4;
-                opacity = 0.8 + gifIntensity * 0.2;
-            }
-            
-             
-            fullscreenGif.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${rotation}rad)`;
-            fullscreenGif.style.filter = `drop-shadow(0 0 ${gifIntensity * 25}px ${accentColor})`;
-            fullscreenGif.style.opacity = opacity;
-            
-        } else if (analyser && !useFakeVisualizer) {
-            const dataArray = new Uint8Array(analyser.frequencyBinCount);
-            analyser.getByteFrequencyData(dataArray);
-            drawVisualization(ctx, width, height, accentColor, dataArray, true);
-        } else {
-            drawVisualization(ctx, width, height, accentColor, null, true);
+            isFullscreen = false;
+            startVisualizer();
         }
-        
-        fullscreenAnimationFrame = requestAnimationFrame(draw);
-    }
-    draw();
-}
 
-         
+        function startFullscreenVisualizer(canvas, st, gifImg, overlay) {
+            const ctx = canvas.getContext('2d');
+
+            const mainGifOverlay = document.getElementById('gifOverlay');
+            if (mainGifOverlay) mainGifOverlay.style.display = 'none';
+
+            function draw() {
+                if (!isFullscreen) return;
+                const width = canvas.width;
+                const height = canvas.height;
+                ctx.clearRect(0, 0, width, height);
+                const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#1DB954';
+                const flat = overlay.classList.contains('vfs-flat');
+
+                let dataArray = null;
+                if (analyser && !useFakeVisualizer) {
+                    dataArray = new Uint8Array(analyser.frequencyBinCount);
+                    analyser.getByteFrequencyData(dataArray);
+                }
+
+                if (st.mode === 'gif') {
+                    if (gifImg.style.display !== 'none') {
+                        let gifIntensity = 0.5;
+                        if (dataArray) {
+                            let sum = 0;
+                            for (let i = 0; i < Math.min(dataArray.length, 32); i++) sum += dataArray[i];
+                            gifIntensity = Math.min(1, Math.max(0.05, (sum / 32 / 255) * st.sens));
+                        }
+                        const scale = gifIntensity < 0.05 ? 0.5 : 0.6 + gifIntensity * 0.6;
+                        const rotation = gifIntensity < 0.05 ? 0 : (gifIntensity - 0.5) * 0.4;
+                        const opacity = gifIntensity < 0.05 ? 0 : 0.8 + gifIntensity * 0.2;
+                        gifImg.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${rotation}rad)`;
+                        gifImg.style.filter = flat ? 'none' : `drop-shadow(0 0 ${gifIntensity * 25}px ${accentColor})`;
+                        gifImg.style.opacity = opacity;
+                    }
+                } else {
+                    // Режим и чувствительность полноэкранного окна подставляются
+                    // на время одной отрисовки, затем возвращаются как были.
+                    const prevMode = currentVizMode, prevSens = vizSensitivity;
+                    currentVizMode = st.mode;
+                    vizSensitivity = st.sens;
+                    try {
+                        drawVisualization(ctx, width, height, accentColor, dataArray, true);
+                    } finally {
+                        currentVizMode = prevMode;
+                        vizSensitivity = prevSens;
+                    }
+                }
+
+                fullscreenAnimationFrame = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
         function renderServicesList() {
     const list = document.getElementById('services-list');
     if (!list) return;
@@ -2069,7 +2566,7 @@ if (currentGifUrl && currentVizMode === 'gif') {
         checkbox.checked = activeServices.includes(customId);
         checkbox.addEventListener('change', (e) => toggleService(customId, e.target));
         label.appendChild(checkbox);
-        label.appendChild(document.createTextNode(` 🌐 ${site.name || 'Новый сайт'}`));
+        label.appendChild(document.createTextNode(` ${site.name || _t('js.novyy_sayt')}`));
         list.appendChild(label);
     });
 }
@@ -2079,14 +2576,14 @@ if (currentGifUrl && currentVizMode === 'gif') {
     
     if (activeServices.includes(serviceId)) {
         if (activeServices.length <= 1) {
-            alert('Должен остаться хотя бы один сервис');
+            alert(_t('js.dolzhen_ostatsya_hotya_by_odin_servi'));
             checkboxEl.checked = true;
             return;
         }
         activeServices = activeServices.filter(id => id !== serviceId);
     } else {
         if (activeServices.length >= 2) {
-            alert('Можно выбрать только 2 сервиса');
+            alert(_t('js.mozhno_vybrat_tolko_2_servisa'));
             checkboxEl.checked = false;
             return;
         }
@@ -2097,7 +2594,7 @@ if (currentGifUrl && currentVizMode === 'gif') {
     renderServices();
     
      
-    if (isCustom && activeServices.includes(serviceId)) {
+    if (!mhEco && isCustom && activeServices.includes(serviceId)) {
         const customIndex = parseInt(serviceId.split('_')[1]);
         const customSite = customSites[customIndex];
         if (customSite && !document.getElementById(serviceId)) {
@@ -2109,8 +2606,12 @@ if (currentGifUrl && currentVizMode === 'gif') {
         }
     }
     
-    showToast('📱 Сервисы обновлены', 'info');
+    showToast(_t('js.servisy_obnovleny'), 'info');
 }
+
+// ============================================================
+// СЕРВИСЫ, WEBVIEW И НАВИГАЦИЯ
+// ============================================================
 
 function renderServices() {
     const container = document.getElementById('services-container');
@@ -2122,7 +2623,7 @@ function renderServices() {
             const customIndex = parseInt(serviceId.split('_')[1]);
             const site = customSites[customIndex];
             if (site && site.name) {
-                addServiceButton(serviceId, '🌐', site.name);
+                addServiceButton(serviceId, '<i class="ic ic-globe"></i>', site.name);
             }
         } else {
             const service = services.find(s => s.id === serviceId);
@@ -2135,49 +2636,118 @@ function renderServices() {
     createWebviews();
 }
 
-function createWebviews() {
-    const content = document.getElementById('content');
-    if (!content) return;
-    content.innerHTML = '';
-    
-    activeServices.forEach((serviceId, index) => {
-        let wv = null;
-        
-        if (serviceId.startsWith('custom_')) {
-            const customIndex = parseInt(serviceId.split('_')[1]);
-            const site = customSites[customIndex];
-            if (site && site.url) {
-                wv = document.createElement('webview');
-                wv.id = serviceId;
-                wv.src = site.url;
-                wv.partition = 'persist:custom';
-                wv.className = index === 0 ? 'active' : '';
-                
-                // Добавляем инжект скрипта для контроля громкости
-                wv.addEventListener('dom-ready', () => {
-                    wv.setZoomFactor(parseFloat(document.getElementById('zoom-select').value));
-                });
-            }
-        } else {
-            const service = services.find(s => s.id === serviceId);
-            if (service) {
-                wv = document.createElement('webview');
-                wv.id = serviceId;
-                wv.src = service.url;
-                wv.partition = 'persist:music';
-                wv.className = index === 0 ? 'active' : '';
-                
-                wv.addEventListener('dom-ready', () => {
-                    wv.setZoomFactor(parseFloat(document.getElementById('zoom-select').value));
-                });
-            }
-        }
-        
-        if (wv) {
-            content.appendChild(wv);
-        }
-    });
+// MH_RAM_PATCH_V1
+const mhSavedPages = new Map();
+let mhEco = localStorage.getItem('mhRamSaver') === 'true';
+
+function mhSite(id) {
+    if (typeof id !== 'string') return null;
+    return id.startsWith('custom_')
+        ? customSites[Number(id.slice(7))]
+        : services.find(s => s.id === id);
 }
+
+function mhOwnedViews() {
+    // Только обычные сервисы. Не трогаем bgWebview, tempWebview и плагины.
+    return [...document.querySelectorAll('#content > webview')].filter(w =>
+        services.some(s => s.id === w.id) || /^custom_\d+$/.test(w.id));
+}
+
+function mhDrop(w, remember) {
+    if (remember && !w.id.startsWith('custom_')) {
+        try {
+            const u = new URL(w.getURL());
+            if (u.origin === new URL(mhSite(w.id).url).origin &&
+                !u.username && !u.password) {
+                mhSavedPages.set(w.id, u.href);
+            } else {
+                mhSavedPages.delete(w.id);
+            }
+        } catch { mhSavedPages.delete(w.id); }
+    } else {
+        mhSavedPages.delete(w.id);
+    }
+    w.remove();
+}
+
+function mhEnsure(id) {
+    const site = mhSite(id);
+    const host = document.getElementById('content');
+    if (!host || !site?.url || !activeServices.includes(id)) return null;
+
+    let w = document.getElementById(id);
+    if (w && w.tagName !== 'WEBVIEW') return null;
+    if (w && w.dataset.mhHome && w.dataset.mhHome !== site.url) {
+        mhDrop(w, false);  // изменился адрес пользовательского сайта
+        w = null;
+    }
+    if (w) return w;
+
+    w = document.createElement('webview');
+    w.id = id;
+    w.dataset.mhHome = site.url;
+    w.partition = id.startsWith('custom_') ? 'persist:custom' : 'persist:music';
+    w.addEventListener('dom-ready', () => {
+        if (!w.isConnected) return;
+        const zoom = Number(document.getElementById('zoom-select')?.value);
+        if (zoom > 0) w.setZoomFactor(zoom);
+        if (!w.classList.contains('active')) freezeWebview(w);
+    });
+    w.src = mhSavedPages.get(id) || site.url;
+    host.appendChild(w);
+    return w;
+}
+
+function createWebviews() {
+    const old = mhOwnedViews();
+    const current = old.find(w => w.classList.contains('active'))?.id;
+    const saved = localStorage.getItem('lastActiveService');
+    const chosen = [current, saved, ...activeServices].find(id =>
+        activeServices.includes(id) && mhSite(id)?.url);
+
+    for (const w of old) {
+        if (!activeServices.includes(w.id)) mhDrop(w, false);
+        else if (mhEco && w.id !== chosen) mhDrop(w, true);
+    }
+    for (const id of activeServices) {
+        if (mhEco && id !== chosen) continue;
+        const w = mhEnsure(id);
+        if (w) w.classList.toggle('active', id === chosen);
+        const b = document.getElementById('btn-' + id);
+        if (b) b.classList.toggle('active', id === chosen);
+    }
+    // Кнопки есть даже у выгруженных вкладок.
+    for (const id of activeServices) {
+        const b = document.getElementById('btn-' + id);
+        b?.classList.toggle('active', id === chosen);
+        const layer = b?.querySelector('.effect-layer');
+        if (layer) layer.className = 'effect-layer ' +
+            (id === chosen ? currentBtnEffect : 'none');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const tab = document.querySelector('.settings-tab[data-tab="startup"]');
+    if (!tab) return;
+    const card = document.createElement('div');
+    card.className = 'settings-card';
+    card.innerHTML = `
+      <div class="card-title">${_t('js.pamyat')}</div>
+      <label class="checkbox-label">
+        <input type="checkbox"> ${_t('js.ekonomit_pamyat_vkladok_eksperimenta')}
+      </label>
+      <div class="setting-hint">
+        ${_t('js.pri_pereklyuchenii_predyduschiy_serv')}
+      </div>`;
+    const box = card.querySelector('input');
+    box.checked = mhEco;
+    box.addEventListener('change', () => {
+        mhEco = box.checked;
+        localStorage.setItem('mhRamSaver', String(mhEco));
+        createWebviews();
+    });
+    tab.appendChild(card);
+});
 
 async function forceSetVolume(volume) {
     const clampedVolume = Math.max(MIN_VOLUME_PERCENT / 100, Math.min(1, volume));
@@ -2243,6 +2813,7 @@ function sw(id, btn) {
     if (tempWebviewOpened) closeTempWebview();
     if (globalHideHomePage) globalHideHomePage();
     
+    if (!mhEnsure(id)) return;
     lastActiveWebview = id; 
     
     // Закрываем временный webview если открыт
@@ -2264,16 +2835,20 @@ function sw(id, btn) {
 
 
     
-    document.querySelectorAll('webview').forEach(v => {
+    mhOwnedViews().forEach(v => {
         if (v.classList.contains('active') && v.id !== id) {
             v.classList.add('exiting-left');
             setTimeout(() => v.classList.remove('exiting-left'), 400);
         }
     });
-    document.querySelectorAll('webview').forEach(v => {
+    mhOwnedViews().forEach(v => {
         if (v.id !== id) {
-            freezeWebview(v);
-            v.classList.remove('active');
+            if (mhEco && mhOwnedViews().includes(v)) {
+                mhDrop(v, true);
+            } else {
+                freezeWebview(v);
+                v.classList.remove('active');
+            }
         } else {
             unfreezeWebview(v);
             v.classList.add('active');
@@ -2289,7 +2864,7 @@ function sw(id, btn) {
     if (activeEffectLayer) activeEffectLayer.className = `effect-layer ${currentBtnEffect}`;
     if (soundEnabled) setTimeout(() => playSwitchSound(), 50);
     createRipple(btn);
-    showToast(`🎵 ${services.find(s => s.id === id)?.name || btn.title || 'Кастомный сайт'}`, 'success');
+    showToast(`🎵 ${services.find(s => s.id === id)?.name || btn.title || _t('js.kastomnyy_sayt')}`, 'success');
    
    
     setTimeout(() => {
@@ -2301,7 +2876,7 @@ function sw(id, btn) {
     const wv = document.getElementById(id);
     if (wv) {
         wv.reload();
-        showToast(`🔄 Сервис обновлён`, 'success');
+        showToast(_t('js.servis_obnovlen'), 'success');
     }
 }
 
@@ -2315,7 +2890,7 @@ function goBack() {
     if (activeWv.canGoBack()) {
         activeWv.goBack();
     } else {
-        showToast('◀ Назад некуда', 'info');
+        showToast(_t('js.nazad_nekuda'), 'info');
     }
 }
 
@@ -2329,7 +2904,7 @@ function goForward() {
     if (activeWv.canGoForward()) {
         activeWv.goForward();
     } else {
-        showToast('▶ Вперёд некуда', 'info');
+        showToast(_t('js.vpered_nekuda'), 'info');
     }
 }
 
@@ -2350,18 +2925,18 @@ async function reloadPage() {
         `);
         
         activeWv.reload();
-        showToast('🔄 Страница обновлена', 'success');
+        showToast(_t('js.stranica_obnovlena'), 'success');
     } catch (err) {
         console.error('Reload error:', err);
         // Fallback — перезагрузить URL заново
         try {
             const url = activeWv.getURL();
             if (url) {
-                activeWv.loadURL(url);
-                showToast('🔄 Страница обновлена', 'success');
+                safeLoadURL(activeWv, url);
+                showToast(_t('js.stranica_obnovlena'), 'success');
             }
         } catch (e) {
-            showToast('❌ Ошибка обновления', 'error');
+            showToast(_t('js.oshibka_obnovleniya'), 'error');
         }
     }
 }
@@ -2382,16 +2957,24 @@ async function reloadPage() {
 
 function freezeWebview(webview) {
     if (!webview) return;
-    webview.setAudioMuted(true);
-    webview.executeJavaScript(`document.querySelectorAll('audio, video').forEach(m => m.pause());`).catch(() => {});
+    try {
+        webview.setAudioMuted(true);
+        webview.executeJavaScript(
+            `document.querySelectorAll('audio, video').forEach(m => m.pause());`
+        ).catch(() => {});
+    } catch {}
 }
 
 function unfreezeWebview(webview) {
     if (!webview) return;
-    webview.setAudioMuted(false);
+    try { webview.setAudioMuted(false); } catch {}
 }
 
          
+// ============================================================
+// АКЦЕНТНЫЙ ЦВЕТ, РЕЖИМ ВИЗУАЛИЗАЦИИ, МИНИ-РЕЖИМ
+// ============================================================
+
 let isAnimating = false;
 let pendingColor = null;
 
@@ -2430,7 +3013,7 @@ function changeAccentColor(color, animate = true) {
 function changeVizMode(mode) {
     const premiumModes = ['galaxy', 'aurora', 'vortex', 'starburst']; // премиум-режимы
     if (premiumModes.includes(mode) && !hasFeature('full_viz')) {
-        showToast('⭐ Этот режим визуализации доступен в Premium версии', 'info');
+        showToast(_t('js.etot_rezhim_vizualizacii_dostupen_v'), 'info');
         if (premiumModes.includes(currentVizMode)) {
             currentVizMode = 'bars';
             document.getElementById('viz-mode').value = 'bars';
@@ -2469,13 +3052,13 @@ function toggleMini(btn) {
     }
 
     // Меняем иконку/тултип
-    btn.textContent = isActive ? '📌' : '📌';
-    btn.title = isActive ? 'Окно поверх всех (вкл)' : 'Закрепить поверх окон';
+    btn.innerHTML = ic('pin');
+    btn.title = isActive ? _t('js.okno_poverh_vseh_vkl') : _t('js.zakrepit_poverh_okon');
 
     localStorage.setItem('alwaysOnTop', isActive ? 'true' : 'false');
 
     showToast(
-        isActive ? '📌 Окно закреплено поверх других' : '🖥️ Обычный режим',
+        isActive ? _t('js.okno_zakrepleno_poverh_drugih') : _t('js.obychnyy_rezhim'),
         'info'
     );
 }
@@ -2488,11 +3071,15 @@ function initAlwaysOnTop() {
     const saved = localStorage.getItem('alwaysOnTop') === 'true';
     if (saved) {
         btn.classList.add('active-util');
-        btn.textContent = '📌';
-        btn.title = 'Окно поверх всех (вкл)';
+        btn.innerHTML = ic('pin');
+        btn.title = _t('js.okno_poverh_vseh_vkl');
         window.electronAPI?.setAlwaysOnTop?.(true);
     }
 }
+
+// ============================================================
+// ПАНЕЛЬ НАСТРОЕК И ПРЕМИУМ-МОДАЛКА
+// ============================================================
 
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(initAlwaysOnTop, 800);
@@ -2554,7 +3141,7 @@ renderCustomSites();
      
     document.querySelectorAll('webview[id^="custom_"]').forEach(wv => wv.remove());
     
-    showToast('✅ Сервисы сброшены до стандартных (Яндекс Музыка + YouTube Music)', 'success');
+    showToast(_t('js.servisy_sbrosheny_do_standartnyh_yan'), 'success');
 });
 
 async function testPremiumExpired() {
@@ -2584,7 +3171,7 @@ async function testPremiumExpired() {
             renderServices();
         }
         
-        showToast('⭐ Premium отключён (тестовый режим)', 'info');
+        showToast(_t('js.premium_otklyuchen_testovyy_rezhim'), 'info');
     }
 }
 
@@ -2604,7 +3191,7 @@ function resetServicesToDefault() {
     
     document.querySelectorAll('webview[id^="custom_"]').forEach(wv => wv.remove());
     
-    showToast('✅ Сервисы сброшены до стандартных (Яндекс Музыка + YouTube Music)', 'success');
+    showToast(_t('js.servisy_sbrosheny_do_standartnyh_yan'), 'success');
 }
 
 document.getElementById('premiumInfoBtn')?.addEventListener('click', () => {
@@ -2623,7 +3210,7 @@ document.getElementById('premiumModalClose')?.addEventListener('click', () => {
 document.getElementById('premiumRequestCodeBtn')?.addEventListener('click', async () => {
     const email = document.getElementById('premiumEmail').value;
     if (!email || !email.includes('@')) {
-        showToast('Введите корректный email', 'error');
+        showToast(_t('js.vvedite_korrektnyy_email'), 'error');
         return;
     }
     
@@ -2638,14 +3225,14 @@ document.getElementById('premiumRequestCodeBtn')?.addEventListener('click', asyn
         const data = await response.json();
         
         if (data.success) {
-            showToast('Код отправлен на почту!', 'success');
+            showToast(_t('js.kod_otpravlen_na_pochtu'), 'success');
             document.getElementById('premiumStep1').style.display = 'none';
             document.getElementById('premiumStep2').style.display = 'block';
         } else {
-            showToast(data.error || 'Ошибка', 'error');
+            showToast(data.error || _t('js.oshibka'), 'error');
         }
     } catch (err) {
-        showToast('Ошибка: ' + err.message, 'error');
+        showToast(_t('js.oshibka_2') + err.message, 'error');
     }
 });
 
@@ -2655,7 +3242,7 @@ document.getElementById('premiumActivateBtn')?.addEventListener('click', async (
     const deviceId = await getDeviceId();
     
     if (!code || code.length !== 6) {
-        showToast('Введите 6-значный код', 'error');
+        showToast(_t('js.vvedite_6_znachnyy_kod'), 'error');
         return;
     }
     
@@ -2668,16 +3255,16 @@ document.getElementById('premiumActivateBtn')?.addEventListener('click', async (
         const data = await response.json();
         
         if (data.success) {
-            showToast('Premium активирован! Перезагружаем...', 'success');
+            showToast(_t('js.premium_aktivirovan_perezagruzhaem'), 'success');
             localStorage.removeItem('premium_status');
             await checkPremiumStatus();
             document.getElementById('premiumModal').style.display = 'none';
             location.reload();
         } else {
-            showToast(data.error || 'Ошибка активации', 'error');
+            showToast(data.error || _t('js.oshibka_aktivacii'), 'error');
         }
     } catch (err) {
-        showToast('Ошибка: ' + err.message, 'error');
+        showToast(_t('js.oshibka_2') + err.message, 'error');
     }
 });
 
@@ -2719,12 +3306,12 @@ if (premiumRequestCodeBtn) {
     premiumRequestCodeBtn.addEventListener('click', async () => {
         const email = document.getElementById('premiumEmail').value;
         if (!email || !email.includes('@') || !email.includes('.')) {
-            showToast('❌ Введите корректный email', 'error');
+            showToast(_t('js.vvedite_korrektnyy_email_2'), 'error');
             return;
         }
         
         const deviceId = await getDeviceId();
-        showToast('📧 Отправляем код...', 'info');
+        showToast(_t('js.otpravlyaem_kod'), 'info');
         
         try {
             const response = await fetch(`${PREMIUM_WORKER}/request-activation`, {
@@ -2735,15 +3322,15 @@ if (premiumRequestCodeBtn) {
             const data = await response.json();
             
             if (data.success) {
-                showToast('✅ Код отправлен на почту!', 'success');
+                showToast(_t('js.kod_otpravlen_na_pochtu_2'), 'success');
                 document.getElementById('premiumEmailDisplay').textContent = email;
                 document.getElementById('premiumStep1').style.display = 'none';
                 document.getElementById('premiumStep2').style.display = 'block';
             } else {
-                showToast(data.error || '❌ Ошибка', 'error');
+                showToast(data.error || _t('js.oshibka_3'), 'error');
             }
         } catch (err) {
-            showToast('❌ Ошибка соединения с сервером', 'error');
+            showToast(_t('js.oshibka_soedineniya_s_serverom'), 'error');
         }
     });
 }
@@ -2757,11 +3344,11 @@ if (premiumActivateBtn) {
         const deviceId = await getDeviceId();
         
         if (!code || code.length !== 6) {
-            showToast('❌ Введите 6-значный код из письма', 'error');
+            showToast(_t('js.vvedite_6_znachnyy_kod_iz_pisma'), 'error');
             return;
         }
         
-        showToast('🔍 Проверяем код...', 'info');
+        showToast(_t('js.proveryaem_kod'), 'info');
         
         try {
             const response = await fetch(`${PREMIUM_WORKER}/activate`, {
@@ -2772,16 +3359,16 @@ if (premiumActivateBtn) {
             const data = await response.json();
             
             if (data.success) {
-                showToast('✨ Premium активирован! Перезагружаем...', 'success');
+                showToast(_t('js.premium_aktivirovan_perezagruzhaem_2'), 'success');
                 localStorage.removeItem('premium_status');
                 await checkPremiumStatus();
                 document.getElementById('premiumModal').style.display = 'none';
                 location.reload();
             } else {
-                showToast(data.error || '❌ Неверный код или код истёк', 'error');
+                showToast(data.error || _t('js.nevernyy_kod_ili_kod_istek'), 'error');
             }
         } catch (err) {
-            showToast('❌ Ошибка соединения с сервером', 'error');
+            showToast(_t('js.oshibka_soedineniya_s_serverom'), 'error');
         }
     });
 }
@@ -2814,7 +3401,7 @@ function isValidArtist(artist) {
     if (typeof artist !== 'string') return false;
     const trimmed = artist.trim();
     if (trimmed === '') return false;
-    if (trimmed === 'Неизвестен') return false;
+    if (trimmed === _t('js.neizvesten')) return false;
     if (trimmed === 'Unknown') return false;
     if (trimmed.includes('Яндекс Музыка')) return false;
     if (trimmed.includes('YouTube Music')) return false;
@@ -2878,17 +3465,15 @@ function checkArtistMilestone(artist) {
     const hours = Math.floor(time / 3600);
     
     if (hours === 1 || hours === 5 || hours === 10 || hours === 25 || hours === 50 || hours === 100) {
-        showToast(`🏆 Достижение! Ты прослушал ${artist} ${hours} ${getHoursWord(hours)}!`, 'success', true);
+        showToast(_t('js.dostizhenie_ty_proslushal_0_1_2', artist, hours, getHoursWord(hours)), 'success', true);
         if (typeof addChatMessage === 'function') {
-            addChatMessage(`🏆 Достижение! Ты прослушал ${artist} ${hours} ${getHoursWord(hours)}!`, false, 'system');
+            addChatMessage(_t('js.dostizhenie_ty_proslushal_0_1_2', artist, hours, getHoursWord(hours)), false, 'system');
         }
     }
 }
 
 function getHoursWord(hours) {
-    if (hours % 10 === 1 && hours % 100 !== 11) return 'час';
-    if ([2,3,4].includes(hours % 10) && ![12,13,14].includes(hours % 100)) return 'часа';
-    return 'часов';
+    return _tn('plural.hours', hours);
 }
 
 
@@ -2954,15 +3539,19 @@ async function saveTrackToHistory(title, artist, service) {
         return;
     }
 
-    // 🆕 Запрашиваем ссылку на трек (асинхронно, с таймаутом)
+    // Ссылка на трек. Яндекс Музыка: прямой ссылки нет — ведём на поиск «автор+название»
     let trackUrl = null;
-    try {
-        trackUrl = await Promise.race([
-            getCurrentTrackUrl(),
-            new Promise(r => setTimeout(() => r(null), 3000)) // таймаут 3с
-        ]);
-    } catch (e) {
-        console.warn('[saveTrackToHistory] не удалось получить URL:', e);
+    if (service === 'yandex') {
+        trackUrl = buildYandexSearchUrl(artist, title);
+    } else {
+        try {
+            trackUrl = await Promise.race([
+                getCurrentTrackUrl(),
+                new Promise(r => setTimeout(() => r(null), 3000)) // таймаут 3с
+            ]);
+        } catch (e) {
+            console.warn('[saveTrackToHistory] не удалось получить URL:', e);
+        }
     }
 
     const now = new Date();
@@ -3019,7 +3608,7 @@ function loadTrackHistory() {
 function getTopArtists(limit = 5) {
     const artistCount = {};
     trackHistory.forEach(track => {
-        if (track.artist && track.artist !== 'Неизвестен') {
+        if (track.artist && track.artist !== _t('js.neizvesten')) {
             artistCount[track.artist] = (artistCount[track.artist] || 0) + 1;
         }
     });
@@ -3036,7 +3625,7 @@ function getStatsForLastDays(days = 7) {
         const date = new Date();
         date.setDate(date.getDate() - i);
         const dateStr = date.toISOString().split('T')[0];
-        const dayName = date.toLocaleDateString('ru', { weekday: 'short' });
+        const dayName = date.toLocaleDateString(I18N.tag, { weekday: 'short' });
         result.push({
             date: dateStr,
             dayName: dayName,
@@ -3055,14 +3644,9 @@ async function getAICommentary() {
     
     const todayMinutes = Math.floor(weekStats[weekStats.length - 1]?.seconds / 60) || 0;
     const yesterdayMinutes = Math.floor(weekStats[weekStats.length - 2]?.seconds / 60) || 0;
-    const trend = todayMinutes > yesterdayMinutes ? '📈 сегодня слушаешь больше!' : todayMinutes < yesterdayMinutes ? '📉 сегодня немного меньше' : '📊 держишь ритм';
+    const trend = todayMinutes > yesterdayMinutes ? _t('js.segodnya_slushaesh_bolshe') : todayMinutes < yesterdayMinutes ? _t('js.segodnya_nemnogo_menshe') : _t('js.derzhish_ritm');
     
-    const prompt = `Ты — креативный музыкальный эксперт. Напиши короткий комментарий (2 предложения) о статистике:
-🎧 За неделю: ${totalMinutes} минут музыки (${avgMinutes} мин/день)
-🏆 Любимые исполнители: ${topArtists.map(a => `${a.name} (${a.minutes} мин)`).join(', ') || 'пока не определились'}
-${trend}
-
-Будь остроумным, используй эмодзи. Пиши как человек.`;
+    const prompt = _t('js.ty_kreativnyy_muzykalnyy_ekspert_nap', totalMinutes, avgMinutes, topArtists.map(a => _t('js.0_1_min', a.name, a.minutes)).join(', ') || _t('js.poka_ne_opredelilis'), trend);
     
     try {
         const result = await window.electronAPI.askAICommentary(prompt);
@@ -3080,15 +3664,19 @@ ${trend}
 
 function getFallbackCommentary(total, topArtists, trend) {
     const funnyMessages = [
-        `🎵 ${total} треков за неделю! ${topArtists[0]?.name ? `Ты и ${topArtists[0].name} — не разлей вода!` : 'Музыкальное сердце бьётся в ритме!'} ${trend}`,
-        `🔥 ${total} треков — это мощно! ${topArtists[0]?.name ? `${topArtists[0].name} уже в твоём сердечке 🫶` : 'Открываешь что-то новое?'}`,
-        `🎧 Вау! ${total} треков за 7 дней. ${topArtists[0]?.name ? `${topArtists[0].name} — твой музыкальный наркотик? 😄` : 'Новый музыкальный рекорд!'}`,
-        `💿 ${total} треков! ${trend} ${topArtists[1]?.name ? `И ${topArtists[1].name} тоже в твоём плейлисте 🎸` : ''}`,
-        `🎸 Крутой вкус! ${topArtists[0]?.name ? `${topArtists[0].name} явно твой фаворит (${topArtists[0].count} раз!)` : `${total} треков за неделю — ты музыкальный маньяк!`}`
+        _t('js.0_trekov_za_nedelyu_1_2', total, topArtists[0]?.name ? _t('js.ty_i_0_ne_razley_voda', topArtists[0].name) : _t('js.muzykalnoe_serdce_betsya_v_ritme'), trend),
+        _t('js.0_trekov_eto_moschno_1', total, topArtists[0]?.name ? _t('js.0_uzhe_v_tvoem_serdechke', topArtists[0].name) : _t('js.otkryvaesh_chto_to_novoe')),
+        _t('js.vau_0_trekov_za_7_dney_1', total, topArtists[0]?.name ? _t('js.0_tvoy_muzykalnyy_narkotik', topArtists[0].name) : _t('js.novyy_muzykalnyy_rekord')),
+        _t('js.0_trekov_1_2', total, trend, topArtists[1]?.name ? _t('js.i_0_tozhe_v_tvoem_pleyliste', topArtists[1].name) : ''),
+        _t('js.krutoy_vkus_0', topArtists[0]?.name ? _t('js.0_yavno_tvoy_favorit_1_raz', topArtists[0].name, topArtists[0].count) : _t('js.0_trekov_za_nedelyu_ty_muzykalnyy_ma', total))
     ];
     return funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
 }
 
+
+// ============================================================
+// ВРЕМЕННЫЙ WEBVIEW И НОРМАЛИЗАЦИЯ URL
+// ============================================================
 
 function closeTempWebview() {
     if (currentTempWebview && !currentTempWebview.isDestroyed) {
@@ -3147,7 +3735,7 @@ if (window.electronAPI.onOpenExternalUrl) {
         // Проверяем, что URL валидный
         if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
             console.log('🚫 Невалидный URL после нормализации:', cleanUrl);
-            showToast('❌ Некорректная ссылка', 'error');
+            showToast(_t('js.nekorrektnaya_ssylka'), 'error');
             return;
         }
         
@@ -3207,6 +3795,10 @@ function normalizeUrl(inputUrl) {
 
 
 
+
+// ============================================================
+// СТРАНИЦА ЗАПУСКА
+// ============================================================
 
 // Функция применения страницы запуска
 function applyStartupPage(page) {
@@ -3333,7 +3925,7 @@ function forceSaveStartupPage(page) {
     console.log(`📋 sessionStorage: ${sessionStorage.getItem('startupPage')}`);
     
     // Показываем уведомление
-    showToast(`📌 Страница запуска: ${page === 'last' ? 'Последний сервис' : 'Домашняя страница'}`, 'success');
+    showToast(_t('js.stranica_zapuska_0', page === 'last' ? _t('js.posledniy_servis') : _t('js.domashnyaya_stranica')), 'success');
 }
 
 // Переопределяем функцию saveStartupPageSetting
@@ -3372,7 +3964,7 @@ document.getElementById('startupPage')?.addEventListener('change', (e) => {
         window.electronAPI.setStartupPage(page);
     }
     
-    showToast(`📌 Страница запуска: ${page === 'last' ? 'Последний сервис' : 'Домашняя страница'}`, 'info');
+    showToast(_t('js.stranica_zapuska_0', page === 'last' ? _t('js.posledniy_servis') : _t('js.domashnyaya_stranica')), 'info');
 });
 
 let startupPageFromMain = null;
@@ -3447,7 +4039,7 @@ function forceSaveStartupPage(page) {
     
     // Показываем уведомление
     if (typeof showToast === 'function') {
-        showToast(`📌 Страница запуска: ${page === 'last' ? 'Последний сервис' : 'Домашняя страница'}`, 'success');
+        showToast(_t('js.stranica_zapuska_0', page === 'last' ? _t('js.posledniy_servis') : _t('js.domashnyaya_stranica')), 'success');
     }
 }
 
@@ -3557,12 +4149,12 @@ document.getElementById('registerBtn')?.addEventListener('click', async () => {
     const confirm = document.getElementById('regConfirm').value;
     
     if (password !== confirm) {
-        showToast('Пароли не совпадают', 'error');
+        showToast(_t('js.paroli_ne_sovpadayut'), 'error');
         return;
     }
     
     if (password.length < 6) {
-        showToast('Пароль должен быть минимум 6 символов', 'error');
+        showToast(_t('js.parol_dolzhen_byt_minimum_6_simvolov'), 'error');
         return;
     }
     
@@ -3577,6 +4169,10 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
     await logout();
 });
 
+// ============================================================
+// ПРЕМИУМ: ОБНОВЛЕНИЕ UI
+// ============================================================
+
 // Обновление UI Premium
 function updatePremiumUI() {
     const premiumStatusDiv = document.getElementById('premiumStatus');
@@ -3584,10 +4180,10 @@ function updatePremiumUI() {
     
     if (premiumStatusDiv) {
         if (currentUser?.isPremium) {
-            premiumStatusDiv.innerHTML = `⭐ Premium активен (${currentUser.isGuest ? 'Гостевой режим' : currentUser.username})`;
+            premiumStatusDiv.innerHTML = _t('js.premium_aktiven_0', currentUser.isGuest ? _t('js.gostevoy_rezhim') : currentUser.username);
             premiumStatusDiv.style.color = 'gold';
         } else {
-            premiumStatusDiv.innerHTML = `🎵 Бесплатная версия. Зарегистрируйтесь!`;
+            premiumStatusDiv.innerHTML = _t('js.besplatnaya_versiya_zaregistriruytes');
             premiumStatusDiv.style.color = '#888';
         }
     }
@@ -3595,13 +4191,13 @@ function updatePremiumUI() {
     // Меняем кнопку "Купить Premium" на "Зарегистрироваться" для гостей
     if (premiumBuyBtn) {
         if (currentUser?.isGuest) {
-            premiumBuyBtn.textContent = '📝 Зарегистрироваться';
+            premiumBuyBtn.textContent = _t('js.zaregistrirovatsya');
             premiumBuyBtn.onclick = () => showAuthModal();
         } else if (currentUser) {
-            premiumBuyBtn.textContent = '👤 Мой аккаунт';
+            premiumBuyBtn.textContent = _t('js.moy_akkaunt');
             premiumBuyBtn.onclick = () => showAuthModal();
         } else {
-            premiumBuyBtn.textContent = '🔓 Войти';
+            premiumBuyBtn.textContent = _t('js.voyti');
             premiumBuyBtn.onclick = () => showAuthModal();
         }
     }
@@ -3617,7 +4213,7 @@ function updatePremiumUI() {
 
 // Инициализация
 document.addEventListener('DOMContentLoaded', async () => {
-    currentUser = { isGuest: true, username: 'Гость', isPremium: true };
+    currentUser = { isGuest: true, username: _t('js.gost'), isPremium: true };
     updatePremiumUI();
 
     await initAudioSettings();
@@ -3627,7 +4223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (settingsPanel && !document.getElementById('logoutHeaderBtn')) {
         const logoutBtn = document.createElement('button');
         logoutBtn.id = 'logoutHeaderBtn';
-        logoutBtn.textContent = '🚪 Выйти из аккаунта';
+        logoutBtn.textContent = _t('js.vyyti_iz_akkaunta');
         logoutBtn.style.cssText = 'background: #ff4444; color: white; margin-top: 10px;';
         logoutBtn.onclick = async () => {
             await logout();
@@ -3644,6 +4240,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('✅ Логотип M найден, добавляем обработчик');
         homeLogo.addEventListener('click', () => {
             console.log('🖱️ Клик по логотипу M, globalIsOnHomePage  =', globalIsOnHomePage );
+            // По клику на M настройки скрываются; открыть их снова можно в любой момент, в том числе на домашней странице
+            const sp = document.getElementById('settings-panel');
+            if (sp) sp.classList.remove('visible');
             if (globalIsOnHomePage) {
                 hideHomePage();
             } else {
@@ -3701,14 +4300,14 @@ if (urlBar) {
             if (shiftPressed) {
                 const musichubUrl = `musichub://${urlToCopy}`;
                 await navigator.clipboard.writeText(musichubUrl);
-                showToast('🔗 Musichub ссылка скопирована!', 'success');
+                showToast(_t('js.musichub_ssylka_skopirovana'), 'success');
             } else {
                 await navigator.clipboard.writeText(urlToCopy);
-                showToast('🔗 Ссылка скопирована', 'success');
+                showToast(_t('js.ssylka_skopirovana'), 'success');
             }
         } else if (globalIsOnHomePage) {
             await navigator.clipboard.writeText('musichub://home');
-            showToast('🏠 Ссылка на домашнюю страницу скопирована', 'success');
+            showToast(_t('js.ssylka_na_domashnyuyu_stranicu_skopi'), 'success');
         }
     });
 }
@@ -3803,7 +4402,7 @@ if (changeBtn) {
         const input = document.getElementById('tabBindingKey');
         if (!input) return;
         
-        input.value = '🎹 Нажми и отпусти...';
+        input.value = _t('js.nazhmi_i_otpusti');
         input.style.opacity = '0.6';
         
         // Храним нажатые клавиши
@@ -3998,7 +4597,7 @@ const onKeyUp = (e) => {
             if (window.electronAPI && window.electronAPI.updateTabBinding) {
                 window.electronAPI.updateTabBinding({ enabled: true, binding: 'Control+Tab' });
             }
-            showToast('🔄 Сброшено на Ctrl+Tab', 'info');
+            showToast(_t('js.sbrosheno_na_ctrl_tab'), 'info');
         };
     }
     
@@ -4017,6 +4616,10 @@ const onKeyUp = (e) => {
     console.log('✅ Горячие клавиши инициализированы');
 })();
 
+
+// ============================================================
+// АКЦЕНТНЫЙ ЦВЕТ И ГРАДИЕНТ
+// ============================================================
 
 // Сохраняем ручной цвет пользователя
 let manualAccentColor = localStorage.getItem('manualAccentColor') || '#1DB954';
@@ -4066,6 +4669,7 @@ document.getElementById('autoColorFromArtwork')?.addEventListener('change', asyn
 let currentGradientColors = ['#1DB954', '#0a0a0a'];
 
 function animateGradient(colors, duration = 1000) {
+    if (typeof bgCustomActive === 'function' && bgCustomActive()) return;
     if (gradientAnimation) {
         cancelAnimationFrame(gradientAnimation);
     }
@@ -4133,19 +4737,23 @@ if (window.electronAPI.onOpenUrl) {
                 // Открываем URL
                 setTimeout(() => {
                     const wv = document.querySelector('webview.active');
-                    if (wv) wv.loadURL(url);
+                    if (wv) safeLoadURL(wv, url);
                 }, 500);
             }
         } else if (targetService && !activeServices.includes(targetService)) {
-            showToast(`❌ Сервис ${targetService} не активен. Выберите его в настройках`, 'error');
+            showToast(_t('js.servis_0_ne_aktiven_vyberite_ego_v_n', targetService), 'error');
         } else {
             // Если не определили сервис, просто открываем в текущем
             const wv = document.querySelector('webview.active');
-            if (wv) wv.loadURL(url);
+            if (wv) safeLoadURL(wv, url);
         }
     });
 }
 
+
+// ============================================================
+// ВНЕШНИЕ ССЫЛКИ И ВРЕМЕННЫЕ WEBVIEW
+// ============================================================
 
 let tempWebviews = [];
 let currentTempWebview = null;
@@ -4159,7 +4767,7 @@ function openExternalUrl(url) {
     
     if (!cleanUrl || !cleanUrl.startsWith('http')) {
         console.log('🚫 Некорректный URL:', cleanUrl);
-        showToast('❌ Некорректная ссылка', 'error');
+        showToast(_t('js.nekorrektnaya_ssylka'), 'error');
         return;
     }
     
@@ -4177,7 +4785,7 @@ function openExternalUrl(url) {
                 const wv = document.querySelector('webview.active');
                 if (wv) {
                     console.log('📄 Загружаю URL:', cleanUrl);
-                    wv.loadURL(cleanUrl).catch(e => console.log('Load error:', e));
+                    safeLoadURL(wv, cleanUrl).catch(e => console.log('Load error:', e));
                 }
             }, 500);
         }
@@ -4240,7 +4848,7 @@ function openInTempWebview(url) {
     
     if (!cleanUrl || !cleanUrl.startsWith('http')) {
         console.log('🚫 Невалидный URL для temp webview:', cleanUrl);
-        showToast('❌ Некорректная ссылка', 'error');
+        showToast(_t('js.nekorrektnaya_ssylka'), 'error');
         return;
     }
     
@@ -4280,7 +4888,7 @@ function openInTempWebview(url) {
     
     currentTempWebview.addEventListener('did-fail-load', (e) => {
         console.error('❌ Ошибка загрузки:', e.errorDescription, 'URL:', cleanUrl);
-        showToast(`❌ Не удалось загрузить: ${e.errorDescription}`, 'error');
+        showToast(_t('js.ne_udalos_zagruzit_0', e.errorDescription), 'error');
     });
     
     updateUrlBarForTempWebview(cleanUrl);
@@ -4298,9 +4906,9 @@ function openInTempWebview(url) {
     
     try {
         const hostname = new URL(cleanUrl).hostname;
-        showToast(`🌐 Открыто: ${hostname}`, 'info');
+        showToast(_t('js.otkryto_0', hostname), 'info');
     } catch(e) {
-        showToast(`🌐 Открыто`, 'info');
+        showToast(_t('js.otkryto'), 'info');
     }
 }
 
@@ -4311,7 +4919,7 @@ function addTempWebviewCloseButton() {
     
     const closeBtn = document.createElement('button');
     closeBtn.id = 'tempCloseBtn';
-    closeBtn.innerHTML = '✕ Закрыть вкладку';
+    closeBtn.innerHTML = _t('js.zakryt_vkladku');
     closeBtn.style.cssText = `
         position: fixed;
         bottom: 20px;
@@ -4350,7 +4958,7 @@ function addTempWebviewCloseButton() {
             if (btn) sw(activeServices[0], btn);
         }
         
-        showToast('🔙 Возврат к основным сервисам', 'info');
+        showToast(_t('js.vozvrat_k_osnovnym_servisam'), 'info');
     };
     
     document.body.appendChild(closeBtn);
@@ -4366,9 +4974,9 @@ function updateUrlBarForTempWebview(url) {
             const urlObj = new URL(url);
             const domain = urlObj.hostname;
             const path = urlObj.pathname + urlObj.search + urlObj.hash;
-            urlText.innerHTML = `<span class="url-domain">🌐 ${domain}</span><span class="url-path">${path}</span>`;
+            urlText.innerHTML = `<span class="url-domain"><i class="ic ic-globe"></i>${domain}</span><span class="url-path">${path}</span>`;
         } catch(e) {
-            urlText.innerHTML = `<span class="url-domain">🌐 ${url}</span><span class="url-path"></span>`;
+            urlText.innerHTML = `<span class="url-domain"><i class="ic ic-globe"></i>${url}</span><span class="url-path"></span>`;
         }
     }
     if (urlFavicon) {
@@ -4380,6 +4988,10 @@ function updateUrlBarForTempWebview(url) {
 
 
 
+
+// ============================================================
+// QR-КОД (МОБИЛЬНОЕ ПОДКЛЮЧЕНИЕ)
+// ============================================================
 
 let qrCodeInstance = null;
 
@@ -4461,7 +5073,7 @@ async function showQRCode() {
         ">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary, #fff);">
-                    📱 Подключи телефон
+                    ${ic('phone')}${_t('js.podklyuchi_telefon')}
                 </h2>
                 <button id="qrCloseBtn" style="
                     background: none;
@@ -4472,7 +5084,7 @@ async function showQRCode() {
                     padding: 4px 8px;
                     border-radius: 8px;
                     transition: color 0.2s;
-                " onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#666'">✕</button>
+                " onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#666'"><i class="ic ic-close"></i></button>
             </div>
             
             <div style="
@@ -4495,7 +5107,7 @@ async function showQRCode() {
                 margin: 12px 0;
             ">
                 <p style="font-size: 13px; color: var(--text-secondary, #999);">
-                    Или введите в браузере телефона:
+                    ${_t('js.ili_vvedite_v_brauzere_telefona')}
                 </p>
                 <p style="font-size: 16px; font-weight: 600; color: var(--accent-color); word-break: break-all;">
                     ${url}
@@ -4514,11 +5126,11 @@ async function showQRCode() {
                 width: 100%;
                 margin-top: 4px;
             " onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
-                📋 Скопировать ссылку
+                ${ic('clipboard')}${_t('js.skopirovat_ssylku')}
             </button>
             
             <p style="font-size: 11px; color: #555; margin-top: 12px;">
-                💡 Убедитесь, что телефон и компьютер в одной сети Wi-Fi
+                ${_t('js.ubedites_chto_telefon_i_kompyuter_v')}
             </p>
         </div>
     `;
@@ -4548,7 +5160,7 @@ async function showQRCode() {
         if (container) {
             container.innerHTML = `
                 <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;color:#000;">
-                    <div style="font-size:48px;margin-bottom:8px;">📱</div>
+                    <div style="font-size:48px;margin-bottom:8px;"><i class="ic ic-phone"></i></div>
                     <div style="font-size:14px;word-break:break-all;max-width:180px;">${url}</div>
                 </div>
             `;
@@ -4560,7 +5172,7 @@ async function showQRCode() {
     document.getElementById('copyUrlBtn').addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(url);
-            showToast('🔗 Ссылка скопирована!', 'success');
+            showToast(_t('js.ssylka_skopirovana_2'), 'success');
         } catch (e) {
             const textarea = document.createElement('textarea');
             textarea.value = url;
@@ -4568,7 +5180,7 @@ async function showQRCode() {
             textarea.select();
             document.execCommand('copy');
             textarea.remove();
-            showToast('🔗 Ссылка скопирована!', 'success');
+            showToast(_t('js.ssylka_skopirovana_2'), 'success');
         }
     });
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
@@ -4634,7 +5246,7 @@ function renderCustomPluginStores() {
     if (stores.length === 0) {
         container.innerHTML = `
             <div style="padding: 8px 12px; color: var(--text-secondary); font-size: 13px; opacity: 0.6;">
-                Нет добавленных магазинов
+                ${_t('js.net_dobavlennyh_magazinov')}
             </div>
         `;
         return;
@@ -4664,7 +5276,7 @@ function renderCustomPluginStores() {
                 border-radius: 4px;
                 transition: all 0.2s;
             " onmouseover="this.style.color='#ff4444'" onmouseout="this.style.color='#666'">
-                ✕
+                <i class="ic ic-close"></i>
             </button>
         </div>
     `).join('');
@@ -4676,7 +5288,7 @@ function renderCustomPluginStores() {
             stores.splice(index, 1);
             saveCustomPluginStores(stores);
             renderCustomPluginStores();
-            showToast('🗑️ Магазин удалён', 'info');
+            showToast(_t('js.magazin_udalen'), 'info');
         });
     });
 }
@@ -4686,23 +5298,23 @@ function addCustomPluginStore() {
     const url = input.value.trim();
     
     if (!url) {
-        showToast('❌ Введите ссылку', 'error');
+        showToast(_t('js.vvedite_ssylku'), 'error');
         return;
     }
     
     if (!url.includes('raw.githubusercontent.com') && !url.includes('raw.')) {
-        showToast('❌ Используйте raw-ссылку на GitHub', 'error');
+        showToast(_t('js.ispolzuyte_raw_ssylku_na_github'), 'error');
         return;
     }
     
     if (!url.endsWith('.json')) {
-        showToast('❌ Ссылка должна заканчиваться на .json', 'error');
+        showToast(_t('js.ssylka_dolzhna_zakanchivatsya_na_jso'), 'error');
         return;
     }
     
     const stores = loadCustomPluginStores();
     if (stores.includes(url)) {
-        showToast('⚠️ Такой магазин уже добавлен', 'warning');
+        showToast(_t('js.takoy_magazin_uzhe_dobavlen'), 'warning');
         return;
     }
     
@@ -4710,7 +5322,7 @@ function addCustomPluginStore() {
     saveCustomPluginStores(stores);
     renderCustomPluginStores();
     input.value = '';
-    showToast('✅ Магазин добавлен!', 'success');
+    showToast(_t('js.magazin_dobavlen'), 'success');
 }
 
 // ============================================================
@@ -4772,7 +5384,7 @@ async function loadAllPluginStores() {
 
 async function loadPluginStore(forceRefresh = false) {
     try {
-        showToast(forceRefresh ? '🔄 Обновление магазинов...' : '🔄 Загрузка магазинов...', 'info');
+        showToast(forceRefresh ? _t('js.obnovlenie_magazinov') : _t('js.zagruzka_magazinov'), 'info');
         
         if (forceRefresh) {
             localStorage.removeItem('pluginStoreCache');
@@ -4782,7 +5394,7 @@ async function loadPluginStore(forceRefresh = false) {
         const data = await loadAllPluginStores();
         
         if (data.errors.length > 0 && data.plugins.length === 0) {
-            showToast('❌ Не удалось загрузить плагины', 'error');
+            showToast(_t('js.ne_udalos_zagruzit_plaginy'), 'error');
             return { plugins: [], error: data.errors.join('\n') };
         }
         
@@ -4799,13 +5411,13 @@ async function loadPluginStore(forceRefresh = false) {
         renderPluginStore(data);
         
         if (forceRefresh) {
-            showToast(`✅ Магазины обновлены! ${data.plugins?.length || 0} плагинов`, 'success');
+            showToast(_t('js.magaziny_obnovleny_0_plaginov', data.plugins?.length || 0), 'success');
         }
         
         return data;
     } catch (err) {
         console.error('❌ Ошибка загрузки магазинов:', err);
-        showToast('❌ Не удалось загрузить магазины', 'error');
+        showToast(_t('js.ne_udalos_zagruzit_magaziny'), 'error');
         return { plugins: [], error: err.message };
     }
 }
@@ -4817,9 +5429,9 @@ function renderPluginStore(data) {
     if (!data.plugins || data.plugins.length === 0) {
         container.innerHTML = `
             <div style="text-align: center; padding: 40px 20px; color: #666;">
-                <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
-                <div style="font-size: 16px; font-weight: 600;">Нет доступных плагинов</div>
-                <div style="font-size: 13px; color: #888; margin-top: 4px;">Загляните позже — новые плагины появляются регулярно</div>
+                <div style="font-size: 48px; margin-bottom: 12px;"><i class="ic ic-box"></i></div>
+                <div style="font-size: 16px; font-weight: 600;">${_t('js.net_dostupnyh_plaginov')}</div>
+                <div style="font-size: 13px; color: #888; margin-top: 4px;">${_t('js.zaglyanite_pozzhe_novye_plaginy_poya')}</div>
             </div>
         `;
         return;
@@ -4833,10 +5445,10 @@ function renderPluginStore(data) {
     });
     
     const categoryNames = {
-        'utils': '🛠️ Утилиты',
-        'visualization': '🎨 Визуализации',
-        'music': '🎵 Музыка',
-        'other': '📦 Другое'
+        'utils': _t('js.utility'),
+        'visualization': _t('js.vizualizacii'),
+        'music': _t('js.muzyka'),
+        'other': _t('js.drugoe')
     };
     
     let html = '';
@@ -4881,8 +5493,8 @@ function renderPluginStore(data) {
                     ">
                         ${plugin.icon ? 
                             `<img src="${plugin.icon}" style="width:100%;height:100%;object-fit:cover;" 
-                                 onerror="this.style.display='none';this.parentElement.textContent='🧩'">` 
-                            : '🧩'}
+                                 onerror="this.style.display='none';this.parentElement.innerHTML='<i class=&quot;ic ic-plug&quot;></i>'">` 
+                            : '<i class="ic ic-plug"></i>'}
                     </div>
                     
                     <!-- Информация -->
@@ -4892,11 +5504,11 @@ function renderPluginStore(data) {
                                 ${plugin.name}
                             </span>
                             <span style="font-size: 10px; color: #666;">v${plugin.version}</span>
-                            ${isInstalled ? `<span style="font-size: 10px; color: var(--accent-color, #1DB954); font-weight: 600;">✅ Установлен</span>` : ''}
-                            ${plugin.source ? `<span style="font-size: 9px; color: #444;">📦 ${plugin.source.replace(/^https?:\/\/[^\/]+/, '')}</span>` : ''}
+                            ${isInstalled ? `<span style="font-size: 10px; color: var(--accent-color, #1DB954); font-weight: 600;">${_t('js.ustanovlen')}</span>` : ''}
+                            ${plugin.source ? `<span style="font-size: 9px; color: #444;">${plugin.source.replace(/^https?:\/\/[^\/]+/, '')}</span>` : ''}
                         </div>
                         <div style="font-size: 12px; color: var(--text-secondary, #999); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            ${plugin.description || 'Нет описания'} 
+                            ${plugin.description || _t('js.net_opisaniya')} 
                             ${plugin.author ? `• ${plugin.author}` : ''}
                         </div>
                     </div>
@@ -4915,7 +5527,7 @@ function renderPluginStore(data) {
                             transition: all 0.2s;
                             flex-shrink: 0;
                         " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
-                            📥 Установить
+                            ${_t('js.ustanovit')}
                         </button>
                     ` : `
                         <button style="
@@ -4929,7 +5541,7 @@ function renderPluginStore(data) {
                             font-weight: 600;
                             flex-shrink: 0;
                         ">
-                            ✅ Установлен
+                            ${_t('js.ustanovlen')}
                         </button>
                     `}
                 </div>
@@ -4947,25 +5559,25 @@ function renderPluginStore(data) {
             const id = btn.dataset.id;
             const url = btn.dataset.url;
             
-            btn.textContent = '⏳ Установка...';
+            btn.textContent = _t('js.ustanovka');
             btn.disabled = true;
             btn.style.opacity = '0.6';
             
             try {
                 const result = await window.electronAPI.installPluginFromStore(id, url);
                 if (result.success) {
-                    showToast(`✅ Плагин "${result.manifest.name}" установлен!`, 'success');
+                    showToast(_t('js.plagin_0_ustanovlen', result.manifest.name), 'success');
                     await loadPluginStore(true);
                     await loadPluginsList();
                 } else {
                     showToast('❌ ' + result.error, 'error');
-                    btn.textContent = '📥 Установить';
+                    btn.textContent = _t('js.ustanovit');
                     btn.disabled = false;
                     btn.style.opacity = '1';
                 }
             } catch (err) {
                 showToast('❌ ' + err.message, 'error');
-                btn.textContent = '📥 Установить';
+                btn.textContent = _t('js.ustanovit');
                 btn.disabled = false;
                 btn.style.opacity = '1';
             }
@@ -5000,9 +5612,9 @@ async function loadPluginsList() {
         if (!plugins || plugins.length === 0) {
             container.innerHTML = `
                 <div class="ext-empty">
-                    <div class="ext-empty-icon">📦</div>
-                    <div class="ext-empty-text">Нет установленных плагинов</div>
-                    <div class="ext-empty-hint">Откройте магазин, чтобы установить</div>
+                    <div class="ext-empty-icon"><i class="ic ic-box"></i></div>
+                    <div class="ext-empty-text">${_t('js.net_ustanovlennyh_plaginov')}</div>
+                    <div class="ext-empty-hint">${_t('js.otkroyte_magazin_chtoby_ustanovit')}</div>
                 </div>
             `;
             return;
@@ -5010,8 +5622,8 @@ async function loadPluginsList() {
         
         container.innerHTML = plugins.map(p => {
             const iconHtml = p.icon
-                ? `<img src="file://${p.icon}" onerror="this.parentElement.textContent='🧩'">`
-                : '🧩';
+                ? `<img src="file://${p.icon}" onerror="this.parentElement.innerHTML='<i class=&quot;ic ic-plug&quot;></i>'">`
+                : '<i class="ic ic-plug"></i>';
             
             return `
                 <div class="extension-item" data-id="${p.id}" title="${p.description || p.name}">
@@ -5024,7 +5636,7 @@ async function loadPluginsList() {
                         ${p.description ? `<div class="extension-desc">${escapeHtml(p.description)}</div>` : ''}
                     </div>
                     <div class="extension-actions">
-                        <button class="extension-btn delete" data-delete-id="${p.id}" title="Удалить">🗑️</button>
+                        <button class="extension-btn delete" data-delete-id="${p.id}" title="${_t('js.udalit')}"><i class="ic ic-trash"></i></button>
                     </div>
                 </div>
             `;
@@ -5036,11 +5648,11 @@ async function loadPluginsList() {
                 e.stopPropagation();
                 const id = btn.dataset.deleteId;
                 const plugin = pluginsList.find(p => p.id === id);
-                if (!confirm(`Удалить плагин "${plugin?.name || id}"?`)) return;
+                if (!confirm(_t('js.udalit_plagin_0', plugin?.name || id))) return;
                 
                 try {
                     await window.electronAPI.uninstallPlugin(id);
-                    showToast(`🗑️ Плагин "${plugin?.name || id}" удалён`, 'info');
+                    showToast(_t('js.plagin_0_udalen', plugin?.name || id), 'info');
                     loadPluginsList();
                 } catch (err) {
                     showToast('❌ ' + err.message, 'error');
@@ -5065,8 +5677,8 @@ async function loadPluginsList() {
         console.error('Ошибка загрузки плагинов:', err);
         container.innerHTML = `
             <div class="ext-empty">
-                <div class="ext-empty-icon">❌</div>
-                <div class="ext-empty-text">Ошибка загрузки</div>
+                <div class="ext-empty-icon"><i class="ic ic-warning"></i></div>
+                <div class="ext-empty-text">${_t('js.oshibka_zagruzki')}</div>
                 <div class="ext-empty-hint">${escapeHtml(err.message)}</div>
             </div>
         `;
@@ -5117,7 +5729,7 @@ function openPluginStore() {
         ">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-shrink: 0;">
                 <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary, #fff);">
-                    🛒 Магазин плагинов
+                    ${_t('js.magazin_plaginov')}
                 </h2>
                 <button id="pluginStoreClose" style="
                     background: none;
@@ -5128,12 +5740,12 @@ function openPluginStore() {
                     padding: 4px 8px;
                     border-radius: 8px;
                     transition: color 0.2s;
-                " onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#666'">✕</button>
+                " onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#666'"><i class="ic ic-close"></i></button>
             </div>
             
             <div id="pluginStoreList" style="flex: 1; overflow-y: auto; padding-right: 4px;">
                 <div style="text-align: center; padding: 20px; color: #666;">
-                    ⏳ Загрузка магазина...
+                    ${_t('js.zagruzka_magazina')}
                 </div>
             </div>
             
@@ -5149,7 +5761,7 @@ function openPluginStore() {
                     transition: all 0.2s;
                     flex: 1;
                 " onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
-                    🔄 Обновить
+                    ${_t('js.obnovit')}
                 </button>
                 <button id="pluginStoreCloseBtn" style="
                     background: var(--accent-color, #1DB954);
@@ -5162,7 +5774,7 @@ function openPluginStore() {
                     font-weight: 600;
                     transition: all 0.2s;
                 " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-                    Закрыть
+                    ${_t('js.zakryt')}
                 </button>
             </div>
         </div>
@@ -5182,7 +5794,7 @@ function openPluginStore() {
     document.getElementById('refreshStoreBtn').addEventListener('click', async () => {
         const btn = document.getElementById('refreshStoreBtn');
         const originalText = btn.textContent;
-        btn.textContent = '⏳ ...';
+        btn.innerHTML = ic('clock') + ' ...';
         btn.disabled = true;
         btn.style.opacity = '0.6';
         
@@ -5222,7 +5834,7 @@ function broadcastStatusToPlugins() {
     const status = {
         isPlaying: isMediaPlaying || false,
         volume: currentMediaVolume || 0,
-        title: titleEl?.textContent || 'Не играет',
+        title: titleEl?.textContent || _t('js.ne_igraet'),
         artist: artistEl?.textContent || '—',
         artwork: artworkEl?.src || '',
         accentColor: accentColor
@@ -5272,13 +5884,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof loadPluginsList === 'function') {
             await loadPluginsList();
         }
-        showToast('🔄 Магазины обновлены!', 'success');
+        showToast(_t('js.magaziny_obnovleny'), 'success');
     });
 
     document.getElementById('refreshPluginsBtn')?.addEventListener('click', async (e) => {
         e.stopPropagation();
         if (window.markInternalClick) window.markInternalClick();
-        showToast('🔄 Обновляю список...', 'info');
+        showToast(_t('js.obnovlyayu_spisok'), 'info');
         await loadPluginsList();
     });
 
@@ -5397,6 +6009,10 @@ console.log('🛒 Магазин плагинов готов! Команда: op
         
 
          
+// ============================================================
+// ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ (DOMContentLoaded)
+// ============================================================
+
 document.addEventListener('DOMContentLoaded', async () => {
     particleBackground = new ParticleBackground();
     loadSettings();
@@ -5413,7 +6029,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initTitlebarEqualizer();
     await checkPremiumStatus();
     document.body.addEventListener('click', createGlobalRipple);
-    showToast(`🎵 Добро пожаловать в MusicHub! ${APP_VERSION}`, 'success');
+    showToast(_t('js.dobro_pozhalovat_v_musichub_0', APP_VERSION), 'success');
     
     const chatBtn = document.getElementById('chatBtn');
     if (chatBtn) {
@@ -5528,6 +6144,10 @@ window.addEventListener('beforeunload', () => {
 
 
  
+// ============================================================
+// КАСТОМНЫЙ ЗВУК
+// ============================================================
+
 let customSoundBuffer = null;
 let audioContextGlobal = null;
 
@@ -5546,7 +6166,7 @@ document.getElementById('customSoundFile')?.addEventListener('change', async (e)
         const reader = new FileReader();
         reader.onload = () => {
             localStorage.setItem('customSound', reader.result);
-            document.getElementById('customSoundStatus').textContent = '✅ Звук загружен!';
+            document.getElementById('customSoundStatus').textContent = _t('js.zvuk_zagruzhen');
             console.log('💾 Звук сохранён в localStorage');
         };
         reader.readAsDataURL(file);
@@ -5554,7 +6174,7 @@ document.getElementById('customSoundFile')?.addEventListener('change', async (e)
         console.log('✅ Звук успешно декодирован');
     } catch (err) {
         console.error('❌ Ошибка загрузки звука:', err);
-        document.getElementById('customSoundStatus').textContent = '❌ Ошибка: неподдерживаемый формат';
+        document.getElementById('customSoundStatus').textContent = _t('js.oshibka_nepodderzhivaemyy_format');
     }
 });
 
@@ -5585,7 +6205,7 @@ function loadCustomSound() {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 ctx.decodeAudioData(buffer, (decoded) => {
                     customSoundBuffer = decoded;
-                    document.getElementById('customSoundStatus').textContent = '✅ Звук загружен';
+                    document.getElementById('customSoundStatus').textContent = _t('js.zvuk_zagruzhen_2');
                 });
             });
     }
@@ -5618,6 +6238,300 @@ document.getElementById('startMinimized').addEventListener('change', (e) => {
      
 });
 
+// ============================================================
+// ЗАГРУЗКА WEBVIEW: БЕЗОПАСНЫЙ loadURL, ИНДИКАТОР ЗАГРУЗКИ, ДИАЛОГ «ПРОДОЛЖИТЬ»
+// ============================================================
+
+// loadURL() возвращает Promise. Если во время загрузки начать новую навигацию
+// (например, двойной клик по сервису), старая отменяется с ERR_ABORTED (-3) —
+// это нормальная ситуация, поэтому такую ошибку просто гасим.
+function safeLoadURL(wv, url) {
+    try {
+        const p = wv.loadURL(url);
+        if (p && typeof p.catch === 'function') {
+            return p.catch(err => {
+                const msg = String((err && err.message) || err);
+                if (msg.includes('ERR_ABORTED') || msg.includes('(-3)')) return;
+                console.warn('[loadURL]', url, msg);
+            });
+        }
+        return Promise.resolve();
+    } catch (e) {
+        console.warn('[loadURL] ошибка:', url, e && e.message ? e.message : e);
+        return Promise.resolve();
+    }
+}
+
+// Общие стили для индикатора загрузки и диалога (добавляются из JS, style.css не трогаем)
+function ensureMhStyles() {
+    if (document.getElementById('mhInjectedStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'mhInjectedStyles';
+    st.textContent = `
+        #mhLoadingOverlay {
+            position: fixed; z-index: 20; display: none;
+            align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+            background: rgba(15, 15, 18, 0.96); color: #fff; pointer-events: none;
+            font-size: 15px; letter-spacing: .2px;
+        }
+        #mhLoadingOverlay .mh-spinner {
+            width: 38px; height: 38px; border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.15);
+            border-top-color: var(--accent-color, #1DB954);
+            animation: mhSpin .8s linear infinite;
+        }
+        @keyframes mhSpin { to { transform: rotate(360deg); } }
+        #mhContinueDialog {
+            position: fixed; inset: 0; z-index: 100000; display: flex;
+            align-items: center; justify-content: center; background: rgba(0,0,0,0.55);
+        }
+        #mhContinueDialog .mh-box {
+            width: min(420px, 90vw); padding: 22px 24px; border-radius: 14px;
+            background: #1b1b21; color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.5);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        #mhContinueDialog h3 { margin: 0 0 10px; font-size: 17px; }
+        #mhContinueDialog p { margin: 0 0 18px; font-size: 14px; line-height: 1.45; opacity: .85; }
+        #mhContinueDialog .mh-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        #mhContinueDialog button {
+            padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer;
+            font-size: 14px; color: #fff; background: rgba(255,255,255,0.12);
+        }
+        #mhContinueDialog button.mh-primary { background: var(--accent-color, #1DB954); color: #000; font-weight: 600; }
+        #mhContinueDialog button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    `;
+    document.head.appendChild(st);
+}
+
+// ---------- Индикатор «идёт загрузка» поверх активного webview ----------
+const MH_LOAD_TIMEOUT_MS = 20000;   // страховка: если событие окончания не пришло
+let mhLoadingTicker = null;
+
+function ensureLoadingOverlay() {
+    let ov = document.getElementById('mhLoadingOverlay');
+    if (ov) return ov;
+    ensureMhStyles();
+    ov = document.createElement('div');
+    ov.id = 'mhLoadingOverlay';
+    ov.innerHTML = `<div class="mh-spinner"></div><div class="mh-load-text">${_t('js.zagruzka')}</div>`;
+    document.body.appendChild(ov);
+    return ov;
+}
+
+function mhServiceName(id) {
+    const b = document.getElementById('btn-' + id);
+    return (b && b.title) ? b.title : _t('js.servisa');
+}
+
+function updateLoadingOverlay() {
+    const ov = ensureLoadingOverlay();
+    const content = document.getElementById('content');
+    const active = document.querySelector('#content webview.active');
+    let show = false;
+
+    if (active && active._mhLoading) {
+        if (Date.now() - (active._mhLoadStart || 0) > MH_LOAD_TIMEOUT_MS) active._mhLoading = false;
+        else show = true;
+    }
+    if (show && typeof globalIsOnHomePage !== 'undefined' && globalIsOnHomePage) show = false;
+    if (show && typeof tempWebviewOpened !== 'undefined' && tempWebviewOpened) show = false;
+
+    if (!show || !content) { ov.style.display = 'none'; return; }
+
+    const r = content.getBoundingClientRect();
+    ov.style.left = r.left + 'px';
+    ov.style.top = r.top + 'px';
+    ov.style.width = r.width + 'px';
+    ov.style.height = r.height + 'px';
+    const txt = ov.querySelector('.mh-load-text');
+    if (txt) txt.textContent = _t('js.zagruzka_2') + mhServiceName(active.id) + '…';
+    ov.style.display = 'flex';
+}
+
+function mhAnyWebviewLoading() {
+    return Array.from(document.querySelectorAll('#content webview')).some(w =>
+        w._mhLoading && (Date.now() - (w._mhLoadStart || 0) <= MH_LOAD_TIMEOUT_MS));
+}
+
+function mhEnsureTicker() {
+    if (mhLoadingTicker) return;
+    mhLoadingTicker = setInterval(() => {
+        updateLoadingOverlay();
+        if (!mhAnyWebviewLoading()) {
+            clearInterval(mhLoadingTicker);
+            mhLoadingTicker = null;
+            updateLoadingOverlay();
+        }
+    }, 250);
+}
+
+function attachWebviewLoadingTracking(wv) {
+    if (!wv || wv._mhTracked) return;
+    wv._mhTracked = true;
+    const start = () => {
+        wv._mhLoading = true;
+        wv._mhLoadStart = Date.now();
+        updateLoadingOverlay();
+        mhEnsureTicker();
+    };
+    const stop = () => {
+        wv._mhLoading = false;
+        updateLoadingOverlay();
+    };
+    wv.addEventListener('did-start-loading', start);
+    wv.addEventListener('did-stop-loading', stop);
+    wv.addEventListener('did-fail-load', (e) => {
+        if (e && e.errorCode === -3) return;          // ERR_ABORTED: сразу идёт новая загрузка
+        if (e && e.isMainFrame === false) return;     // сбой подресурса — не повод скрывать
+        stop();
+    });
+    wv.addEventListener('crashed', stop);
+    // Только что добавленный webview с адресом начинает загружаться сразу
+    if (wv.getAttribute('src')) start();
+}
+
+function initWebviewLoadingTracking() {
+    const content = document.getElementById('content');
+    if (!content) return;
+    ensureLoadingOverlay();
+    content.querySelectorAll('webview').forEach(attachWebviewLoadingTracking);
+
+    // Новые webview (сервисы, кастомные сайты) подхватываем автоматически
+    new MutationObserver((muts) => {
+        for (const m of muts) {
+            m.addedNodes.forEach(n => {
+                if (n.nodeType !== 1) return;
+                if (n.tagName === 'WEBVIEW') attachWebviewLoadingTracking(n);
+                else if (n.querySelectorAll) n.querySelectorAll('webview').forEach(attachWebviewLoadingTracking);
+            });
+        }
+        updateLoadingOverlay();
+    }).observe(content, { childList: true, subtree: true });
+
+    // Смена активного webview (класс .active) — переключаем индикатор
+    new MutationObserver(() => updateLoadingOverlay())
+        .observe(content, { attributes: true, attributeFilter: ['class'], subtree: true });
+
+    window.addEventListener('resize', updateLoadingOverlay);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWebviewLoadingTracking);
+} else {
+    initWebviewLoadingTracking();
+}
+
+// ---------- Диалог «Продолжить / Отмена» ----------
+function showContinueDialog(opts) {
+    const o = Object.assign({
+        title: _t('js.prodolzhit'), text: '', confirmText: _t('js.prodolzhit_2'), cancelText: _t('js.otmena')
+    }, opts || {});
+    return new Promise((resolve) => {
+        ensureMhStyles();
+        const old = document.getElementById('mhContinueDialog');
+        if (old) old.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'mhContinueDialog';
+        const box = document.createElement('div');
+        box.className = 'mh-box';
+        const h = document.createElement('h3'); h.textContent = o.title;
+        const p = document.createElement('p'); p.textContent = o.text;
+        const actions = document.createElement('div'); actions.className = 'mh-actions';
+        const cancel = document.createElement('button'); cancel.textContent = o.cancelText;
+        const ok = document.createElement('button'); ok.textContent = o.confirmText; ok.className = 'mh-primary';
+        actions.appendChild(cancel); actions.appendChild(ok);
+        box.appendChild(h); box.appendChild(p); box.appendChild(actions);
+        overlay.appendChild(box);
+
+        const close = (value) => {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            resolve(value);
+        };
+        const onKey = (e) => {
+            if (e.key === 'Escape') { e.preventDefault(); close(false); }
+            else if (e.key === 'Enter') { e.preventDefault(); close(true); }
+        };
+        cancel.addEventListener('click', () => close(false));
+        ok.addEventListener('click', () => close(true));
+        overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(false); });
+        document.addEventListener('keydown', onKey, true);
+
+        document.body.appendChild(overlay);
+        ok.focus();
+    });
+}
+
+// ---------- Двойной клик по сервису ----------
+// mousedown приходит ДО click: запоминаем, играла ли музыка в этом сервисе
+// до первого клика (первый клик уже переключает сервис и ставит остальные на паузу).
+function captureServiceClickState(btn, id) {
+    const now = Date.now();
+    if (!btn._clickCapture || now - btn._clickCapture.t > 600) {
+        const wv = document.getElementById(id);
+        const playing = (typeof isMediaPlaying !== 'undefined') && isMediaPlaying;
+        btn._clickCapture = { t: now, wasActivePlaying: !!(wv && wv.classList.contains('active') && playing) };
+    } else {
+        btn._clickCapture.t = now;
+    }
+}
+
+async function handleServiceDoubleClick(id, name, btn) {
+    const wv = document.getElementById(id);
+    if (!wv) {
+        showToast(_t('js.servis_0_ne_nayden', name), 'error');
+        return;
+    }
+
+    // Переход на главную / перезагрузка прервёт текущее воспроизведение — спрашиваем
+    if (btn && btn._clickCapture && btn._clickCapture.wasActivePlaying) {
+        const ok = await showContinueDialog({
+            title: _t('js.seychas_igraet_muzyka_0', name),
+            text: _t('js.perehod_na_glavnuyu_stranicu_prervet'),
+            confirmText: _t('js.prodolzhit_2'),
+            cancelText: _t('js.otmena')
+        });
+        if (!ok) return;
+    }
+
+    const homeUrl = getServiceHomeUrl(id);
+    if (homeUrl) {
+        safeLoadURL(wv, homeUrl);
+        showToast(_t('js.perehod_na_glavnuyu_0', name), 'info');
+    } else {
+        try { wv.reload(); } catch (e) { console.warn('[reload]', e && e.message ? e.message : e); }
+        showToast(_t('js.0_perezagruzhen', name), 'info');
+    }
+}
+
+// ---------- История треков: ссылка для Яндекс Музыки ----------
+// У Яндекс Музыки нет надёжной прямой ссылки на трек, поэтому ведём на поиск:
+// https://music.yandex.ru/search?text=автор+название
+function buildYandexSearchUrl(artist, title) {
+    const parts = [artist, title]
+        .map(s => String(s || '').trim())
+        .filter(s => s && !/^(неизвестен|unknown)$/i.test(s));
+    if (!parts.length) return null;
+    const q = encodeURIComponent(parts.join(' ')).replace(/%20/g, '+');
+    return 'https://music.yandex.ru/search?text=' + q;
+}
+
+// ---------- Исключения: названия, которые не считаются треком ----------
+// Яндекс Музыка при открытии отдаёт системе заголовок страницы как «трек».
+const IGNORED_MEDIA_TITLES = [
+    _t('js.poisk_muzyki_podkastov_i_audioknig')
+];
+function isIgnoredMediaTitle(title) {
+    const t = String(title || '').toLowerCase();
+    return IGNORED_MEDIA_TITLES.some(x => t.includes(x.toLowerCase()));
+}
+
+
+// ============================================================
+// ПОЛЬЗОВАТЕЛЬСКИЕ САЙТЫ: КНОПКИ СЕРВИСОВ И WEBVIEW
+// ============================================================
+
 function addServiceButton(id, icon, name, url) {
     const container = document.getElementById('services-container');
     const btn = document.createElement('button');
@@ -5646,22 +6560,11 @@ function addServiceButton(id, icon, name, url) {
         }
     };
     
-    // Двойной клик - на домашнюю страницу
-    btn.ondblclick = () => {
-        const wv = document.getElementById(id);
-        if (wv) {
-            const homeUrl = getServiceHomeUrl(id);
-            if (homeUrl) {
-                wv.loadURL(homeUrl);
-                showToast(`🏠 Переход на главную ${name}`, 'info');
-            } else {
-                wv.reload();
-                showToast(`🔄 ${name} перезагружен`, 'info');
-            }
-        } else {
-            showToast(`❌ Сервис ${name} не найден`, 'error');
-        }
-    };
+    // Запоминаем состояние до первого клика (нужно для диалога «Продолжить»)
+    btn.addEventListener('mousedown', () => captureServiceClickState(btn, id));
+
+    // Двойной клик — на домашнюю страницу сервиса (если играет музыка — спрашиваем)
+    btn.ondblclick = () => handleServiceDoubleClick(id, name, btn);
     
     container.appendChild(btn);
 }
@@ -5681,7 +6584,7 @@ function createCustomWebview(siteId, url) {
     });
     wv.addEventListener('did-fail-load', (e) => {
         console.error(`❌ Ошибка загрузки ${siteId}:`, e);
-        addChatMessage(`⚠️ Не удалось загрузить сайт: ${url}`, false, 'system');
+        addChatMessage(_t('js.ne_udalos_zagruzit_sayt_0', url), false, 'system');
     });
     document.getElementById('content').appendChild(wv);
     return wv;
@@ -5694,7 +6597,7 @@ document.getElementById('addCustomSiteBtn')?.addEventListener('click', () => {
     let url = urlInput.value.trim();
     
     if (!name || !url) {
-        alert('Введите название и URL сайта');
+        alert(_t('js.vvedite_nazvanie_i_url_sayta'));
         return;
     }
     
@@ -5703,12 +6606,12 @@ document.getElementById('addCustomSiteBtn')?.addEventListener('click', () => {
     }
     
         if (!hasFeature('custom_sites')) {
-        showToast('⭐ Кастомные сайты доступны в Premium версии', 'info');
+        showToast(_t('js.kastomnye_sayty_dostupny_v_premium_v'), 'info');
         return;
     }
 
     if (customSites.length >= 5) {
-        alert('Максимум 5 кастомных сайтов');
+        alert(_t('js.maksimum_5_kastomnyh_saytov'));
         return;
     }
     
@@ -5723,7 +6626,7 @@ document.getElementById('addCustomSiteBtn')?.addEventListener('click', () => {
     renderCustomSites();
     renderServicesList();
     renderServices();
-    showToast(`✅ Добавлен сайт: ${name}`, 'success');
+    showToast(_t('js.dobavlen_sayt_0', name), 'success');
 });
 
 function loadCustomSiteWebview(customId, url) {
@@ -5745,7 +6648,7 @@ function loadCustomSiteWebview(customId, url) {
     
     wv.addEventListener('did-fail-load', (e) => {
         console.error(`❌ Ошибка ${customId}:`, e);
-        addChatMessage(`⚠️ Не удалось загрузить сайт: ${url}`, false, 'system');
+        addChatMessage(_t('js.ne_udalos_zagruzit_sayt_0', url), false, 'system');
     });
     
     document.getElementById('content').appendChild(wv);
@@ -5762,46 +6665,13 @@ function addServiceButton(id, icon, name) {
     btn.innerHTML = `<span>${icon}</span><div class="effect-layer ${id === activeServices[0] ? currentBtnEffect : 'none'}"></div>`;
     btn.title = name;
     
-    btn.onclick = () => {
-        if (id.startsWith('custom_')) {
-            const customIndex = parseInt(id.split('_')[1]);
-            const customSite = customSites[customIndex];
-            if (customSite && customSite.url) {
-                let wv = document.getElementById(id);
-                if (!wv) {
-                    wv = document.createElement('webview');
-                    wv.id = id;
-                    wv.src = customSite.url;
-                    wv.partition = 'persist:custom';
-                    document.getElementById('content').appendChild(wv);
-                }
-                sw(id, btn);
-            }
-        } else {
-            sw(id, btn);
-        }
-    };
-    
-    // ИЗМЕНЯЕМ ДВОЙНОЙ КЛИК: вместо обновления - переход на домашнюю страницу сервиса
-    btn.ondblclick = () => {
-        const serviceUrl = getServiceHomeUrl(id);
-        if (serviceUrl) {
-            const wv = document.getElementById(id);
-            if (wv) {
-                wv.loadURL(serviceUrl);
-                showToast(`🏠 Переход на главную ${name}`, 'info');
-            } else {
-                showToast(`❌ Сервис ${name} не найден`, 'error');
-            }
-        } else {
-            // Если нет домашнего URL, просто перезагружаем
-            const wv = document.getElementById(id);
-            if (wv) {
-                wv.reload();
-                showToast(`🔄 ${name} перезагружен`, 'info');
-            }
-        }
-    };
+    btn.onclick = () => sw(id, btn);
+
+    // Запоминаем состояние до первого клика (нужно для диалога «Продолжить»)
+    btn.addEventListener('mousedown', () => captureServiceClickState(btn, id));
+
+    // Двойной клик — на домашнюю страницу сервиса (если играет музыка — спрашиваем)
+    btn.ondblclick = () => handleServiceDoubleClick(id, name, btn);
     
     container.appendChild(btn);
 }
@@ -5826,6 +6696,10 @@ function getServiceHomeUrl(serviceId) {
     
     return homeUrls[serviceId] || null;
 }
+
+// ============================================================
+// ЗВУК И ПОКАЗ УВЕДОМЛЕНИЙ
+// ============================================================
 
 // Глобальные переменные
 let notifySoundEnabled = true;
@@ -5872,6 +6746,10 @@ function playNotifySound() {
 
 
 
+// ============================================================
+// ПРЕМИУМ: ТЕСТОВЫЕ ФУНКЦИИ И ГЕНЕРАЦИЯ КЛЮЧА
+// ============================================================
+
 async function testPremiumExpire() {
     const deviceId = await getDeviceId();
     const response = await fetch('https://premium-api.170610maksim.workers.dev/test-expire', {
@@ -5903,7 +6781,7 @@ async function testPremiumExpire() {
             renderServices();
         }
         
-        addChatMessage(`⭐ Premium отключён (тестовый режим)`, false, 'system');
+        addChatMessage(_t('js.premium_otklyuchen_testovyy_rezhim'), false, 'system');
     }
 }
 
@@ -5921,7 +6799,7 @@ async function testPremiumRestore() {
          
         await checkPremiumStatus();
         updatePremiumUI();
-        addChatMessage(`⭐ Premium восстановлен!`, false, 'system');
+        addChatMessage(_t('js.premium_vosstanovlen'), false, 'system');
     }
 }
 
@@ -5937,7 +6815,7 @@ async function testPremiumReset() {
         localStorage.removeItem('premium_status');
         await checkPremiumStatus();
         updatePremiumUI();
-        addChatMessage(`⭐ Premium сброшен. Пробный период начался заново.`, false, 'system');
+        addChatMessage(_t('js.premium_sbroshen_probnyy_period_nach'), false, 'system');
     }
 }
 
@@ -5946,7 +6824,7 @@ async function generatePremiumKey(type) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            secret: 'твой-секретный-ключ-из-wrangler',
+            secret: _t('js.tvoy_sekretnyy_klyuch_iz_wrangler'),
             type: type
         })
     });
@@ -5975,9 +6853,9 @@ async function generatePremiumKey(type) {
     } else {
         container.innerHTML = `
             <div class="win-buttons">
-                <div class="win-btn" data-action="min">_</div>
-                <div class="win-btn" data-action="max">▢</div>
-                <div class="win-btn close" data-action="close">✕</div>
+                <div class="win-btn" data-action="min"><i class="ic ic-minus"></i></div>
+                <div class="win-btn" data-action="max"><i class="ic ic-square"></i></div>
+                <div class="win-btn close" data-action="close"><i class="ic ic-close"></i></div>
             </div>
         `;
     }
@@ -5991,6 +6869,10 @@ async function generatePremiumKey(type) {
     if (yellowBtn) yellowBtn.onclick = () => window.electronAPI.windowCtrl('min');
     if (greenBtn) greenBtn.onclick = () => window.electronAPI.windowCtrl('max');
 }
+
+// ============================================================
+// КНОПКИ ОКНА: ПОЗИЦИЯ И СТИЛЬ
+// ============================================================
 
 function applyButtonsPosition() {
     const position = localStorage.getItem('windowButtonsPosition') || 'right';
@@ -6024,6 +6906,10 @@ setTimeout(() => {
     applyButtonsPosition();
 }, 500);
 
+// ============================================================
+// URL-БАР: ОТСЛЕЖИВАНИЕ
+// ============================================================
+
     // динамический URL
 let currentUrl = '';
 let urlTrackingInterval = null;
@@ -6034,7 +6920,7 @@ function updateUrlBar() {
         const urlText = document.getElementById('urlText');
         const urlFavicon = document.getElementById('urlFavicon');
         if (urlText) {
-            urlText.innerHTML = '<span class="url-domain">🏠 Home</span><span class="url-path"></span>';
+            urlText.innerHTML = '<span class="url-domain"><i class="ic ic-home"></i>Home</span><span class="url-path"></span>';
         }
         if (urlFavicon) urlFavicon.style.display = 'none';
         window.currentUrl = 'musichub://home';
@@ -6129,6 +7015,10 @@ window.changeWindowButtonsPosition = function(pos) {
     localStorage.setItem('windowButtonsPosition', pos);
     if (typeof applyButtonsPosition === 'function') applyButtonsPosition();
 };
+
+// ============================================================
+// ОБЛОЖКА ТЕКУЩЕГО ТРЕКА И ЦВЕТОВЫЕ УТИЛИТЫ
+// ============================================================
 
 async function updateNowPlayingArtwork(url) {
     let container = document.getElementById('nowPlayingArtwork');
@@ -6257,9 +7147,9 @@ function hexToRgb(hex) {
             refresh();
             try {
                 await navigator.clipboard.writeText(baseInput.value);
-                const old = copyBtn.textContent;
-                copyBtn.textContent = '✅ Скопировано';
-                setTimeout(() => { copyBtn.textContent = old; }, 1500);
+                const old = copyBtn.innerHTML;
+                copyBtn.innerHTML = ic('check') + '<span>' + _t('js.skopirovano') + '</span>';
+                setTimeout(() => { copyBtn.innerHTML = old; }, 1500);
             } catch (e) {
                 // fallback
                 baseInput.select();
@@ -6286,11 +7176,15 @@ document.getElementById('openArtworkLinkBtn')?.addEventListener('click', () => {
     // Открываем страницу с обложкой (не картинку напрямую)
     const url = 'http://127.0.0.1:3456/';
     window.electronAPI.openExternal(url);
-    showToast('🌐 Открыто в браузере', 'info');
+    showToast(_t('js.otkryto_v_brauzere'), 'info');
 });
 
 // Обновляем отображение ссылки
 document.getElementById('artworkUrlDisplay').textContent = 'http://127.0.0.1:3456/';
+
+// ============================================================
+// ОБЛОЖКА В MAIN И АВТО-ЦВЕТ
+// ============================================================
 
 async function updateCurrentArtworkInMain() {
     const mediaInfo = await window.electronAPI.getMediaFromFiles();
@@ -6308,12 +7202,12 @@ async function getDominantColorFromImage(imageUrl) {
         
         img.onload = () => {
             const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
+            canvas.width = 32;
+            canvas.height = 32;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, img.width, img.height);
+            ctx.drawImage(img, 0, 0, 32, 32);
             
-            const imageData = ctx.getImageData(0, 0, img.width, img.height);
+            const imageData = ctx.getImageData(0, 0, 32, 32);
             const data = imageData.data;
             
             // Сначала проверяем, черно-белая ли обложка
@@ -6493,6 +7387,7 @@ function applySimpleGradient(color) {
 }
 
 function removeSimpleGradient() {
+    if (typeof bgCustomActive === 'function' && bgCustomActive()) return;
     // Возвращаем стандартный темный фон (не #000000, а #0a0a0a)
     const theme = document.body.classList.contains('dark-theme') ? '#0a0a0a' : '#f5f5f5';
     document.body.style.background = theme;
@@ -6522,6 +7417,7 @@ async function getColorFromArtworkSimple(artworkUrl) {
 }
 
 async function updateSimpleGradient(artworkUrl) {
+    if (typeof bgCustomActive === 'function' && bgCustomActive()) return;
     if (!simpleGradientEnabled || !artworkUrl || artworkUrl === 'null') return;
     
     const color = await getColorFromArtworkSimple(artworkUrl);
@@ -6558,12 +7454,150 @@ document.getElementById('simpleGradientCheckbox')?.addEventListener('change', (e
 });
 
 
+// --accent-rgb нужен CSS, чтобы полупрозрачные подсветки (rgba) тоже брали акцентный цвет
+(function syncAccentRgb() {
+    const root = document.documentElement;
+    let last = '';
+    let ctx = null;
+    function toRgb(c) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(c);
+        if (m) { const n = parseInt(m[1], 16); return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`; }
+        try {
+            ctx = ctx || document.createElement('canvas').getContext('2d');
+            ctx.fillStyle = '#000'; ctx.fillStyle = c;
+            const v = ctx.fillStyle;
+            const h = /^#([0-9a-f]{6})$/i.exec(v);
+            if (h) { const n = parseInt(h[1], 16); return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`; }
+            const r = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(v);
+            if (r) return `${r[1]}, ${r[2]}, ${r[3]}`;
+        } catch (e) {}
+        return null;
+    }
+    function update() {
+        const c = root.style.getPropertyValue('--accent-color').trim() || getComputedStyle(root).getPropertyValue('--accent-color').trim();
+        if (!c || c === last) return;
+        last = c;
+        const rgb = toRgb(c);
+        if (rgb) root.style.setProperty('--accent-rgb', rgb);
+    }
+    update();
+    new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['style'] });
+    document.addEventListener('DOMContentLoaded', update);
+})();
+
+// ============================================================
+// СВОЙ ЦВЕТ ФОНА (этап 4): два цвета, можно плавно переливать
+// ============================================================
+let _bgCustomOn = false;
+let _bgRaf = null;
+let _bgLastDraw = 0;
+
+function bgCustomActive() { return _bgCustomOn; }
+
+function _bgHex(c) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(c || '');
+    if (!m) return [0, 0, 0];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function _bgMix(a, b, t) {
+    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)}, ${Math.round(a[1] + (b[1] - a[1]) * t)}, ${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+}
+function _bgSettings() {
+    const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+    return {
+        on: get('bgCustomEnabled', 'false') === 'true',
+        a: get('bgColorA', '#1a1033'),
+        b: get('bgColorB', '#0b2a3a'),
+        anim: get('bgAnimated', 'true') === 'true',
+        period: Math.min(60, Math.max(6, parseInt(get('bgPeriod', '14'), 10) || 14))
+    };
+}
+function _bgPaint(cfg, t) {
+    const A = _bgHex(cfg.a), B = _bgHex(cfg.b);
+    // t 0..1: центр плавно идёт от A к B, край — от B к A
+    document.body.style.background = `radial-gradient(circle at 30% 40%, ${_bgMix(A, B, t)}, ${_bgMix(B, A, t)})`;
+}
+function _bgStop() {
+    if (_bgRaf) { cancelAnimationFrame(_bgRaf); _bgRaf = null; }
+}
+function applyCustomBackground() {
+    _bgStop();
+    const cfg = _bgSettings();
+    _bgCustomOn = cfg.on;
+    const opts = document.getElementById('bgCustomOptions');
+    if (opts) opts.style.display = cfg.on ? '' : 'none';
+    const periodRow = document.getElementById('bgPeriodRow');
+    if (periodRow) periodRow.style.display = cfg.anim ? '' : 'none';
+
+    if (!cfg.on) {
+        document.body.style.transition = '';
+        // Вернуть то, что было до включения (фон под обложку или обычный)
+        if (typeof simpleGradientEnabled !== 'undefined' && simpleGradientEnabled) {
+            const art = document.getElementById('panelArtwork')?.src;
+            if (art && art !== '') { updateSimpleGradient(art); return; }
+        }
+        removeSimpleGradient();
+        return;
+    }
+
+    document.body.style.transition = 'none';
+    if (!cfg.anim) { _bgPaint(cfg, 0); return; }
+
+    const lite = document.documentElement.classList.contains('mh-light-graphics');
+    const start = performance.now();
+    const frameGap = lite ? 120 : 40; // ~25 к/с, в облегчённом режиме реже
+    function step(now) {
+        if (!_bgCustomOn) return;
+        if (!document.hidden && now - _bgLastDraw >= frameGap) {
+            _bgLastDraw = now;
+            // плавная синусоида 0..1 с заданным периодом
+            const phase = ((now - start) / 1000) / cfg.period * Math.PI * 2;
+            _bgPaint(cfg, (1 - Math.cos(phase)) / 2);
+        }
+        _bgRaf = requestAnimationFrame(step);
+    }
+    _bgRaf = requestAnimationFrame(step);
+}
+
+function initCustomBackground() {
+    const cfg = _bgSettings();
+    const chk = document.getElementById('bgCustomCheckbox');
+    const ca = document.getElementById('bgColorA');
+    const cb = document.getElementById('bgColorB');
+    const an = document.getElementById('bgAnimCheckbox');
+    const pr = document.getElementById('bgPeriod');
+    const pv = document.getElementById('bgPeriodVal');
+    if (chk) chk.checked = cfg.on;
+    if (ca) ca.value = cfg.a;
+    if (cb) cb.value = cfg.b;
+    if (an) an.checked = cfg.anim;
+    if (pr) pr.value = cfg.period;
+    if (pv) pv.textContent = cfg.period + ' ' + _t('js.bg_sec');
+
+    const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    if (!initCustomBackground._bound) {
+        initCustomBackground._bound = true;
+        chk?.addEventListener('change', () => { save('bgCustomEnabled', chk.checked); applyCustomBackground(); });
+        ca?.addEventListener('input', () => { save('bgColorA', ca.value); applyCustomBackground(); });
+        cb?.addEventListener('input', () => { save('bgColorB', cb.value); applyCustomBackground(); });
+        an?.addEventListener('change', () => { save('bgAnimated', an.checked); applyCustomBackground(); });
+        pr?.addEventListener('input', () => {
+            if (pv) pv.textContent = pr.value + ' ' + _t('js.bg_sec');
+            save('bgPeriod', pr.value);
+            applyCustomBackground();
+        });
+    }
+    applyCustomBackground();
+}
+
+
 function updateUrlBarForHomePage() {
     const urlText = document.getElementById('urlText');
     const urlFavicon = document.getElementById('urlFavicon');
     
     if (urlText) {
-        urlText.innerHTML = '<span class="url-domain">🏠 Home</span><span class="url-path"></span>';
+        urlText.innerHTML = '<span class="url-domain"><i class="ic ic-home"></i>Home</span><span class="url-path"></span>';
     }
     if (urlFavicon) {
         urlFavicon.style.display = 'none';
@@ -6583,6 +7617,7 @@ let currentMedia = { title: '', artist: '' };
 
 async function handleMediaInfo(info) {
     if (!info || !info.title) return;
+    if (isIgnoredMediaTitle(info.title)) return;   // заголовок страницы Яндекс Музыки — это не трек
     currentMedia = { title: info.title, artist: info.artist || '' };
     mediaSource = {
         pid: info.source_pid || 0,
@@ -6600,7 +7635,7 @@ async function handleMediaInfo(info) {
     console.log('🎵 Трек:', info.artist, '-', info.title);
 
     const activeService = document.querySelector('webview.active')?.id || 'unknown';
-    saveTrackToHistory(info.title, info.artist || 'Неизвестен', activeService);
+    saveTrackToHistory(info.title, info.artist || _t('js.neizvesten'), activeService);
 
     if (typeof globalIsOnHomePage !== 'undefined' && globalIsOnHomePage && typeof updateStatsUI === 'function') {
         updateStatsUI();
@@ -7182,46 +8217,46 @@ function createHomePage() {
 
             <!-- Приветствие -->
             <div>
-                <div class="home-greeting" id="homeGreeting">Доброе утро 🎵</div>
-                <div class="home-subtitle">Твой музыкальный хаб в одном окне</div>
+                <div class="home-greeting" id="homeGreeting">${_t('js.dobroe_utro')}</div>
+                <div class="home-subtitle">${_t('js.tvoy_muzykalnyy_hab_v_odnom_okne')}</div>
             </div>
 
             <!-- СЕЙЧАС ИГРАЕТ -->
             <div class="glass-card">
                 <div class="glass-card-title">
-                    <span>🎧</span> Сейчас играет
+                    <span><i class="ic ic-headphones"></i></span> ${_t('js.seychas_igraet')}
                 </div>
                 <div class="now-playing-hero">
                     <img id="homeArtwork" class="home-artwork" src="" alt="">
                     <div class="home-track-info">
                         <div id="homeTrackTitle" class="home-track-title">—</div>
                         <div id="homeTrackArtist" class="home-track-artist">—</div>
-                        <div id="homeService" class="home-track-badge">Готов к воспроизведению</div>
+                        <div id="homeService" class="home-track-badge">${_t('js.gotov_k_vosproizvedeniyu')}</div>
 
                         <!-- Контролы -->
                         <!-- Прогресс и перемотка -->
                         <div class="home-progress">
                             <span id="homeTimeCur" class="home-time">0:00</span>
                             <input type="range" id="homeSeekSlider" class="home-seek-slider"
-                                   min="0" max="1000" step="1" value="0" disabled title="Перемотка">
+                                   min="0" max="1000" step="1" value="0" disabled title="${_t('js.peremotka')}">
                             <span id="homeTimeTotal" class="home-time">--:--</span>
                         </div>
 
                         <!-- Контролы -->
                         <div class="home-controls">
-                            <button class="ctrl-btn" id="mediaPrevBtn" title="Предыдущий (Ctrl+Shift+←)">⏮</button>
-                            <button class="ctrl-btn seek-btn" id="mediaBackBtn" title="Назад на 10 секунд" disabled>−10</button>
+                            <button class="ctrl-btn" id="mediaPrevBtn" title="${_t('js.predyduschiy_ctrl_shift')}"><i class="ic ic-prev"></i></button>
+                            <button class="ctrl-btn seek-btn" id="mediaBackBtn" title="${_t('js.nazad_na_10_sekund')}" disabled>−10</button>
                             <button class="ctrl-btn primary" id="mediaPlayBtn" title="Play/Pause (Ctrl+Shift+Space)">
-                                <span id="playIcon">▶</span>
+                                <span id="playIcon"><i class="ic ic-play"></i></span>
                             </button>
-                            <button class="ctrl-btn seek-btn" id="mediaFwdBtn" title="Вперёд на 10 секунд" disabled>+10</button>
-                            <button class="ctrl-btn" id="mediaStopBtn" title="Стоп">⏹</button>
-                            <button class="ctrl-btn" id="mediaNextBtn" title="Следующий (Ctrl+Shift+→)">⏭</button>
+                            <button class="ctrl-btn seek-btn" id="mediaFwdBtn" title="${_t('js.vpered_na_10_sekund')}" disabled>+10</button>
+                            <button class="ctrl-btn" id="mediaStopBtn" title="${_t('js.stop')}"><i class="ic ic-stop"></i></button>
+                            <button class="ctrl-btn" id="mediaNextBtn" title="${_t('js.sleduyuschiy_ctrl_shift')}"><i class="ic ic-next"></i></button>
                         </div>
 
                         <!-- Громкость -->
                         <div class="home-volume-wrap">
-                            <span class="vol-icon" id="homeVolumeIcon">🔊</span>
+                            <span class="vol-icon" id="homeVolumeIcon"><i class="ic ic-volume"></i></span>
                             <input type="range" id="homeVolumeSlider" class="home-volume-slider"
                                    min="1" max="100" value="100">
                             <span id="homeVolumeDisplay" class="home-volume-value">100%</span>
@@ -7235,13 +8270,13 @@ function createHomePage() {
             <div class="glass-card">
                 <div class="glass-card-title" style="justify-content: space-between;">
                     <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>🕘</span> История прослушивания
+                        <span><i class="ic ic-clock"></i></span> ${_t('js.istoriya_proslushivaniya')}
                     </span>
-                    <button id="clearHistoryBtn" class="clear-stats-btn">🗑 Очистить</button>
+                    <button id="clearHistoryBtn" class="clear-stats-btn">${_t('js.ochistit')}</button>
                 </div>
                 <div id="historyContainer" class="history-list">
                     <div style="font-size: 12px; color: var(--text-secondary); opacity: 0.6; padding: 10px 0; text-align: center;">
-                        🎵 Пока пусто — включи музыку
+                        ${_t('js.poka_pusto_vklyuchi_muzyku')}
                     </div>
                 </div>
             </div>
@@ -7250,20 +8285,20 @@ function createHomePage() {
             <div class="glass-card">
                 <div class="glass-card-title" style="justify-content: space-between;">
                     <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>📊</span> Твоя статистика
+                        <span><i class="ic ic-chart"></i></span> ${_t('js.tvoya_statistika')}
                     </span>
-                    <button id="clearStatsBtn" class="clear-stats-btn">🗑 Очистить</button>
+                    <button id="clearStatsBtn" class="clear-stats-btn">${_t('js.ochistit')}</button>
                 </div>
 
                 <div class="home-stats-row">
                     <!-- Топ исполнители -->
                     <div>
                         <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
-                            🏆 Топ исполнители
+                            ${_t('js.top_ispolniteli')}
                         </div>
                         <div id="topArtistsContainer">
                             <div style="font-size: 12px; color: var(--text-secondary); opacity: 0.6; padding: 10px 0;">
-                                Слушай музыку от 30 секунд
+                                ${_t('js.slushay_muzyku_ot_30_sekund')}
                             </div>
                         </div>
                     </div>
@@ -7271,7 +8306,7 @@ function createHomePage() {
                     <!-- AI комментарий -->
                     <div>
                         <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
-                            🤖 AI о тебе
+                            ${_t('js.ai_o_tebe')}
                         </div>
                         <div id="aiCommentary" class="ai-commentary-box"></div>
                     </div>
@@ -7280,7 +8315,7 @@ function createHomePage() {
                 <!-- Неделя -->
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">
                     <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
-                        📈 Активность за неделю
+                        ${_t('js.aktivnost_za_nedelyu')}
                     </div>
                     <div id="statsContainer" class="week-bars"></div>
                     <div id="totalStatsContainer" class="home-total"></div>
@@ -7302,11 +8337,11 @@ setTimeout(() => {
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
     if (clearHistoryBtn) {
         clearHistoryBtn.onclick = () => {
-            if (confirm('🗑️ Очистить историю прослушивания?')) {
+            if (confirm(_t('js.ochistit_istoriyu_proslushivaniya'))) {
                 trackHistory = [];
                 localStorage.setItem('trackHistory', JSON.stringify([]));
                 renderTrackHistory();
-                showToast('🕘 История очищена', 'info');
+                showToast(_t('js.istoriya_ochischena'), 'info');
             }
         };
     }
@@ -7320,10 +8355,10 @@ function updateGreeting() {
     if (!el) return;
     const hour = new Date().getHours();
     let greeting, emoji;
-    if (hour < 6)       { greeting = 'Доброй ночи'; emoji = '🌙'; }
-    else if (hour < 12) { greeting = 'Доброе утро'; emoji = '🌅'; }
-    else if (hour < 18) { greeting = 'Добрый день'; emoji = '☀️'; }
-    else                { greeting = 'Добрый вечер'; emoji = '🌆'; }
+    if (hour < 6)       { greeting = _t('js.dobroy_nochi'); emoji = '🌙'; }
+    else if (hour < 12) { greeting = _t('js.dobroe_utro_2'); emoji = '🌅'; }
+    else if (hour < 18) { greeting = _t('js.dobryy_den'); emoji = '☀️'; }
+    else                { greeting = _t('js.dobryy_vecher'); emoji = '🌆'; }
     el.textContent = `${greeting} ${emoji}`;
 }
 
@@ -7428,7 +8463,7 @@ async function updateHomeContent() {
             const serviceEl = document.getElementById('homeService');
 
             if (titleEl) titleEl.textContent = mediaInfo.title;
-            if (artistEl) artistEl.textContent = mediaInfo.artist || 'Неизвестен';
+            if (artistEl) artistEl.textContent = mediaInfo.artist || _t('js.neizvesten');
 
             if (artworkEl && mediaInfo.artwork_base64) {
                 artworkEl.src = `data:image/jpeg;base64,${mediaInfo.artwork_base64}`;
@@ -7440,9 +8475,9 @@ async function updateHomeContent() {
                 const serviceName = activeWv?.id || '';
                 const service = services.find(s => s.id === serviceName);
                 if (service) {
-                    serviceEl.textContent = `Играет в ${service.name}`;
+                    serviceEl.textContent = _t('js.igraet_v_0', service.name);
                 } else {
-                    serviceEl.textContent = 'Готов к воспроизведению';
+                    serviceEl.textContent = _t('js.gotov_k_vosproizvedeniyu');
                 }
             }
         }
@@ -7462,7 +8497,7 @@ async function startBackgroundPlayer(service, url, clickSelector) {
         bgWebview = null;
     }
     
-    bgStatus.innerHTML = '⏳ Запуск фонового плеера...';
+    bgStatus.innerHTML = _t('js.zapusk_fonovogo_pleera');
     bgStatus.style.color = 'orange';
     
     let loadAttempts = 0;
@@ -7617,7 +8652,7 @@ const findYoutubePlayButton = async () => {
         console.log('📊 Результат клика:', result);
         
         if (result && result.clicked) {
-            bgStatus.innerHTML = `🎵 ${service}: Воспроизведение запущено!`;
+            bgStatus.innerHTML = _t('js.0_vosproizvedenie_zapuscheno', service);
             bgStatus.style.color = '#1DB954';
             bgServiceActive = true;
             return true;
@@ -7654,7 +8689,7 @@ bgWebview.addEventListener('did-finish-load', async () => {
                     if (retry) {
                         isPlayingStarted = true;
                         bgServiceActive = true;
-                        bgStatus.innerHTML = `🎵 ${service}: Воспроизведение запущено!`;
+                        bgStatus.innerHTML = _t('js.0_vosproizvedenie_zapuscheno', service);
                         bgStatus.style.color = '#1DB954';
                     }
                 }, 3000);
@@ -7664,13 +8699,13 @@ bgWebview.addEventListener('did-finish-load', async () => {
         if (success) {
             isPlayingStarted = true;
             bgServiceActive = true;
-            bgStatus.innerHTML = `🎵 ${service}: Воспроизведение запущено!`;
+            bgStatus.innerHTML = _t('js.0_vosproizvedenie_zapuscheno', service);
             bgStatus.style.color = '#1DB954';
             console.log(`✅ ${service} успешно запущен`);
         } else if (loadAttempts < 3) {
-            bgStatus.innerHTML = `🔄 ${service}: Повторная попытка...`;
+            bgStatus.innerHTML = _t('js.0_povtornaya_popytka', service);
         } else {
-            bgStatus.innerHTML = `⚠️ ${service}: Не удалось запустить. Возможно, нужно войти в аккаунт.`;
+            bgStatus.innerHTML = _t('js.0_ne_udalos_zapustit_vozmozhno_nuzhn', service);
         }
     }, 5000); // 5 секунд
 });
@@ -7681,7 +8716,7 @@ bgWebview.addEventListener('did-finish-load', async () => {
         if (!isPlayingStarted && loadAttempts < 3) {
             setTimeout(() => {
                 if (bgWebview && !bgWebview.isDestroyed) {
-                    bgWebview.loadURL(url);
+                    safeLoadURL(bgWebview, url);
                 }
             }, 2000);
         }
@@ -7696,7 +8731,7 @@ bgWebview.addEventListener('did-finish-load', async () => {
     
     setTimeout(() => {
         if (!isPlayingStarted) {
-            bgStatus.innerHTML = `⚠️ ${service}: Автозапуск не удался. Войдите в аккаунт в основном окне.`;
+            bgStatus.innerHTML = _t('js.0_avtozapusk_ne_udalsya_voydite_v_ak', service);
         }
     }, 20000);
 }
@@ -7709,7 +8744,7 @@ function stopBackgroundPlayer() {
         const mixBtn = document.getElementById('bgMixBtn');
         if (mixBtn) {
             mixBtn.style.background = '#9b59b6';
-            mixBtn.textContent = '🔄 Микс (Яндекс + YouTube)';
+            mixBtn.textContent = _t('js.miks_yandeks_youtube');
         }
     }
     
@@ -7728,7 +8763,7 @@ function stopBackgroundPlayer() {
     bgServiceActive = false;
     const bgStatus = document.getElementById('bgStatus');
     if (bgStatus) {
-        bgStatus.innerHTML = '⏹️ Фоновый плеер остановлен';
+        bgStatus.innerHTML = _t('js.fonovyy_pleer_ostanovlen');
         bgStatus.style.color = 'var(--text-secondary)';
     }
 }
@@ -7758,12 +8793,12 @@ setTimeout(() => {
     const youtubeRecUrl = 'https://music.youtube.com/watch?v=4n7sCQvOV5Q&list=RDTMAK5uy_n_5IN6hzAOwdCnM8D8rzrs3vDl12UcZpA&autoplay=1';
     
     if (yandexBtn) {
-        yandexBtn.onclick = () => startBackgroundPlayer('Яндекс Музыка', 'https://music.yandex.ru', 'yandex-play');
+        yandexBtn.onclick = () => startBackgroundPlayer(_t('js.yandeks_muzyka'), 'https://music.yandex.ru', 'yandex-play');
     }
     if (youtubeBtn) {
         youtubeBtn.onclick = () => {
             const playlistUrl = 'https://music.youtube.com/playlist?list=RDTMAK5uy_n_5IN6hzAOwdCnM8D8rzrs3vDl12UcZpA&nocache=' + Date.now();
-            startBackgroundPlayer('YouTube Музыка', playlistUrl, 'ytmusic-play-button-renderer');
+            startBackgroundPlayer(_t('js.youtube_muzyka'), playlistUrl, 'ytmusic-play-button-renderer');
         };
     }
     if (stopBtn) {
@@ -7773,7 +8808,7 @@ setTimeout(() => {
 const clearStatsBtn = document.getElementById('clearStatsBtn');
 if (clearStatsBtn) {
     clearStatsBtn.onclick = () => {
-        if (confirm('🗑️ Точно очистить всю статистику? Это действие необратимо.')) {
+        if (confirm(_t('js.tochno_ochistit_vsyu_statistiku_eto'))) {
             // Очищаем всё!
             localStorage.removeItem('artistListenTime');
             localStorage.removeItem('totalListenTime');
@@ -7805,7 +8840,7 @@ if (clearStatsBtn) {
                 updateHomeContent();
             }
             
-            showToast('📊 Вся статистика очищена!', 'success');
+            showToast(_t('js.vsya_statistika_ochischena'), 'success');
         }
     };
 }
@@ -7827,7 +8862,7 @@ function renderTrackHistory(limit = 15) {
     if (!Array.isArray(trackHistory) || trackHistory.length === 0) {
         container.innerHTML = `
             <div style="font-size: 12px; color: var(--text-secondary); opacity: 0.6; padding: 10px 0; text-align: center;">
-                🎵 Пока пусто — включи музыку
+                ${_t('js.poka_pusto_vklyuchi_muzyku')}
             </div>
         `;
         return;
@@ -7844,24 +8879,28 @@ function renderTrackHistory(limit = 15) {
             const diffDay = Math.floor(diffMs / 86400000);
 
             let timeLabel;
-            if (diffMin < 1) timeLabel = 'только что';
-            else if (diffMin < 60) timeLabel = `${diffMin} мин назад`;
-            else if (diffHour < 24) timeLabel = `${diffHour} ч назад`;
-            else if (diffDay === 1) timeLabel = 'вчера';
-            else if (diffDay < 7) timeLabel = `${diffDay} дн назад`;
-            else timeLabel = time.toLocaleDateString('ru');
+            if (diffMin < 1) timeLabel = _t('js.tolko_chto');
+            else if (diffMin < 60) timeLabel = _t('js.0_min_nazad', diffMin);
+            else if (diffHour < 24) timeLabel = _t('js.0_ch_nazad', diffHour);
+            else if (diffDay === 1) timeLabel = _t('js.vchera');
+            else if (diffDay < 7) timeLabel = _t('js.0_dn_nazad', diffDay);
+            else timeLabel = time.toLocaleDateString(I18N.tag);
 
             // 🆕 Кнопка "Поделиться" / переход
-            const shareBtn = item.url
-                ? `<button class="history-share-btn" data-idx="${idx}" data-url="${escapeHtml(item.url)}" title="Открыть трек">🔗</button>`
+            // Яндекс Музыка: ссылка всегда строится поиском по «автор+название» (в т.ч. для старых записей)
+            const itemUrl = item.service === 'yandex'
+                ? buildYandexSearchUrl(item.artist, item.title)
+                : item.url;
+            const shareBtn = itemUrl
+                ? `<button class="history-share-btn" data-idx="${idx}" data-url="${escapeHtml(itemUrl)}" title="${_t('js.otkryt_trek')}"><i class="ic ic-link"></i></button>`
                 : '';
 
             return `
                 <div class="history-item">
-                    <div class="history-item-icon">🎵</div>
+                    <div class="history-item-icon"><i class="ic ic-music"></i></div>
                     <div class="history-item-info">
-                        <div class="history-item-title">${escapeHtml(item.title || 'Без названия')}</div>
-                        <div class="history-item-artist">${escapeHtml(item.artist || 'Неизвестен')}</div>
+                        <div class="history-item-title">${escapeHtml(item.title || _t('js.bez_nazvaniya'))}</div>
+                        <div class="history-item-artist">${escapeHtml(item.artist || _t('js.neizvesten'))}</div>
                     </div>
                     <div class="history-item-time">${timeLabel}</div>
                     ${shareBtn}
@@ -7912,7 +8951,7 @@ async function updateStatsUI() {
         } else {
             topArtistsContainer.innerHTML = `
                 <div style="font-size: 12px; color: var(--text-secondary); opacity: 0.6; padding: 10px 0;">
-                    🎵 Слушай музыку от 30 секунд
+                    ${_t('js.slushay_muzyku_ot_30_sekund_2')}
                 </div>
             `;
         }
@@ -7927,10 +8966,10 @@ async function updateStatsUI() {
             const minutes = Math.floor(day.seconds / 60);
             const height = Math.max(4, (minutes / maxMinutes) * 60);
             return `
-                <div class="week-bar" title="${minutes} мин">
+                <div class="week-bar" title="${_t('js.min_n', minutes)}">
                     <div class="week-bar-fill" style="height: ${height}px;"></div>
                     <div class="week-bar-label">${day.dayName}</div>
-                    <div class="week-bar-value">${minutes}м</div>
+                    <div class="week-bar-value">${minutes}${_t('js.m')}</div>
                 </div>
             `;
         }).join('');
@@ -7938,16 +8977,16 @@ async function updateStatsUI() {
 
     // Итого
     if (totalContainer) {
-        totalContainer.innerHTML = `Всего прослушано: <strong>${total.formatted}</strong>`;
+        totalContainer.innerHTML = `${_t('js.vsego_proslushano')} <strong>${total.formatted}</strong>`;
     }
 
     // AI-комментарий
     if (commentaryContainer && globalIsOnHomePage) {
         try {
             const commentary = await getAICommentary();
-            commentaryContainer.innerHTML = `💭 ${commentary}`;
+            commentaryContainer.innerHTML = `${ic('chat')}${commentary}`;
         } catch (e) {
-            commentaryContainer.innerHTML = '💭 Музыка — это жизнь!';
+            commentaryContainer.innerHTML = _t('js.muzyka_eto_zhizn');
         }
     }
 }
@@ -7969,7 +9008,7 @@ async function updateStatsUI() {
         id: '_debug_tool',
         name: '🔧 Debug Tool',
         version: '1.0.0',
-        description: 'Встроенная панель разработчика',
+        description: _t('js.vstroennaya_panel_razrabotchika'),
         author: 'MusicHub',
         icon: null,
         hidden: true,
@@ -8004,7 +9043,7 @@ async function updateStatsUI() {
     // 3. uninstallPlugin() — запрещаем удалять
     window.electronAPI.uninstallPlugin = async function (pluginId, ...args) {
         if (pluginId === VIRTUAL_PLUGIN.id) {
-            showToast('🔒 Встроенный плагин нельзя удалить', 'info');
+            showToast(_t('js.vstroennyy_plagin_nelzya_udalit'), 'info');
             return { success: false, error: 'Cannot uninstall built-in plugin' };
         }
         return originalUninstall.apply(this, [pluginId, ...args]);
@@ -8169,6 +9208,10 @@ async function updateStatsUI() {
 
 
 
+
+// ============================================================
+// ГЛОБАЛЬНЫЙ АУДИО-КОНТРОЛЬ (GainNode)
+// ============================================================
 
 let globalAudioContext = null;
 let globalGainNode = null;
@@ -8433,14 +9476,14 @@ async function initAudioSettings() {
             const started = await startServerCapture(savedModernDeviceId);
             if (!started) {
                 console.error('❌ Не удалось запустить захват');
-                showToast('❌ Ошибка запуска захвата', 'error');
+                showToast(_t('js.oshibka_zapuska_zahvata'), 'error');
                 return;
             }
             
             // ЖДЁМ ГОТОВНОСТИ
             const ready = await waitForCaptureReady();
             if (!ready) {
-                showToast('❌ Захват не запустился', 'error');
+                showToast(_t('js.zahvat_ne_zapustilsya'), 'error');
                 return;
             }
             
@@ -8471,36 +9514,36 @@ async function initAudioSettings() {
 async function loadModernDevices() {
     const select = document.getElementById('audioCaptureDevice');
     if (!select) return;
-    select.innerHTML = '<option value="">Загрузка...</option>';
+    select.innerHTML = `<option value="">${_t('js.zagruzka_3')}</option>`;
     try {
         const devices = await window.electronAPI.getAudioDevices();
-        select.innerHTML = '<option value="">По умолчанию</option>';
+        select.innerHTML = `<option value="">${_t('js.po_umolchaniyu')}</option>`;
         devices.forEach(d => {
             const opt = document.createElement('option');
             opt.value = d.Id;
-            opt.textContent = d.Name + (d.IsDefault ? ' (по умолчанию)' : '');
+            opt.textContent = d.Name + (d.IsDefault ? _t('js.po_umolchaniyu_2') : '');
             select.appendChild(opt);
         });
         const saved = localStorage.getItem('audioCaptureDeviceId');
         if (saved) select.value = saved;
     } catch (e) {
         console.error('Ошибка загрузки устройств:', e);
-        select.innerHTML = '<option value="">Ошибка</option>';
+        select.innerHTML = `<option value="">${_t('js.oshibka')}</option>`;
     }
 }
 
 async function loadMicrophoneDevices() {
     const select = document.getElementById('audio-device');
     if (!select) return;
-    select.innerHTML = '<option value="">🔇 Выключено</option><option value="loading">Загрузка...</option>';
+    select.innerHTML = `<option value="">${_t('js.vyklyucheno')}</option><option value="loading">${_t('js.zagruzka_3')}</option>`;
     try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const inputs = devices.filter(d => d.kind === 'audioinput');
-        select.innerHTML = '<option value="">🔇 Выключено</option>';
+        select.innerHTML = `<option value="">${_t('js.vyklyucheno')}</option>`;
         inputs.forEach(d => {
             const opt = document.createElement('option');
             opt.value = d.deviceId;
-            opt.textContent = d.label || 'Микрофон ' + select.options.length;
+            opt.textContent = d.label || _t('js.mikrofon_2') + select.options.length;
             select.appendChild(opt);
         });
         const saved = localStorage.getItem('selectedMicDeviceId');
@@ -8509,7 +9552,7 @@ async function loadMicrophoneDevices() {
         }
     } catch (e) {
         console.error('Ошибка загрузки микрофонов:', e);
-        select.innerHTML = '<option value="">Ошибка</option>';
+        select.innerHTML = `<option value="">${_t('js.oshibka')}</option>`;
     }
 }
 
@@ -8610,7 +9653,7 @@ function setupAudioUI() {
                 if (ready) {
                     await initModernAudio();
                 } else {
-                    showToast('❌ Захват не запустился', 'error');
+                    showToast(_t('js.zahvat_ne_zapustilsya'), 'error');
                 }
             }
         }
@@ -8653,10 +9696,10 @@ function updateAudioStatus() {
     if (!div) return;
 
     if (audioMode === 0) {
-        div.textContent = useFakeVisualizer ? '🎤 Классический (выкл)' : '🎤 Микрофон';
+        div.textContent = useFakeVisualizer ? _t('js.klassicheskiy_vykl') : _t('js.mikrofon_3');
         div.style.color = useFakeVisualizer ? 'var(--text-secondary)' : '#1DB954';
     } else {
-        div.textContent = audioStreamActive ? '✅ Захват активен' : '⏳ Подключение...';
+        div.textContent = audioStreamActive ? _t('js.zahvat_aktiven') : _t('js.podklyuchenie');
         div.style.color = audioStreamActive ? '#1DB954' : '#ffaa00';
     }
 }
@@ -8730,6 +9773,10 @@ async function initModernAudio() {
             return;
         }
 
+        if (mhEco && document.hidden) {
+            modernFirstBuffer = false;
+            return;
+        }
         const buffer = event.data;
         if (!buffer || buffer.byteLength <= 4) return;
         try {
@@ -8748,6 +9795,9 @@ async function initModernAudio() {
                 console.log('🎵 Первый буфер');
             }
 
+            const now = modernAudioCtx.currentTime;
+            if (modernNextTime > now + 0.35) return;
+            if (modernNextTime < now) modernNextTime = now + 0.02;
             const audioBuffer = modernAudioCtx.createBuffer(modernChannels, samplesPerChannel, modernSampleRate);
             for (let ch = 0; ch < modernChannels; ch++) {
                 const chData = audioBuffer.getChannelData(ch);
@@ -8959,7 +10009,7 @@ if (showTrayControlsCheckbox) {
         }
         
         showToast(
-            enabled ? '🎛️ Кнопки в трее включены' : '🎛️ Кнопки в трее выключены',
+            enabled ? _t('js.knopki_v_tree_vklyucheny') : _t('js.knopki_v_tree_vyklyucheny'),
             'success'
         );
     });
@@ -9068,7 +10118,7 @@ if (originalSaveTrack) {
         originalSaveTrack(title, artist, service);
 
         // Позицию сбрасывать не надо: она придёт из таймлайна нового трека
-        currentTrackTitle = title || 'Не играет';
+        currentTrackTitle = title || _t('js.ne_igraet');
         currentTrackArtist = artist || '—';
 
         // === ОТПРАВЛЯЕМ ПОЛНЫЙ СТАТУС ===
@@ -9079,7 +10129,7 @@ if (originalSaveTrack) {
             const artwork = artworkEl?.src || '';
 
             window.electronAPI.sendMobileStatus({
-                title: title || 'Не играет',
+                title: title || _t('js.ne_igraet'),
                 artist: artist || '—',
                 artwork: artwork,
                 service: service || 'unknown',
@@ -9224,7 +10274,7 @@ function updateHoverRingProgress(progress) {
     } else if (progress > 0) {
         hoverClickRing.style.borderColor = 'var(--accent-color)';
         hoverClickRing.style.borderTopColor = 'var(--accent-color)';
-        hoverClickRing.style.boxShadow = '0 0 30px rgba(29, 185, 84, 0.3)';
+        hoverClickRing.style.boxShadow = '0 0 30px rgba(var(--accent-rgb, 29, 185, 84), 0.3)';
         hoverClickRing.style.borderWidth = '3px';
     }
 }
@@ -9240,14 +10290,14 @@ function showHoverRing(show) {
         hoverClickRing.style.borderWidth = '3px';
         hoverClickRing.style.borderColor = 'transparent';
         hoverClickRing.style.borderTopColor = 'var(--accent-color)';
-        hoverClickRing.style.boxShadow = '0 0 30px rgba(29, 185, 84, 0.3)';
+        hoverClickRing.style.boxShadow = '0 0 30px rgba(var(--accent-rgb, 29, 185, 84), 0.3)';
     }
 }
 
 function showClickFlash(x, y) {
     const flash = document.createElement('div');
     flash.className = 'hover-click-flash';
-    flash.textContent = '✅ Клик!';
+    flash.textContent = _t('js.klik');
     flash.style.left = x + 'px';
     flash.style.top = y + 'px';
     document.body.appendChild(flash);
@@ -9650,16 +10700,16 @@ function toggleHoverClick() {
     
     if (hoverClickEnabled) {
         btn.classList.add('active');
-        btn.title = '🖱️ Hover Click ВКЛ';
+        btn.title = _t('js.hover_click_vkl');
         createHoverRing();
-        showToast('🖱️ Hover Click ВКЛЮЧЁН — наведи и кликни!', 'success');
+        showToast(_t('js.hover_click_vklyuchen_navedi_i_klikn'), 'success');
         sendHoverStatusToAllWebviews(true);
     } else {
         btn.classList.remove('active');
-        btn.title = '🖱️ Наведи и кликни';
+        btn.title = _t('js.navedi_i_klikni');
         stopHoverClick();
         showHoverRing(false);
-        showToast('🖱️ Hover Click ВЫКЛЮЧЕН', 'info');
+        showToast(_t('js.hover_click_vyklyuchen'), 'info');
         sendHoverStatusToAllWebviews(false);
     }
 }
@@ -10403,7 +11453,7 @@ function updateHotkeysUI() {
 }
 
 async function startKeyCapture(action, inputElement) {
-    inputElement.value = '🎹 Нажми...';
+    inputElement.value = _t('js.nazhmi');
     inputElement.style.opacity = '0.6';
     inputElement.style.color = 'var(--accent-color)';
     inputElement.focus();
@@ -10510,7 +11560,7 @@ function initHotkeysUI() {
             window.electronAPI.updateHotkeys(hotkeys);
         }
         
-        showToast('🔄 Горячие клавиши сброшены', 'success');
+        showToast(_t('js.goryachie_klavishi_sbrosheny'), 'success');
     });
 }
 
@@ -10601,7 +11651,7 @@ async function checkForUpdates(manual = false) {
     const ignoredVersion = getIgnoredUpdateVersion();
     
     try {
-        const response = await fetch(`${WORKER_URL_1}/check-update?version=${APP_VERSION}`);
+        const response = await fetch(`${WORKER_URL_1}/check-update?version=${APP_VERSION}&lang=${encodeURIComponent(I18N.tag)}`);
         const data = await response.json();
         
         if (data.updateAvailable) {
@@ -10620,14 +11670,14 @@ async function checkForUpdates(manual = false) {
             
             // Показываем тост только при ручной проверке (не при автопроверке при старте)
             if (manual) {
-                showToast(`✅ У вас последняя версия (v${APP_VERSION})`, 'success');
+                showToast(_t('js.u_vas_poslednyaya_versiya_v_0', APP_VERSION), 'success');
             }
         }
     } catch (err) {
         console.log('⚠️ Ошибка проверки обновлений:', err);
         
         if (manual) {
-            showToast('❌ Не удалось проверить обновления. Проверьте интернет.', 'error');
+            showToast(_t('js.ne_udalos_proverit_obnovleniya_prove'), 'error');
         }
     }
 }
@@ -10676,18 +11726,18 @@ function showUpdateModal(data) {
                 transition: color 0.2s;
                 padding: 4px 8px;
                 border-radius: 8px;
-            " onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#666'">✕</button>
+            " onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#666'"><i class="ic ic-close"></i></button>
             
             <div style="text-align: center; margin-bottom: 20px;">
-                <div style="font-size: 48px; margin-bottom: 8px;">🆕</div>
+                <div style="font-size: 48px; margin-bottom: 8px;"><i class="ic ic-sparkles"></i></div>
                 <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary, #fff);">
-                    Доступно обновление!
+                    ${_t('js.dostupno_obnovlenie')}
                 </h2>
                 <p style="color: var(--text-secondary, #999); font-size: 14px; margin-top: 4px;">
                     MusicHub v${data.latestVersion}
                 </p>
                 <p style="color: #666; font-size: 12px; margin-top: 2px;">
-                    Выпущено: ${data.releaseDate}
+                    ${_t('js.vypuscheno')} ${data.releaseDate}
                 </p>
             </div>
             
@@ -10700,7 +11750,7 @@ function showUpdateModal(data) {
                 overflow-y: auto;
             ">
                 <p style="font-size: 13px; font-weight: 600; color: var(--text-secondary, #999); margin-bottom: 8px;">
-                    📋 Что нового:
+                    ${_t('js.chto_novogo')}
                 </p>
                 ${data.releaseNotes.map(note => `
                     <div style="
@@ -10711,7 +11761,7 @@ function showUpdateModal(data) {
                         font-size: 13px;
                         color: var(--text-primary, #fff);
                     ">
-                        <span style="color: var(--accent, #1DB954);">•</span>
+                        <span style="color: var(--accent-color, #1DB954);">•</span>
                         <span>${note}</span>
                     </div>
                 `).join('')}
@@ -10722,7 +11772,7 @@ function showUpdateModal(data) {
                     display: block;
                     width: 100%;
                     text-align: center;
-                    background: var(--accent, #1DB954);
+                    background: var(--accent-color, #1DB954);
                     color: #000;
                     padding: 14px;
                     border-radius: 12px;
@@ -10732,7 +11782,7 @@ function showUpdateModal(data) {
                     cursor: pointer;
                     transition: transform 0.2s, box-shadow 0.2s;
                 " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-                    ⬇️ Скачать обновление
+                    ${_t('js.skachat_obnovlenie')}
                 </button>
                 
                 <button id="updateDontShowBtn" style="
@@ -10744,7 +11794,7 @@ function showUpdateModal(data) {
                     padding: 8px;
                     transition: color 0.2s;
                 " onmouseover="this.style.color='#999'" onmouseout="this.style.color='#666'">
-                    🔕 Не напоминать об этой версии
+                    ${_t('js.ne_napominat_ob_etoy_versii')}
                 </button>
             </div>
         </div>
@@ -10771,7 +11821,7 @@ function showUpdateModal(data) {
         // Сохраняем КОНКРЕТНУЮ версию, которую пользователь проигнорировал
         setIgnoredUpdateVersion(data.latestVersion);
         modal.remove();
-        showToast(`🔕 Уведомления о версии ${data.latestVersion} отключены`, 'info');
+        showToast(_t('js.uvedomleniya_o_versii_0_otklyucheny', data.latestVersion), 'info');
     });
     
     modal.addEventListener('click', (e) => {
@@ -10912,7 +11962,7 @@ window.forceCheckUpdates = function() {
  */
 function searchYoutubeMusic(query) {
     if (!query || query.trim() === '') {
-        showToast('❌ Введите запрос для поиска', 'error');
+        showToast(_t('js.vvedite_zapros_dlya_poiska'), 'error');
         return;
     }
 
@@ -10928,8 +11978,8 @@ function searchYoutubeMusic(query) {
 
     if (activeWv && activeWv.id === 'youtube') {
         // Уже на YouTube — просто грузим поиск
-        activeWv.loadURL(`https://music.youtube.com/search?q=${encoded}`);
-        showToast(`🔍 Поиск: "${q}"`, 'success');
+        safeLoadURL(activeWv, `https://music.youtube.com/search?q=${encoded}`);
+        showToast(_t('js.poisk_0', q), 'success');
         return;
     }
 
@@ -10939,8 +11989,8 @@ function searchYoutubeMusic(query) {
         setTimeout(() => {
             const wv = document.querySelector('webview.active');
             if (wv && wv.id === 'youtube') {
-                wv.loadURL(`https://music.youtube.com/search?q=${encoded}`);
-                showToast(`🔍 Поиск: "${q}"`, 'success');
+                safeLoadURL(wv, `https://music.youtube.com/search?q=${encoded}`);
+                showToast(_t('js.poisk_0', q), 'success');
             }
         }, 500);
         return;
@@ -10967,17 +12017,17 @@ function searchYoutubeMusic(query) {
                     const base = new URL(site.url);
                     // Пытаемся угадать поиск: /search?q=
                     const searchUrl = `${base.origin}/search?q=${encoded}`;
-                    activeWv.loadURL(searchUrl);
-                    showToast(`🔍 Поиск: "${q}" на ${base.hostname}`, 'success');
+                    safeLoadURL(activeWv, searchUrl);
+                    showToast(_t('js.poisk_0_na_1', q, base.hostname), 'success');
                     return;
                 } catch (e) {}
             }
         }
 
         if (searchUrls[serviceId]) {
-            activeWv.loadURL(searchUrls[serviceId]);
+            safeLoadURL(activeWv, searchUrls[serviceId]);
             const svc = services.find(s => s.id === serviceId);
-            showToast(`🔍 Поиск: "${q}" в ${svc?.name || serviceId}`, 'success');
+            showToast(_t('js.poisk_0_v_1', q, svc?.name || serviceId), 'success');
             return;
         }
     }
@@ -10985,7 +12035,7 @@ function searchYoutubeMusic(query) {
     // === 3. Fallback: ничего не активно — временный webview с YouTube Music ===
     console.log('🔍 Нет активного сервиса — открываю temp webview');
     openInTempWebview(`https://music.youtube.com/search?q=${encoded}`);
-    showToast(`🔍 Поиск: "${q}"`, 'success');
+    showToast(_t('js.poisk_0', q), 'success');
 }
 
 // Обработка команд от AI
@@ -11022,7 +12072,7 @@ handleAIResponse = function(text) {
         searchYoutubeMusic(searchQuery);
         
         // Возвращаем красивый ответ
-        return `🔍 Ищу "${searchQuery}" в YouTube Music...`;
+        return _t('js.ischu_0_v_youtube_music', searchQuery);
     }
     
     // Если нет поиска - используем старую логику
@@ -11098,7 +12148,7 @@ function connectMediaStatus() {
                     const artistEl = document.getElementById('homeTrackArtist');
                     const playBtn = document.getElementById('mediaPlayBtn');
                     
-                    if (titleEl) titleEl.textContent = data.data.title || 'Не играет';
+                    if (titleEl) titleEl.textContent = data.data.title || _t('js.ne_igraet');
                     if (artistEl) artistEl.textContent = data.data.artist || '—';
                     
                     // Обновляем состояние Play/Pause
@@ -11110,7 +12160,7 @@ function connectMediaStatus() {
                     // Отправляем статус на мобильный сервер
                     if (window.electronAPI && window.electronAPI.sendMobileStatus) {
                         window.electronAPI.sendMobileStatus({
-                            title: data.data.title || 'Не играет',
+                            title: data.data.title || _t('js.ne_igraet'),
                             artist: data.data.artist || '—',
                             isPlaying: data.data.isPlaying || false,
                             progress: data.data.progress || 0,
@@ -11138,7 +12188,7 @@ function connectMediaStatus() {
 }
 
 // Запускаем подключение
-setTimeout(connectMediaStatus, 2000);
+// GSMTC watcher already supplies metadata; this endpoint sends PCM, not media_status.
 
 
 // ============================================================
@@ -11213,13 +12263,13 @@ function updateSoundIndicator(isPlaying) {
     
     if (indicator) {
         indicator.style.width = isPlaying ? '100%' : '0%';
-        indicator.style.background = isPlaying ? '#1DB954' : '#444';
+        indicator.style.background = isPlaying ? 'var(--accent-color, #1DB954)' : '#444';
         indicator.style.transition = 'width 0.3s';
     }
     
     if (status) {
-        status.textContent = isPlaying ? '▶' : '⏸';
-        status.style.color = isPlaying ? '#1DB954' : '#888';
+        status.innerHTML = isPlaying ? ic('play') : ic('pause');
+        status.style.color = isPlaying ? 'var(--accent-color, #1DB954)' : '#888';
     }
 }
 
@@ -11257,7 +12307,7 @@ function sendMobileStatusUpdate() {
         // Отправляем ТОЛЬКО обновления, а не всё
         const status = {
             // Только если есть название
-            ...(currentTrackTitle && currentTrackTitle !== 'Не играет' && { title: currentTrackTitle }),
+            ...(currentTrackTitle && currentTrackTitle !== _t('js.ne_igraet') && { title: currentTrackTitle }),
             ...(currentTrackArtist && currentTrackArtist !== '—' && { artist: currentTrackArtist }),
             ...(currentArtwork && { artwork: currentArtwork }),
             duration: trackDurationSeconds || 0,
@@ -11284,12 +12334,12 @@ function sendMobileStatus() {
         .getPropertyValue('--accent-color').trim() || '#1DB954';
     
     // Получаем информацию о текущем треке из медиа-инфо
-    let trackTitle = titleEl?.textContent || 'Не играет';
+    let trackTitle = titleEl?.textContent || _t('js.ne_igraet');
     let trackArtist = artistEl?.textContent || '—';
     let artworkUrl = artworkEl?.src || '';
     
     // Если на домашней странице нет информации — пробуем из panelArtwork
-    if (trackTitle === 'Не играет' || trackTitle === '-') {
+    if (trackTitle === _t('js.ne_igraet') || trackTitle === '-') {
         const panelTitle = document.getElementById('panelTrackTitle');
         const panelArtwork = document.getElementById('panelArtwork');
         if (panelTitle && panelTitle.textContent !== '—') {
@@ -11303,10 +12353,10 @@ function sendMobileStatus() {
 
     
     // Если всё ещё нет — пробуем из mediaInfo
-    if (trackTitle === 'Не играет' || trackTitle === '-') {
+    if (trackTitle === _t('js.ne_igraet') || trackTitle === '-') {
         // Используем данные из последнего трека
         if (window.lastTrackInfo) {
-            trackTitle = window.lastTrackInfo.title || 'Не играет';
+            trackTitle = window.lastTrackInfo.title || _t('js.ne_igraet');
             trackArtist = window.lastTrackInfo.artist || '—';
         }
     }
@@ -11463,6 +12513,8 @@ const SETTINGS_KEYS = [
     // Внешний вид
     'theme', 'hubC', 'manualAccentColor', 'userAccentColor',
     'autoColorFromArtwork', 'simpleGradientEnabled',
+    'bgCustomEnabled', 'bgColorA', 'bgColorB', 'bgAnimated', 'bgPeriod',
+    'fsVizMode', 'fsVizScale', 'fsVizSens', 'fsVizBg', 'fsVizChroma', 'fsVizColor',
     'hubZoom', 'btnEffect', 'windowButtonsStyle', 'windowButtonsPosition',
     // Звук
     'switchSound', 'notifySound', 'showNotifications', 'showTrayControls',
@@ -11545,15 +12597,15 @@ function exportSettings() {
         a.remove();
         URL.revokeObjectURL(url);
 
-        showToast(`📦 Экспортировано ${data._meta.keyCount} настроек`, 'success');
+        showToast(_t('js.eksportirovano_0_nastroek', data._meta.keyCount), 'success');
         console.log('📦 Экспорт завершён:', data);
 
         if (typeof addChatMessage === 'function') {
-            addChatMessage(`📦 Настройки экспортированы (${data._meta.keyCount} шт.)`, false, 'system');
+            addChatMessage(_t('js.nastroyki_eksportirovany_0_sht', data._meta.keyCount), false, 'system');
         }
     } catch (err) {
         console.error('Ошибка экспорта:', err);
-        showToast('❌ Ошибка экспорта: ' + err.message, 'error');
+        showToast(_t('js.oshibka_eksporta') + err.message, 'error');
     }
 }
 
@@ -11577,15 +12629,15 @@ async function handleImportFile(file) {
 
         // Валидация
         if (!data || typeof data !== 'object') {
-            throw new Error('Некорректный формат файла');
+            throw new Error(_t('js.nekorrektnyy_format_fayla'));
         }
         if (!data.settings || typeof data.settings !== 'object') {
-            throw new Error('В файле нет блока "settings"');
+            throw new Error(_t('js.v_fayle_net_bloka_settings'));
         }
 
         const keys = Object.keys(data.settings);
         if (keys.length === 0) {
-            throw new Error('Файл не содержит настроек');
+            throw new Error(_t('js.fayl_ne_soderzhit_nastroek'));
         }
 
         // Проверяем, что это действительно MusicHub-файл
@@ -11594,7 +12646,7 @@ async function handleImportFile(file) {
                           keys.some(k => SETTINGS_KEYS.includes(k));
 
         if (!isMusicHub) {
-            if (!confirm('⚠️ Файл не похож на настройки MusicHub. Всё равно импортировать?')) {
+            if (!confirm(_t('js.fayl_ne_pohozh_na_nastroyki_musichub'))) {
                 return;
             }
         }
@@ -11622,14 +12674,14 @@ function showImportPreview(data) {
         const incoming = data.settings[key];
         if (current !== incoming) {
             let label = key;
-            if (key === 'theme') label = '🌙 Тема';
-            else if (key === 'hubC') label = '🎨 Акцентный цвет';
-            else if (key === 'vizMode') label = '🎵 Визуализация';
-            else if (key === 'hotkeys') label = '⌨️ Горячие клавиши';
-            else if (key === 'customSites') label = '🌐 Кастомные сайты';
-            else if (key === 'activeServices') label = '📱 Активные сервисы';
+            if (key === 'theme') label = _t('js.tema');
+            else if (key === 'hubC') label = _t('js.akcentnyy_cvet');
+            else if (key === 'vizMode') label = _t('js.vizualizaciya');
+            else if (key === 'hotkeys') label = _t('js.goryachie_klavishi');
+            else if (key === 'customSites') label = _t('js.kastomnye_sayty');
+            else if (key === 'activeServices') label = _t('js.aktivnye_servisy');
 
-            let preview = String(incoming || '(пусто)');
+            let preview = String(incoming || _t('js.pusto'));
             if (preview.length > 40) preview = preview.slice(0, 37) + '...';
 
             changes.push({ key: label, value: preview });
@@ -11641,21 +12693,21 @@ function showImportPreview(data) {
     modal.innerHTML = `
         <div class="import-preview-box">
             <div class="import-preview-header">
-                <h3>📥 Импорт настроек</h3>
-                <button class="close-btn" onclick="document.getElementById('importPreviewModal').remove()" style="background:none;border:none;color:var(--text-secondary);font-size:20px;cursor:pointer;">✕</button>
+                <h3>${_t('js.import_nastroek')}</h3>
+                <button class="close-btn" onclick="document.getElementById('importPreviewModal').remove()" style="background:none;border:none;color:var(--text-secondary);font-size:20px;cursor:pointer;"><i class="ic ic-close"></i></button>
             </div>
             <div class="import-preview-body">
                 <div class="import-preview-meta">
-                    ${meta.app ? `<div><b>Приложение:</b> ${meta.app}</div>` : ''}
-                    ${meta.version ? `<div><b>Версия:</b> ${meta.version}</div>` : ''}
-                    ${meta.exportedAt ? `<div><b>Дата экспорта:</b> ${new Date(meta.exportedAt).toLocaleString('ru')}</div>` : ''}
-                    <div><b>Настроек в файле:</b> ${keys.length}</div>
-                    <div><b>Изменений будет применено:</b> ${changes.length}</div>
+                    ${meta.app ? `<div><b>${_t('js.prilozhenie')}</b> ${meta.app}</div>` : ''}
+                    ${meta.version ? `<div><b>${_t('js.versiya')}</b> ${meta.version}</div>` : ''}
+                    ${meta.exportedAt ? `<div><b>${_t('js.data_eksporta')}</b> ${new Date(meta.exportedAt).toLocaleString(I18N.tag)}</div>` : ''}
+                    <div><b>${_t('js.nastroek_v_fayle')}</b> ${keys.length}</div>
+                    <div><b>${_t('js.izmeneniy_budet_primeneno')}</b> ${changes.length}</div>
                 </div>
 
                 ${changes.length > 0 ? `
                     <div style="font-weight: 600; margin-bottom: 8px; font-size: 12px; color: var(--text-secondary);">
-                        БУДЕТ ИЗМЕНЕНО:
+                        ${_t('js.budet_izmeneno')}
                     </div>
                     <div class="import-preview-list">
                         ${changes.slice(0, 30).map(c => `
@@ -11664,24 +12716,24 @@ function showImportPreview(data) {
                                 <span class="value">${escapeHtml(c.value)}</span>
                             </div>
                         `).join('')}
-                        ${changes.length > 30 ? `<div style="text-align:center;padding:6px;color:var(--text-secondary);font-size:11px;">...и ещё ${changes.length - 30}</div>` : ''}
+                        ${changes.length > 30 ? `<div style="text-align:center;padding:6px;color:var(--text-secondary);font-size:11px;">${_t('js.i_esche')} ${changes.length - 30}</div>` : ''}
                     </div>
                 ` : `
                     <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
-                        ✨ Все настройки в файле совпадают с текущими
+                        ${_t('js.vse_nastroyki_v_fayle_sovpadayut_s_t')}
                     </div>
                 `}
 
                 <div class="import-preview-warning">
-                    ⚠️ Текущие настройки будут <b>перезаписаны</b>. Приложение перезагрузится.
+                    ${_t('js.tekuschie_nastroyki_budut')} <b>${_t('js.perezapisany')}</b>${_t('js.prilozhenie_perezagruzitsya_2')}
                 </div>
             </div>
             <div class="import-preview-footer">
                 <button class="cancel" onclick="document.getElementById('importPreviewModal').remove(); _pendingImport=null;">
-                    Отмена
+                    ${_t('js.otmena')}
                 </button>
                 <button class="confirm" onclick="applyImportSettings()">
-                    ✅ Импортировать
+                    ${_t('js.importirovat')}
                 </button>
             </div>
         </div>
@@ -11700,7 +12752,7 @@ function showImportPreview(data) {
 
 function applyImportSettings() {
     if (!_pendingImport || !_pendingImport.settings) {
-        showToast('❌ Нет данных для импорта', 'error');
+        showToast(_t('js.net_dannyh_dlya_importa'), 'error');
         return;
     }
 
@@ -11719,7 +12771,7 @@ function applyImportSettings() {
         document.getElementById('importPreviewModal')?.remove();
         _pendingImport = null;
 
-        showToast(`✅ Импортировано ${applied} настроек. Перезагрузка...`, 'success');
+        showToast(_t('js.importirovano_0_nastroek_perezagruzk', applied), 'success');
         console.log(`📥 Импортировано ${applied} настроек, перезагрузка через 1с`);
 
         setTimeout(() => {
@@ -11727,7 +12779,7 @@ function applyImportSettings() {
         }, 1000);
     } catch (err) {
         console.error('Ошибка импорта:', err);
-        showToast('❌ Ошибка импорта: ' + err.message, 'error');
+        showToast(_t('js.oshibka_importa') + err.message, 'error');
     }
 }
 
@@ -11807,7 +12859,7 @@ async function testDiscordRPC() {
             console.log('📤 Отправляем тестовый трек...');
             if (window.electronAPI && window.electronAPI.updateTrackInfo) {
                 window.electronAPI.updateTrackInfo({
-                    title: 'Тестовый трек из браузера',
+                    title: _t('js.testovyy_trek_iz_brauzera'),
                     artist: 'MusicHub Test'
                 });
                 console.log('✅ Трек отправлен в main');
@@ -11850,7 +12902,7 @@ function loadDiscordRPCStatus() {
         checkbox.checked = enabled;
         if (statusDiv) {
             statusDiv.style.display = enabled ? 'block' : 'none';
-            statusDiv.innerHTML = enabled ? '✅ Discord RPC активен' : '⏹️ Discord RPC отключён';
+            statusDiv.innerHTML = enabled ? _t('js.discord_rpc_aktiven') : _t('js.discord_rpc_otklyuchen');
             statusDiv.style.color = enabled ? '#1DB954' : 'var(--text-secondary)';
         }
     }
@@ -11869,7 +12921,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const enabled = this.checked;
             localStorage.setItem('discordRPCEnabled', enabled);
             loadDiscordRPCStatus();
-            showToast(enabled ? '💬 Discord RPC включён' : '🔇 Discord RPC выключён', 'info');
+            showToast(enabled ? _t('js.discord_rpc_vklyuchen') : _t('js.discord_rpc_vyklyuchen'), 'info');
         });
     }
     
@@ -11899,8 +12951,8 @@ async function forceTestRPC() {
         // 3. Отправляем тестовый трек с эмодзи
         console.log('📤 Отправляем тестовый трек...');
         window.electronAPI.updateTrackInfo({
-            title: '🔴 ТЕСТОВЫЙ ТРЕК',
-            artist: 'Discord RPC Проверка'
+            title: _t('js.testovyy_trek'),
+            artist: _t('js.discord_rpc_proverka')
         });
         
         // 4. Ждём ещё 2 секунды
@@ -11923,7 +12975,7 @@ async function forceTestRPC() {
             console.log('🔄 Повторная отправка статуса...');
             window.electronAPI.updateTrackInfo({
                 title: `🎵 MusicHub v${APP_VERSION}`,
-                artist: 'Слушаю музыку'
+                artist: _t('js.slushayu_muzyku')
             });
         }, 5000);
         
@@ -11949,7 +13001,7 @@ async function sendInitialRPCStatus() {
             // Если есть трек — отправляем его
             const trackInfo = {
                 title: mediaInfo.title,
-                artist: mediaInfo.artist || 'Неизвестен'
+                artist: mediaInfo.artist || _t('js.neizvesten')
             };
             
             if (window.electronAPI && window.electronAPI.updateTrackInfo) {
@@ -11961,7 +13013,7 @@ async function sendInitialRPCStatus() {
             if (window.electronAPI && window.electronAPI.updateTrackInfo) {
                 window.electronAPI.updateTrackInfo({
                     title: '🎵 MusicHub',
-                    artist: 'Готов к прослушиванию'
+                    artist: _t('js.gotov_k_proslushivaniyu')
                 });
             }
             console.log('✅ Отправлен тестовый статус');
@@ -12173,7 +13225,7 @@ function handleAIResponse(responseText) {
         cleanText = cleanText.replace(/\s+/g, ' ').trim();
         
         return {
-            text: cleanText || '✅ Команда выполнена!',
+            text: cleanText || _t('js.komanda_vypolnena'),
             commands: commands
         };
     }
@@ -12187,16 +13239,16 @@ function handleAIResponse(responseText) {
 function generateAICommandResponse(userRequest) {
     // Это пример - реальная нейросеть будет генерировать это сама
     const responses = {
-        'включи музыку': `🎵 Включаю музыку! 🎵[CMD:PLAY]`,
-        'выключи музыку': `🎵 Выключаю музыку... 🎵[CMD:STOP]`,
-        'следующий трек': `🎵 Переключаю на следующий! 🎵[CMD:NEXT]`,
-        'предыдущий трек': `🎵 Возвращаю назад! 🎵[CMD:PREV]`,
-        'сделай погромче': `🎵 Увеличиваю громкость! 🎵[CMD:VOLUP]`,
-        'сделай потише': `🎵 Уменьшаю громкость... 🎵[CMD:VOLDOWN]`,
-        'установи громкость 50': `🎵 Устанавливаю 50% 🎵[CMD:VOLSET:50]`,
-        'пауза': `🎵 Пауза! 🎵[CMD:PAUSE]`,
-        'продолжить': `🎵 Продолжаю! 🎵[CMD:PLAY]`,
-        'переключи на предыдущий': `🎵 Назад! 🎵[CMD:PREV]`,
+        'включи музыку': _t('js.vklyuchayu_muzyku_cmd_play'),
+        'выключи музыку': _t('js.vyklyuchayu_muzyku_cmd_stop'),
+        'следующий трек': _t('js.pereklyuchayu_na_sleduyuschiy_cmd_ne'),
+        'предыдущий трек': _t('js.vozvraschayu_nazad_cmd_prev'),
+        'сделай погромче': _t('js.uvelichivayu_gromkost_cmd_volup'),
+        'сделай потише': _t('js.umenshayu_gromkost_cmd_voldown'),
+        'установи громкость 50': _t('js.ustanavlivayu_50_cmd_volset_50'),
+        'пауза': _t('js.pauza_cmd_pause'),
+        'продолжить': _t('js.prodolzhayu_cmd_play'),
+        'переключи на предыдущий': _t('js.nazad_cmd_prev'),
     };
     
     // Ищем похожую команду
@@ -12207,7 +13259,7 @@ function generateAICommandResponse(userRequest) {
     }
     
     // Если не нашли - возвращаем обычный ответ
-    return `Я не совсем понял команду. Попробуйте: "включи музыку", "следующий трек", "сделай погромче"`;
+    return _t('js.ya_ne_sovsem_ponyal_komandu_poprobuy');
 }
 
 // ========== МОДИФИЦИРОВАННАЯ ФУНКЦИЯ ДЛЯ ЧАТА ==========
@@ -12222,7 +13274,7 @@ async function handleChatAICommand(message) {
         const results = await executeAICommands(commands);
         const cleanText = message.replace(/🎵\[CMD:[^\]]+\]/g, '').trim();
         return {
-            text: cleanText || '✅ Команда выполнена!',
+            text: cleanText || _t('js.komanda_vypolnena'),
             results: results
         };
     }
@@ -12245,17 +13297,17 @@ window.testAICommand = function(command) {
 // Список доступных команд для нейросети
 window.getAvailableCommands = function() {
     return {
-        '🎵[CMD:PLAY]': 'Включить воспроизведение',
-        '🎵[CMD:PAUSE]': 'Поставить на паузу',
-        '🎵[CMD:STOP]': 'Полностью остановить',
-        '🎵[CMD:NEXT]': 'Следующий трек',
-        '🎵[CMD:PREV]': 'Предыдущий трек',
-        '🎵[CMD:VOLUP]': 'Увеличить громкость на 10%',
-        '🎵[CMD:VOLDOWN]': 'Уменьшить громкость на 10%',
-        '🎵[CMD:VOLSET:X]': 'Установить громкость X% (где X от 0 до 100)',
-        '🎵[CMD:MUTE]': 'Выключить звук',
-        '🎵[CMD:UNMUTE]': 'Включить звук',
-        '🎵[CMD:TOGGLE]': 'Переключить Play/Pause'
+        '🎵[CMD:PLAY]': _t('js.vklyuchit_vosproizvedenie'),
+        '🎵[CMD:PAUSE]': _t('js.postavit_na_pauzu'),
+        '🎵[CMD:STOP]': _t('js.polnostyu_ostanovit'),
+        '🎵[CMD:NEXT]': _t('js.sleduyuschiy_trek_2'),
+        '🎵[CMD:PREV]': _t('js.predyduschiy_trek_2'),
+        '🎵[CMD:VOLUP]': _t('js.uvelichit_gromkost_na_10'),
+        '🎵[CMD:VOLDOWN]': _t('js.umenshit_gromkost_na_10'),
+        '🎵[CMD:VOLSET:X]': _t('js.ustanovit_gromkost_x_gde_x_ot_0_do_1'),
+        '🎵[CMD:MUTE]': _t('js.vyklyuchit_zvuk'),
+        '🎵[CMD:UNMUTE]': _t('js.vklyuchit_zvuk'),
+        '🎵[CMD:TOGGLE]': _t('js.pereklyuchit_play_pause')
     };
 };
 
@@ -12305,9 +13357,9 @@ function adaptiveSetVolume(volume) {
     const statusDiv = document.getElementById('volumeStatus');
     if (statusDiv) {
         if (adaptiveIsReduced) {
-            statusDiv.innerHTML = `🔴 ШУМ - громкость снижена до ${Math.round(vol * 100)}%`;
+            statusDiv.innerHTML = _t('js.shum_gromkost_snizhena_do_0', Math.round(vol * 100));
         } else {
-            statusDiv.innerHTML = `✅ НОРМАЛЬНАЯ громкость: ${Math.round(vol * 100)}%`;
+            statusDiv.innerHTML = _t('js.normalnaya_gromkost_0', Math.round(vol * 100));
         }
     }
     
@@ -12355,20 +13407,20 @@ function adaptiveUpdateLogic() {
         }
         
         const statusDiv = document.getElementById('volumeStatus');
-        if (statusDiv) statusDiv.innerHTML = '🔴 ШУМ - громкость снижена';
+        if (statusDiv) statusDiv.innerHTML = _t('js.shum_gromkost_snizhena');
         
     } else {
         if (adaptiveIsReduced && !adaptiveRestoreTimer) {
             console.log(`🔇 ТИШИНА, жду ${adaptiveRestoreDelay/1000} сек...`);
             const statusDiv = document.getElementById('volumeStatus');
-            if (statusDiv) statusDiv.innerHTML = `⏳ ТИХО - восстановление через ${adaptiveRestoreDelay/1000} сек`;
+            if (statusDiv) statusDiv.innerHTML = _t('js.tiho_vosstanovlenie_cherez_0_sek', adaptiveRestoreDelay/1000);
             
             adaptiveRestoreTimer = setTimeout(() => {
                 console.log(`🔊 Восстанавливаю громкость до ${Math.round(adaptiveOriginalVolume * 100)}%`);
                 adaptiveIsReduced = false;
                 adaptiveSetVolume(adaptiveOriginalVolume);
                 adaptiveRestoreTimer = null;
-                if (statusDiv) statusDiv.innerHTML = '✅ НОРМАЛЬНАЯ громкость';
+                if (statusDiv) statusDiv.innerHTML = _t('js.normalnaya_gromkost');
             }, adaptiveRestoreDelay);
         }
     }
@@ -12439,7 +13491,7 @@ async function adaptiveStartMonitor() {
         
     } catch(err) {
         console.error('❌ Ошибка:', err);
-        if (typeof showToast === 'function') showToast('❌ Нет доступа к микрофону', 'error');
+        if (typeof showToast === 'function') showToast(_t('js.net_dostupa_k_mikrofonu'), 'error');
     }
 }
 
@@ -12471,14 +13523,14 @@ async function adaptiveLoadMics() {
         const select = document.getElementById('noiseMicDevice');
         if (!select) return;
         
-        select.innerHTML = '<option value="">-- Выберите микрофон --</option>';
+        select.innerHTML = `<option value="">${_t('js.vyberite_mikrofon')}</option>`;
         
         inputs.forEach(device => {
             const isVirtual = device.label.toLowerCase().includes('cable') || 
                              device.label.toLowerCase().includes('vb-audio');
             const option = document.createElement('option');
             option.value = device.deviceId;
-            option.textContent = (device.label || 'Микрофон') + (isVirtual ? ' 🎛️[ВИРТ]' : ' 🎤');
+            option.textContent = (device.label || _t('js.mikrofon')) + (isVirtual ? _t('js.virt') : '');
             if (adaptiveMicId === device.deviceId) option.selected = true;
             select.appendChild(option);
         });
@@ -12493,6 +13545,27 @@ async function adaptiveLoadMics() {
         }
     } catch(err) {
         console.log('Ошибка загрузки микрофонов:', err);
+    }
+}
+
+// Единая синхронизация UI адаптивной громкости: чекбокс в настройках,
+// панель настроек и кнопка 🎤 в сайдбаре всегда показывают одно состояние.
+function updateAdaptiveUI() {
+    const on = !!adaptiveEnabled;
+    const checkbox = document.getElementById('adaptiveVolumeEnabled');
+    const settingsDiv = document.getElementById('adaptiveVolumeSettings');
+    const btn = document.getElementById('adaptiveVolumeBtn');
+    if (checkbox && checkbox.checked !== on) checkbox.checked = on;
+    if (settingsDiv) settingsDiv.style.display = on ? 'block' : 'none';
+    if (btn) {
+        if (on) {
+            btn.style.background = 'var(--accent-color)';
+            btn.style.boxShadow = '0 0 8px var(--accent-color)';
+            btn.style.transition = 'all 0.2s';
+        } else {
+            btn.style.background = '';
+            btn.style.boxShadow = '';
+        }
     }
 }
 
@@ -12530,6 +13603,7 @@ function adaptiveInit() {
     if (reduceInput) reduceInput.value = adaptiveReducePercent;
     if (restoreInput) restoreInput.value = adaptiveRestoreDelay / 1000;
     if (settingsDiv) settingsDiv.style.display = adaptiveEnabled ? 'block' : 'none';
+    updateAdaptiveUI();
     
     // Загружаем список микрофонов
     adaptiveLoadMics();
@@ -12542,6 +13616,7 @@ function adaptiveInit() {
         adaptiveEnabled = e.target.checked;
         localStorage.setItem('adaptiveEnabled', adaptiveEnabled);
         if (settingsDiv) settingsDiv.style.display = adaptiveEnabled ? 'block' : 'none';
+        updateAdaptiveUI();   // синхронизируем кнопку в сайдбаре и чекбокс в настройках
         
         if (adaptiveEnabled && adaptiveMicId) {
             adaptiveStartMonitor();
@@ -12593,7 +13668,7 @@ window.adaptiveToggle = function() {
         if (btn) {
             btn.style.background = checkbox.checked ? 'var(--accent-color)' : '';
             if (typeof showToast === 'function') {
-                showToast(checkbox.checked ? '🎤 Адаптивная громкость ВКЛЮЧЕНА' : '🔇 Адаптивная громкость ВЫКЛЮЧЕНА', 'info');
+                showToast(checkbox.checked ? _t('js.adaptivnaya_gromkost_vklyuchena') : _t('js.adaptivnaya_gromkost_vyklyuchena'), 'info');
             }
         }
     }
@@ -12645,13 +13720,13 @@ function adaptiveToggle() {
                 btn.style.background = 'var(--accent-color)';
                 btn.style.boxShadow = '0 0 8px var(--accent-color)';
                 if (typeof showToast === 'function') {
-                    showToast('🎤 Адаптивная громкость ВКЛЮЧЕНА', 'success');
+                    showToast(_t('js.adaptivnaya_gromkost_vklyuchena'), 'success');
                 }
             } else {
                 btn.style.background = '';
                 btn.style.boxShadow = '';
                 if (typeof showToast === 'function') {
-                    showToast('🔇 Адаптивная громкость ВЫКЛЮЧЕНА', 'info');
+                    showToast(_t('js.adaptivnaya_gromkost_vyklyuchena'), 'info');
                 }
             }
         }
@@ -12674,13 +13749,13 @@ window.adaptiveToggle = function() {
                 btn.style.background = 'var(--accent-color)';
                 btn.style.boxShadow = '0 0 8px var(--accent-color)';
                 if (typeof showToast === 'function') {
-                    showToast('🎤 Адаптивная громкость ВКЛЮЧЕНА', 'success');
+                    showToast(_t('js.adaptivnaya_gromkost_vklyuchena'), 'success');
                 }
             } else {
                 btn.style.background = '';
                 btn.style.boxShadow = '';
                 if (typeof showToast === 'function') {
-                    showToast('🔇 Адаптивная громкость ВЫКЛЮЧЕНА', 'info');
+                    showToast(_t('js.adaptivnaya_gromkost_vyklyuchena'), 'info');
                 }
             }
         }
@@ -12724,10 +13799,10 @@ function syncVolumeUI(percent) {
     
     // Обновляем иконку
     if (titlebarIcon) {
-        if (percent === 0) titlebarIcon.textContent = '🔇';
-        else if (percent < 30) titlebarIcon.textContent = '🔈';
-        else if (percent < 70) titlebarIcon.textContent = '🔉';
-        else titlebarIcon.textContent = '🔊';
+        if (percent === 0) titlebarIcon.innerHTML = ic('mute');
+        else if (percent < 30) titlebarIcon.innerHTML = ic('volume-low');
+        else if (percent < 70) titlebarIcon.innerHTML = ic('volume-low');
+        else titlebarIcon.innerHTML = ic('volume');
     }
     
     currentMediaVolume = percent;
@@ -12892,6 +13967,10 @@ setTimeout(() => {
 
 
          
+// ============================================================
+// ЧАТ: СОСТОЯНИЕ, ОНЛАЙН И УВЕДОМЛЕНИЯ
+// ============================================================
+
 let chatWebSocket = null;
 let chatConnected = false;
 let currentChatUser = null;
@@ -12937,6 +14016,10 @@ function sendTyping() {
         chatWebSocket.send(JSON.stringify({ type: 'typing' }));
     }
 }
+
+// ============================================================
+// БАЗА ЗНАНИЙ И GIGACHAT
+// ============================================================
 
 const KNOWLEDGE_URL = 'https://gigachattips.170610maksim.workers.dev/knowledge.txt';
 let knowledgeCache = null;
@@ -13022,7 +14105,7 @@ async function searchKnowledge(query) {
 // Функция получения случайного факта
 async function getRandomFact() {
     const knowledge = await loadKnowledge();
-    if (!knowledge) return '🎵 Музыка — это жизнь!';
+    if (!knowledge) return _t('js.muzyka_eto_zhizn_2');
     
     const lines = knowledge.split('\n').filter(line => 
         line.trim() && 
@@ -13031,7 +14114,7 @@ async function getRandomFact() {
         !line.startsWith('===')
     );
     
-    return lines[Math.floor(Math.random() * lines.length)] || '🎵 Музыка — это жизнь!';
+    return lines[Math.floor(Math.random() * lines.length)] || _t('js.muzyka_eto_zhizn_2');
 }
 
  
@@ -13050,7 +14133,7 @@ async function askGigaChat(question) {
     try {
         if (window.electronAPI && window.electronAPI.getMediaFromFiles) {
             const media = await window.electronAPI.getMediaFromFiles();
-            if (media && media.title && media.title !== 'Не играет' && media.title !== 'null') {
+            if (media && media.title && media.title !== _t('js.ne_igraet') && media.title !== 'null') {
                 trackText = media.artist
                     ? `${media.title} — ${media.artist}`
                     : media.title;
@@ -13063,7 +14146,7 @@ async function askGigaChat(question) {
     if (!trackText) {
         const titleEl = document.getElementById('homeTrackTitle');
         const artistEl = document.getElementById('homeTrackArtist');
-        if (titleEl && titleEl.textContent && titleEl.textContent !== '—' && titleEl.textContent !== 'Не играет') {
+        if (titleEl && titleEl.textContent && titleEl.textContent !== '—' && titleEl.textContent !== _t('js.ne_igraet')) {
             trackText = artistEl?.textContent && artistEl.textContent !== '—'
                 ? `${titleEl.textContent} — ${artistEl.textContent}`
                 : titleEl.textContent;
@@ -13075,8 +14158,8 @@ async function askGigaChat(question) {
     let tip = null;
     try {
         const [u, t] = await Promise.allSettled([
-            fetch('https://tips-proxy.170610maksim.workers.dev/check-update', { cache: 'no-store' }),
-            fetch('https://tips-proxy.170610maksim.workers.dev/tip', { cache: 'no-store' })
+            fetch('https://tips-proxy.170610maksim.workers.dev/check-update?lang=' + encodeURIComponent(I18N.tag), { cache: 'no-store' }),
+            fetch('https://tips-proxy.170610maksim.workers.dev/tip?lang=' + encodeURIComponent(I18N.tag), { cache: 'no-store' })
         ]);
 
         if (u.status === 'fulfilled' && u.value.ok) {
@@ -13124,7 +14207,7 @@ const context = {
 
     // === 5. Временное сообщение «Думаю...» ===
     const statusMsgEl = addChatMessage(
-        `🤖 Думаю над: "${question.slice(0, 50)}..."`,
+        _t('js.dumayu_nad_0', question.slice(0, 50)),
         false,
         'system'
     );
@@ -13135,7 +14218,7 @@ const context = {
         if (statusMsgEl) statusMsgEl.remove();
 
         if (!result.ok) {
-            addChatMessage(`❌ Не удалось получить ответ от AI. Попробуйте позже.`, false, 'system');
+            addChatMessage(_t('js.ne_udalos_poluchit_otvet_ot_ai_popro'), false, 'system');
             console.error('AI error:', result.error);
             return;
         }
@@ -13147,7 +14230,7 @@ if (processed && processed.trim()) {
     } catch (err) {
         console.error('AI error:', err);
         if (statusMsgEl) statusMsgEl.remove();
-        addChatMessage(`❌ Не удалось получить ответ от AI. Попробуйте позже.`, false, 'system');
+        addChatMessage(_t('js.ne_udalos_poluchit_otvet_ot_ai_popro'), false, 'system');
     }
 }
 
@@ -13156,6 +14239,10 @@ if (processed && processed.trim()) {
      
     
 
+
+// ============================================================
+// ПОЛЬЗОВАТЕЛЬСКИЕ САЙТЫ: СПИСОК
+// ============================================================
 
 let customSites = [];
 
@@ -13182,7 +14269,7 @@ function renderCustomSites() {
         div.innerHTML = `
             <input type="text" value="${escapeHtml(site.name)}" data-idx="${i}" data-field="name" style="flex: 1; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 6px; border-radius: 5px;">
             <input type="url" value="${escapeHtml(site.url)}" data-idx="${i}" data-field="url" style="flex: 2; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 6px; border-radius: 5px;">
-            <button class="remove-site-btn" data-idx="${i}" style="background: #ff4444; border: none; border-radius: 20px; width: 28px; height: 28px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center;">✕</button>
+            <button class="remove-site-btn" data-idx="${i}" style="background: #ff4444; border: none; border-radius: 20px; width: 28px; height: 28px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center;"><i class="ic ic-close"></i></button>
         `;
         container.appendChild(div);
     });
@@ -13224,7 +14311,7 @@ function renderCustomSites() {
         renderServicesList();
         renderServices();
         
-        showToast(`🗑️ Сайт удалён`, 'info');
+        showToast(_t('js.sayt_udalen'), 'info');
     });
 });
 }
@@ -13237,6 +14324,10 @@ window.electronAPI.onMinimizeWindow(() => {
 });
 
  
+// ============================================================
+// GIF-ФОН
+// ============================================================
+
 let currentGifUrl = null;
 let gifIntensityValue = 0;
 
@@ -13292,7 +14383,7 @@ document.getElementById('gifFileInput')?.addEventListener('change', async (e) =>
     if (!file) return;
     
     if (!file.type.includes('gif')) {
-        showToast('❌ Пожалуйста, выберите GIF файл', 'error');
+        showToast(_t('js.pozhaluysta_vyberite_gif_fayl'), 'error');
         return;
     }
     
@@ -13306,7 +14397,7 @@ document.getElementById('gifFileInput')?.addEventListener('change', async (e) =>
         gifOverlay.style.display = 'none';
         localStorage.setItem('gifVisualizerUrl', base64);
         showGifPreview(base64);
-        showToast('✅ GIF загружен! Выберите режим "GIF анимация"', 'success');
+        showToast(_t('js.gif_zagruzhen_vyberite_rezhim_gif_an'), 'success');
     };
     reader.readAsDataURL(file);
 });
@@ -13317,7 +14408,7 @@ document.getElementById('previewGifBtn')?.addEventListener('click', () => {
         const win = window.open();
         win.document.write(`<img src="${currentGifUrl}" style="max-width: 100%;">`);
     } else {
-        showToast('❌ Сначала выберите GIF файл', 'error');
+        showToast(_t('js.snachala_vyberite_gif_fayl'), 'error');
     }
 });
 
@@ -13330,12 +14421,16 @@ document.getElementById('clearGifBtn')?.addEventListener('click', () => {
     gifOverlay.style.display = 'none';
     document.getElementById('gifFileInput').value = '';
     document.getElementById('gifPreview').style.display = 'none';
-    showToast('🗑️ GIF удалён', 'info');
+    showToast(_t('js.gif_udalen'), 'info');
 });
 
  
 loadSavedGif();
 
+
+// ============================================================
+// СПЛЕШ-ЭКРАН
+// ============================================================
 
 let splashInterval;
 let splashProgress = 0;
@@ -13345,12 +14440,12 @@ const WORKER_URL_SMS = 'https://tips-proxy.170610maksim.workers.dev';
 async function loadSplashContent() {
     try {
 
-        const leftRes = await fetch(`${WORKER_URL_SMS}/left`);
+        const leftRes = await fetch(`${WORKER_URL_SMS}/left?lang=${encodeURIComponent(I18N.tag)}`);
         const leftData = await leftRes.json();
         
         const leftDiv = document.getElementById('splashLeftContent');
         leftDiv.innerHTML = `
-            <div style="background: rgba(29,185,84,0.1); border-radius: 16px; padding: 20px; border-left: 3px solid ${leftData.bgColor || '#1DB954'};">
+            <div style="background: rgba(var(--accent-rgb, 29, 185, 84), 0.1); border-radius: 16px; padding: 20px; border-left: 3px solid ${leftData.bgColor || '#1DB954'};">
                 <div style="font-size: 48px; margin-bottom: 10px;">${leftData.icon || '🎵'}</div>
                 <h3 style="color: var(--accent-color); margin-bottom: 10px;">${leftData.title}</h3>
                 <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px;">${leftData.content}</p>
@@ -13359,7 +14454,7 @@ async function loadSplashContent() {
         `;
         
 
-        const rightRes = await fetch(`${WORKER_URL_SMS}/right`);
+        const rightRes = await fetch(`${WORKER_URL_SMS}/right?lang=${encodeURIComponent(I18N.tag)}`);
         const rightData = await rightRes.json();
         
         const rightDiv = document.getElementById('splashRightContent');
@@ -13372,13 +14467,13 @@ async function loadSplashContent() {
         `;
         
          
-        const tipRes = await fetch(`${WORKER_URL_SMS}/tip`);
+        const tipRes = await fetch(`${WORKER_URL_SMS}/tip?lang=${encodeURIComponent(I18N.tag)}`);
         const tipData = await tipRes.json();
         document.getElementById('splashTip').textContent = tipData.tip;
         
     } catch (err) {
         console.log('Ошибка загрузки контента:', err);
-        document.getElementById('splashTip').textContent = '🎵 Добро пожаловать в MusicHub!';
+        document.getElementById('splashTip').textContent = _t('js.dobro_pozhalovat_v_musichub');
     }
 }
 
@@ -13409,7 +14504,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.getElementById('activatePremiumBtn')?.addEventListener('click', async () => {
     const key = document.getElementById('premiumKey').value.trim().toUpperCase();
     if (!key) {
-        showToast('❌ Введите ключ', 'error');
+        showToast(_t('js.vvedite_klyuch'), 'error');
         return;
     }
 
@@ -13425,15 +14520,15 @@ document.getElementById('activatePremiumBtn')?.addEventListener('click', async (
         const data = await response.json();
         
         if (data.success) {
-            showToast(`✨ Premium активирован!`, 'success');
+            showToast(_t('js.premium_aktivirovan'), 'success');
             localStorage.removeItem('premium_status');
             await checkPremiumStatus();
             location.reload();
         } else {
-            showToast(data.error || '❌ Неверный ключ', 'error');
+            showToast(data.error || _t('js.nevernyy_klyuch'), 'error');
         }
     } catch (err) {
-        showToast('❌ Ошибка активации', 'error');
+        showToast(_t('js.oshibka_aktivacii_2'), 'error');
     }
 });
 
@@ -13477,10 +14572,10 @@ document.getElementById('activatePremiumBtn')?.addEventListener('click', async (
         const icon = document.getElementById('volumeIcon');
         const percentSpan = document.getElementById('volumePercent');
         if (icon) {
-            if (percent === 0) icon.textContent = '🔇';
-            else if (percent < 30) icon.textContent = '🔈';
-            else if (percent < 70) icon.textContent = '🔉';
-            else icon.textContent = '🔊';
+            if (percent === 0) icon.innerHTML = ic('mute');
+            else if (percent < 30) icon.innerHTML = ic('volume-low');
+            else if (percent < 70) icon.innerHTML = ic('volume-low');
+            else icon.innerHTML = ic('volume');
         }
         if (percentSpan) {
             percentSpan.textContent = `${percent}%`;
@@ -13511,7 +14606,7 @@ document.getElementById('activatePremiumBtn')?.addEventListener('click', async (
         
         const html = `
             <div id="volumeControl" style="position: relative; display: inline-flex; align-items: center; margin-left: 8px;">
-                <div id="volumeIcon" style="font-size: 16px; padding: 4px 8px; cursor: pointer;">🔊</div>
+                <div id="volumeIcon" style="font-size: 16px; padding: 4px 8px; cursor: pointer;"><i class="ic ic-volume"></i></div>
                 <div id="volumeSliderContainer" style="position: absolute; top: 100%; left: 0; margin-top: 8px; background: #1e1e1e; border-radius: 8px; padding: 8px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 10000; display: none; min-width: 130px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <input type="range" id="volumeSlider" min="0" max="100" value="100" style="flex: 1; height: 4px; -webkit-appearance: none; background: #555; border-radius: 2px;">
@@ -13523,7 +14618,7 @@ document.getElementById('activatePremiumBtn')?.addEventListener('click', async (
         urlBar.insertAdjacentHTML('afterend', html);
         
         const style = document.createElement('style');
-        style.textContent = `#volumeSlider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #1DB954; cursor: pointer; }`;
+        style.textContent = `#volumeSlider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-color, #1DB954); cursor: pointer; }`;
         document.head.appendChild(style);
     }
     
@@ -14332,7 +15427,7 @@ function initDraggableTabs() {
         style.textContent = `
             .nav-btn.drag-over {
                 border: 2px solid var(--accent-color) !important;
-                background: rgba(29, 185, 84, 0.1) !important;
+                background: rgba(var(--accent-rgb, 29, 185, 84), 0.1) !important;
             }
             .nav-btn[draggable="true"] {
                 cursor: grab !important;
@@ -14588,7 +15683,7 @@ setTimeout(initDraggableTabs, 2000);
         onb.classList.add('closing');
         setTimeout(() => onb.classList.remove('visible', 'closing'), 400);
 
-        if (save && typeof showToast === 'function') showToast('🎵 Добро пожаловать в MusicHub!', 'success');
+        if (save && typeof showToast === 'function') showToast(_t('js.dobro_pozhalovat_v_musichub'), 'success');
         if (save) {
             setTimeout(() => {
                 if (typeof renderServices === 'function') renderServices();
@@ -14757,16 +15852,16 @@ window.showTermsModal = function() {
         <div class="mh-modal-backdrop" onclick="document.getElementById('termsModal').remove()"></div>
         <div class="mh-modal-box md" style="text-align: left; margin: auto;">
             <div class="mh-modal-header">
-                <h3 class="mh-modal-title"><span class="emoji">📜</span> Условия и Конфиденциальность</h3>
-                <button class="mh-modal-close" onclick="document.getElementById('termsModal').remove()">✕</button>
+                <h3 class="mh-modal-title"><span class="emoji">📜</span> ${_t('js.usloviya_i_konfidencialnost')}</h3>
+                <button class="mh-modal-close" onclick="document.getElementById('termsModal').remove()"><i class="ic ic-close"></i></button>
             </div>
             <div class="mh-modal-body" style="font-size: 13px; line-height: 1.6; color: var(--text-secondary);">
-                <p style="margin-bottom: 12px;"><b>1. Сбор данных</b><br>MusicHub собирает анонимную статистику использования (нажатия кнопок, реакции в чате, версия ОС). Это нужно для понимания, какие функции популярны, а какие требуют доработки. Данные не привязаны к вашей личности.</p>
-                <p style="margin-bottom: 12px;"><b>2. Обратная связь</b><br>Отправляя отзыв, вы соглашаетесь с тем, что разработчик может использовать ваш текст для улучшения приложения.</p>
-                <p><b>3. Безопасность</b><br>Мы не собираем ваши пароли, историю прослушивания или личные сообщения. Всё общение с внешними сервисами (Яндекс, YouTube) происходит напрямую, мы его не видим.</p>
+                <p style="margin-bottom: 12px;"><b>${_t('js.1_sbor_dannyh')}</b><br>${_t('js.musichub_sobiraet_anonimnuyu_statist')}</p>
+                <p style="margin-bottom: 12px;"><b>${_t('js.2_obratnaya_svyaz')}</b><br>${_t('js.otpravlyaya_otzyv_vy_soglashaetes_s')}</p>
+                <p><b>${_t('js.3_bezopasnost')}</b><br>${_t('js.my_ne_sobiraem_vashi_paroli_istoriyu')}</p>
             </div>
             <div class="mh-modal-footer">
-                <button class="mh-btn mh-btn-primary" onclick="document.getElementById('termsModal').remove()">Понятно</button>
+                <button class="mh-btn mh-btn-primary" onclick="document.getElementById('termsModal').remove()">${_t('js.ponyatno')}</button>
             </div>
         </div>
     `;
@@ -14810,12 +15905,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const links = document.getElementById('feedbackLinks').value.trim();
 
             if (!text && !links && rating === 5) {
-                showToast('Пожалуйста, напишите текст или укажите ссылку, если хотите сообщить о проблеме', 'info');
+                showToast(_t('js.pozhaluysta_napishite_tekst_ili_ukaz'), 'info');
                 return;
             }
 
             submitBtn.disabled = true;
-            submitBtn.textContent = '⏳ Отправка...';
+            submitBtn.textContent = _t('js.otpravka');
 
             try {
                 const deviceId = await getDeviceId();
@@ -14832,20 +15927,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (resp.ok) {
-                    showToast('✅ Спасибо за отзыв! Это очень помогает!', 'success');
+                    showToast(_t('js.spasibo_za_otzyv_eto_ochen_pomogaet'), 'success');
                     document.getElementById('feedbackText').value = '';
                     document.getElementById('feedbackLinks').value = '';
                     ratingInput.value = 5;
                     ratingInput.dispatchEvent(new Event('input')); // Сброс звезд
                 } else {
-                    throw new Error('Ошибка сервера');
+                    throw new Error(_t('js.oshibka_servera'));
                 }
             } catch (err) {
                 console.error(err);
-                showToast('❌ Не удалось отправить. Проверьте интернет.', 'error');
+                showToast(_t('js.ne_udalos_otpravit_proverte_internet'), 'error');
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = '🚀 Отправить отзыв';
+                submitBtn.textContent = _t('js.otpravit_otzyv');
             }
         });
     }
@@ -14945,7 +16040,7 @@ document.addEventListener('DOMContentLoaded', function initApiHelp() {
     // Подставить ключ в примеры
     insertKeyBtn?.addEventListener('click', () => {
         if (!currentKey) {
-            if (typeof showToast === 'function') showToast('❌ Ключ ещё не загружен', 'error');
+            if (typeof showToast === 'function') showToast(_t('js.klyuch_esche_ne_zagruzhen'), 'error');
             return;
         }
 
@@ -14964,7 +16059,7 @@ document.addEventListener('DOMContentLoaded', function initApiHelp() {
                 .replace(/KEY/g, currentKey);
         });
 
-        if (typeof showToast === 'function') showToast('🔑 Ключ подставлен в примеры', 'success');
+        if (typeof showToast === 'function') showToast(_t('js.klyuch_podstavlen_v_primery'), 'success');
     });
 
     // Копирование примеров
@@ -14975,10 +16070,10 @@ document.addEventListener('DOMContentLoaded', function initApiHelp() {
 
             try {
                 await navigator.clipboard.writeText(text);
-                const original = btn.textContent;
-                btn.textContent = '✅ Скопировано';
-                setTimeout(() => { btn.textContent = original; }, 1500);
-                if (typeof showToast === 'function') showToast('📋 Пример скопирован', 'success');
+                const original = btn.innerHTML;
+                btn.innerHTML = ic('check') + '<span>' + _t('js.skopirovano') + '</span>';
+                setTimeout(() => { btn.innerHTML = original; }, 1500);
+                if (typeof showToast === 'function') showToast(_t('js.primer_skopirovan'), 'success');
             } catch (e) {
                 // Fallback
                 const ta = document.createElement('textarea');
@@ -14987,7 +16082,7 @@ document.addEventListener('DOMContentLoaded', function initApiHelp() {
                 ta.select();
                 document.execCommand('copy');
                 ta.remove();
-                if (typeof showToast === 'function') showToast('📋 Пример скопирован', 'success');
+                if (typeof showToast === 'function') showToast(_t('js.primer_skopirovan'), 'success');
             }
         });
     });
@@ -15047,6 +16142,10 @@ document.addEventListener('DOMContentLoaded', function initApiHelp() {
 
 
  
+// ============================================================
+// ЧАТ: UI, ИСТОРИЯ И ОТПРАВКА
+// ============================================================
+
 const CHAT_SERVER_URL = 'wss://withered-limit-f1e2.170610maksim.workers.dev/chat';
 const CHAT_ROOM_ID = 'musichub';
 
@@ -15114,12 +16213,12 @@ function addToHistory(role, content) {
 function getHistoryContext() {
     if (chatHistory.length === 0) return '';
     
-    let context = '\n=== ИСТОРИЯ ДИАЛОГА ===\n';
+    let context = _t('js.istoriya_dialoga');
     for (const msg of chatHistory) {
-        const sender = msg.role === 'user' ? 'Пользователь' : 'Ты (AI)';
+        const sender = msg.role === 'user' ? _t('js.polzovatel') : _t('js.ty_ai');
         context += `${sender}: ${msg.content}\n`;
     }
-    context += '=== КОНЕЦ ИСТОРИИ ===\n';
+    context += _t('js.konec_istorii');
     return context;
 }
  
@@ -15151,7 +16250,7 @@ function addChatMessage(message, isOutgoing = false, sender = null) {
         }
     }
     
-    let senderName = sender || (isOutgoing ? 'Вы' : 'Пользователь');
+    let senderName = sender || (isOutgoing ? _t('js.vy') : _t('js.polzovatel'));
     if (sender === 'system') {
         senderName = '🎵 System';
         messageDiv.style.opacity = '0.7';
@@ -15249,7 +16348,7 @@ function showChatNotification(message, sender) {
             <strong>${escapeHtml(sender)}</strong><br>
             ${escapeHtml(message.length > 30 ? message.slice(0, 30) + '...' : message)}
         </div>
-        <div class="notification-close">✕</div>
+        <div class="notification-close"><i class="ic ic-close"></i></div>
     `;
     
     document.body.appendChild(notification);
@@ -15327,7 +16426,7 @@ async function askGigaChat(question) {
     try {
         if (window.electronAPI && window.electronAPI.getMediaFromFiles) {
             const media = await window.electronAPI.getMediaFromFiles();
-            if (media && media.title && media.title !== 'Не играет' && media.title !== 'null') {
+            if (media && media.title && media.title !== _t('js.ne_igraet') && media.title !== 'null') {
                 trackText = media.artist
                     ? `${media.title} — ${media.artist}`
                     : media.title;
@@ -15340,7 +16439,7 @@ async function askGigaChat(question) {
     if (!trackText) {
         const titleEl = document.getElementById('homeTrackTitle');
         const artistEl = document.getElementById('homeTrackArtist');
-        if (titleEl && titleEl.textContent && titleEl.textContent !== '—' && titleEl.textContent !== 'Не играет') {
+        if (titleEl && titleEl.textContent && titleEl.textContent !== '—' && titleEl.textContent !== _t('js.ne_igraet')) {
             trackText = artistEl?.textContent && artistEl.textContent !== '—'
                 ? `${titleEl.textContent} — ${artistEl.textContent}`
                 : titleEl.textContent;
@@ -15352,8 +16451,8 @@ async function askGigaChat(question) {
     let tip = null;
     try {
         const [u, t] = await Promise.allSettled([
-            fetch('https://tips-proxy.170610maksim.workers.dev/check-update', { cache: 'no-store' }),
-            fetch('https://tips-proxy.170610maksim.workers.dev/tip', { cache: 'no-store' })
+            fetch('https://tips-proxy.170610maksim.workers.dev/check-update?lang=' + encodeURIComponent(I18N.tag), { cache: 'no-store' }),
+            fetch('https://tips-proxy.170610maksim.workers.dev/tip?lang=' + encodeURIComponent(I18N.tag), { cache: 'no-store' })
         ]);
 
         if (u.status === 'fulfilled' && u.value.ok) {
@@ -15401,7 +16500,7 @@ const context = {
 
     // === 5. Временное сообщение «Думаю...» ===
     const statusMsgEl = addChatMessage(
-        `🤖 Думаю над: "${question.slice(0, 50)}..."`,
+        _t('js.dumayu_nad_0', question.slice(0, 50)),
         false,
         'system'
     );
@@ -15412,7 +16511,7 @@ const context = {
         if (statusMsgEl) statusMsgEl.remove();
 
         if (!result.ok) {
-            addChatMessage(`❌ Не удалось получить ответ от AI. Попробуйте позже.`, false, 'system');
+            addChatMessage(_t('js.ne_udalos_poluchit_otvet_ot_ai_popro'), false, 'system');
             console.error('AI error:', result.error);
             return;
         }
@@ -15422,7 +16521,7 @@ const context = {
     } catch (err) {
         console.error('AI error:', err);
         if (statusMsgEl) statusMsgEl.remove();
-        addChatMessage(`❌ Не удалось получить ответ от AI. Попробуйте позже.`, false, 'system');
+        addChatMessage(_t('js.ne_udalos_poluchit_otvet_ot_ai_popro'), false, 'system');
     }
 }
 
@@ -15433,7 +16532,7 @@ function clearContext() {
 }
 
 async function processAIResponse(text) {
-    if (!text) return 'Не понял запрос';
+    if (!text) return _t('js.ne_ponyal_zapros');
 
     // === 1. ПОИСК (SEARCH) ===
     const searchMatch = text.match(/🔍\[SEARCH:(.+?)\]/);
@@ -15476,7 +16575,7 @@ async function processAIResponse(text) {
                         }
                     }
                     if (!query) {
-                        return '❌ Не понял, кого искать. Скажи имя исполнителя или песни.';
+                        return _t('js.ne_ponyal_kogo_iskat_skazhi_imya_isp');
                     }
                 }
             }
@@ -15490,7 +16589,7 @@ async function processAIResponse(text) {
 
         // Если AI ничего не написал — подставляем шаблон
         if (!cleanText) {
-            cleanText = `🔍 Ищу "${query}"…`;
+            cleanText = _t('js.ischu_0', query);
         }
 
         return cleanText;
@@ -15501,10 +16600,10 @@ async function processAIResponse(text) {
     if (cmdMatch) {
         if (text.includes('включи') && lastMentionedArtist) {
             searchYoutubeMusic(lastMentionedArtist);
-            return `🎵 Включаю "${lastMentionedArtist}"…`;
+            return _t('js.vklyuchayu_0', lastMentionedArtist);
         }
         const result = handleAIResponse(text);
-        return result.text || '✅ Команда выполнена!';
+        return result.text || _t('js.komanda_vypolnena');
     }
 
     // === 3. ОБЫЧНЫЙ ОТВЕТ ===
@@ -15534,6 +16633,10 @@ document.getElementById('startMinimized')?.addEventListener('change', (e) => {
 
 
 
+
+// ============================================================
+// ЧАТ: WEBSOCKET-СОЕДИНЕНИЕ И КОМАНДЫ
+// ============================================================
 
 function safeChatSend(data) {
     if (chatWebSocket && chatWebSocket.readyState === WebSocket.OPEN) {
@@ -15580,13 +16683,13 @@ async function handleCommand(command) {
             if (query) {
                 askGigaChat(query);
             } else {
-                addChatMessage('🤖 Использование: /ai [вопрос]', false, 'system');
+                addChatMessage(_t('js.ispolzovanie_ai_vopros'), false, 'system');
             }
             break;
 
             case '/clear_context':
     clearContext();
-    addChatMessage('🧠 Контекст очищен', false, 'system');
+    addChatMessage(_t('js.kontekst_ochischen'), false, 'system');
     break;
             
         case '/play':
@@ -15596,17 +16699,17 @@ async function handleCommand(command) {
             
         case '/stop':
             await handleStop();
-            addChatMessage('⏹️ Стоп', false, 'system');
+            addChatMessage(_t('js.stop_2'), false, 'system');
             break;
             
         case '/next':
             await handleNext();
-            addChatMessage('⏭️ Следующий трек', false, 'system');
+            addChatMessage(_t('js.sleduyuschiy_trek_3'), false, 'system');
             break;
             
         case '/prev':
             await handlePrevious();
-            addChatMessage('⏮️ Предыдущий трек', false, 'system');
+            addChatMessage(_t('js.predyduschiy_trek_3'), false, 'system');
             break;
             
         case '/vol':
@@ -15614,40 +16717,28 @@ async function handleCommand(command) {
             if (!isNaN(vol) && vol >= 0 && vol <= 100) {
                 await setMediaVolume(vol);
                 updateVolumeUI(vol);
-                addChatMessage(`🔊 Громкость: ${vol}%`, false, 'system');
+                addChatMessage(_t('js.gromkost_0', vol), false, 'system');
             } else {
-                addChatMessage('❌ Использование: /vol [0-100]', false, 'system');
+                addChatMessage(_t('js.ispolzovanie_vol_0_100'), false, 'system');
             }
             break;
             
         case '/help':
-            addChatMessage(`📋 Доступные команды:
-/play - Play/Pause
-/stop - Стоп (полная остановка)
-/next - Следующий трек
-/prev - Предыдущий трек
-/vol [0-100] - Установить громкость
-/ai [вопрос] - Спросить у AI
-/clear - Очистить чат
-/coin - Орёл/решка
-/clear_context - Очищает историю для ии
-
-💡 Также можно писать AI обычным текстом:
-"включи музыку", "следующий трек", "сделай погромче"`, false, 'system');
+            addChatMessage(_t('js.dostupnye_komandy_play_play_pause_st'), false, 'system');
             break;
             
         case '/clear':
             document.getElementById('chat-messages').innerHTML = '';
-            addChatMessage('✨ Чат очищен', false, 'system');
+            addChatMessage(_t('js.chat_ochischen'), false, 'system');
             break;
             
         case '/coin':
-            const result = Math.random() < 0.5 ? 'Орёл' : 'Решка';
-            addChatMessage(`🪙 Монетка подброшена... ${result}!`, false, 'system');
+            const result = Math.random() < 0.5 ? _t('js.orel') : _t('js.reshka');
+            addChatMessage(_t('js.monetka_podbroshena_0', result), false, 'system');
             break;
             
         default:
-            addChatMessage(`❌ Неизвестная команда: ${cmd}. Введите /help`, false, 'system');
+            addChatMessage(_t('js.neizvestnaya_komanda_0_vvedite_help', cmd), false, 'system');
     }
 }
 
@@ -15687,13 +16778,13 @@ chatWebSocket.onopen = () => {
         if (data.type === 'message') {
             const isOwn = data.userId === currentChatUser;
             if (!isOwn) {
-                addChatMessage(data.text, false, data.userName || 'Пользователь');
+                addChatMessage(data.text, false, data.userName || _t('js.polzovatel'));
                 
                 const chatPanel = document.getElementById('chat-panel');
                 if (!chatPanel.classList.contains('visible')) {
                     unreadCount++;
                     updateChatBadge();
-                    showChatNotification(data.text, data.userName || 'Пользователь');
+                    showChatNotification(data.text, data.userName || _t('js.polzovatel'));
                 }
             }
         }
@@ -15715,12 +16806,12 @@ chatWebSocket.onopen = () => {
         
 
         else if (data.type === 'user_joined') {
-            addChatMessage(`${data.userName} присоединился к чату (${data.onlineCount} онлайн)`, false, 'system');
+            addChatMessage(_t('js.0_prisoedinilsya_k_chatu_1_onlayn', data.userName, data.onlineCount), false, 'system');
             updateTitlebarOnline(data.onlineCount);
         }
         
         else if (data.type === 'user_left') {
-            addChatMessage(`${data.userName} покинул чат (${data.onlineCount} онлайн)`, false, 'system');
+            addChatMessage(_t('js.0_pokinul_chat_1_onlayn', data.userName, data.onlineCount), false, 'system');
             updateTitlebarOnline(data.onlineCount);
         }
         
@@ -15736,7 +16827,7 @@ chatWebSocket.onopen = () => {
     chatWebSocket.onclose = () => {
         console.log('❌ Чат отключен');
         chatConnected = false;
-        statusEl.innerHTML = '🔴 Офлайн • Переподключение...';
+        statusEl.innerHTML = _t('js.oflayn_perepodklyuchenie');
         statusEl.style.color = '#ff4444';
         
 
@@ -15749,7 +16840,7 @@ chatWebSocket.onopen = () => {
     
     chatWebSocket.onerror = (error) => {
         console.error('WebSocket ошибка:', error);
-        statusEl.innerHTML = '⚠️ Ошибка подключения';
+        statusEl.innerHTML = _t('js.oshibka_podklyucheniya');
     };
 }
 
@@ -15795,14 +16886,14 @@ function getOrCreateUserId() {
         if (toggleBtn) {
             toggleBtn.addEventListener('click', () => {
                 revealed = !revealed;
-                toggleBtn.textContent = revealed ? '🙈' : '👁';
+                toggleBtn.innerHTML = revealed ? ic('eye-off') : ic('eye');
                 render();
                 // Автоскрытие через 10 сек
                 if (revealed) {
                     clearTimeout(toggleBtn._hideTimer);
                     toggleBtn._hideTimer = setTimeout(() => {
                         revealed = false;
-                        toggleBtn.textContent = '👁';
+                        toggleBtn.innerHTML = ic('eye');
                         render();
                     }, 10000);
                 }
@@ -15813,9 +16904,9 @@ function getOrCreateUserId() {
             copyBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(fullKey);
-                    copyBtn.textContent = '✅';
-                    setTimeout(() => { copyBtn.textContent = '📋'; }, 1500);
-                    if (typeof showToast === 'function') showToast('🔑 API-ключ скопирован', 'success');
+                    copyBtn.innerHTML = ic('check');
+                    setTimeout(() => { copyBtn.innerHTML = ic('clipboard'); }, 1500);
+                    if (typeof showToast === 'function') showToast(_t('js.api_klyuch_skopirovan'), 'success');
                 } catch (e) {
                     // fallback
                     const ta = document.createElement('textarea');
@@ -15842,7 +16933,7 @@ function initChat() {
      
     const statusEl = document.getElementById('chat-status');
     if (statusEl) {
-        statusEl.innerHTML = '🤖 AI режим • Команды: /help';
+        statusEl.innerHTML = _t('js.ai_rezhim_komandy_help');
         statusEl.style.color = '#1DB954';
     }
     
@@ -15854,7 +16945,7 @@ function initChat() {
 function setChatUserName(newName) {
     if (newName && newName.trim()) {
         localStorage.setItem('chat_user_name', newName.trim());
-        addChatMessage(`Вы изменили имя на "${newName}"`, false, 'system');
+        addChatMessage(_t('js.vy_izmenili_imya_na_0', newName), false, 'system');
         
        
         if (chatWebSocket && chatWebSocket.readyState === WebSocket.OPEN) {
@@ -15865,6 +16956,10 @@ function setChatUserName(newName) {
         }
     }
 }
+
+// ============================================================
+// ПАНЕЛЬ ОБЛОЖКИ
+// ============================================================
 
 function updatePanelArtwork(artworkUrl, trackTitle, trackArtist) {
     const panelArtwork = document.getElementById('panelArtwork');
@@ -15896,3 +16991,52 @@ function updatePanelArtwork(artworkUrl, trackTitle, trackArtist) {
 setTimeout(() => {
     initChat();
 }, 1000);
+
+// MH_LIGHT_GRAPHICS_V1
+(function () {
+    const KEY = 'mhLightGraphics';
+
+    function apply(enabled) {
+        document.documentElement.classList.toggle(
+            'mh-light-graphics', enabled
+        );
+    }
+
+    // Включается пользователем, существующее оформление не меняем молча.
+    apply(localStorage.getItem(KEY) === 'true');
+
+    function init() {
+        const tab = document.querySelector(
+            '.settings-tab[data-tab="startup"]'
+        );
+        if (!tab || document.getElementById('mhLightGraphics')) return;
+
+        const card = document.createElement('div');
+        card.className = 'settings-card';
+        card.innerHTML = `
+            <div class="card-title">${_t('js.proizvoditelnost_grafiki')}</div>
+            <label class="checkbox-label">
+                <input type="checkbox" id="mhLightGraphics">
+                ${_t('js.oblegchennaya_grafika')}
+            </label>
+            <div class="setting-hint">
+                ${_t('js.bez_chastic_fonovyh_svecheniy_i_tyaz')}
+            </div>
+        `;
+
+        const input = card.querySelector('input');
+        input.checked = localStorage.getItem(KEY) === 'true';
+        input.addEventListener('change', () => {
+            localStorage.setItem(KEY, String(input.checked));
+            apply(input.checked);
+        });
+
+        tab.appendChild(card);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+})();
