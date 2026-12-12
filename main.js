@@ -121,7 +121,7 @@ let authProcess = null;
 let authRestartCount = 0;
 const MAX_RESTARTS = 5;
 
-const APP_VERSION = '3.7.0';
+const APP_VERSION = '3.7.5';
 
 // Константы
 const CHROME_STORE_API = 'https://clients2.google.com/service/update2/crx';
@@ -3851,6 +3851,159 @@ ipcMain.on('toggle-mini', (e, isMini) => {
 
 ipcMain.handle('open-external', async (event, url) => {
     shell.openExternal(url);
+});
+
+// ============================================================
+// ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: скачивание последнего .exe и установка
+// ============================================================
+let updateDownloadInProgress = false;
+
+// Прямой URL на установщик MusicHub.Setup.{version}.exe.
+// Воркер отдаёт страницу releases/latest, а GitHub API может быть
+// недоступен (приватный репозиторий) — поэтому пробуем цепочку вариантов.
+function resolveInstallerUrl(preferredUrl, version) {
+    const candidates = [];
+    const seen = new Set();
+    const push = (u) => {
+        if (u && !seen.has(u)) { seen.add(u); candidates.push(u); }
+    };
+    const addDerived = (base) => {
+        if (!base || !version) return;
+        const clean = String(base).replace(/\/+$/, '');
+        if (clean.endsWith('.exe')) { push(clean); return; }
+        if (clean.includes('/releases/latest')) {
+            push(clean.replace('/releases/latest', `/download/v${version}/MusicHub.Setup.${version}.exe`));
+            push(clean.replace('/releases/latest', `/download/${version}/MusicHub.Setup.${version}.exe`));
+        }
+        push(`https://github.com/Mamba1230/MusicHub/releases/download/v${version}/MusicHub.Setup.${version}.exe`);
+        push(`https://github.com/Mamba1230/MusicHub/releases/download/${version}/MusicHub.Setup.${version}.exe`);
+    };
+    addDerived(preferredUrl);
+    // последний шанс — страница релизов (откроется в браузере, см. fallback ниже)
+    push(preferredUrl && String(preferredUrl).includes('github.com') ? String(preferredUrl) : 'https://github.com/Mamba1230/MusicHub/releases/latest');
+    return candidates;
+}
+
+function probeUrl(url) {
+    return new Promise((resolve) => {
+        try {
+            const req = https.request(url, { method: 'GET', headers: { 'User-Agent': 'MusicHub-Updater' } }, (res) => {
+                const ok = res.statusCode >= 200 && res.statusCode < 400;
+                res.resume();
+                resolve(ok);
+                req.destroy();
+            });
+            req.on('error', () => resolve(false));
+            req.setTimeout(15000, () => { req.destroy(); resolve(false); });
+            req.end();
+        } catch (e) { resolve(false); }
+    });
+}
+
+function downloadToFile(url, destPath, onProgress) {
+    return new Promise((resolve, reject) => {
+        const doGet = (currentUrl, redirects) => {
+            const req = https.get(currentUrl, { headers: { 'User-Agent': 'MusicHub-Updater' } }, (res) => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                    res.resume();
+                    if (redirects > 10) return reject(new Error('Too many redirects'));
+                    const next = new URL(res.headers.location, currentUrl).toString();
+                    return doGet(next, redirects + 1);
+                }
+                if (res.statusCode !== 200) {
+                    res.resume();
+                    return reject(new Error('HTTP ' + res.statusCode));
+                }
+                const total = parseInt(res.headers['content-length'] || '0', 10);
+                let received = 0;
+                let lastSent = 0;
+                const file = fs.createWriteStream(destPath);
+                res.on('data', (chunk) => {
+                    received += chunk.length;
+                    const now = Date.now();
+                    if (now - lastSent > 100) {
+                        lastSent = now;
+                        if (onProgress) onProgress(received, total);
+                    }
+                });
+                res.pipe(file);
+                file.on('finish', () => {
+                    file.close();
+                    resolve({ received, total });
+                });
+                file.on('error', reject);
+                res.on('error', reject);
+            });
+            req.on('error', reject);
+            req.setTimeout(60000, () => req.destroy(new Error('Download timeout')));
+        };
+        doGet(url, 0);
+    });
+}
+
+ipcMain.handle('download-and-install-update', async (event, preferredUrl, version) => {
+    const send = (payload) => {
+        try { event.sender.send('update-progress', payload); } catch (e) {}
+    };
+    if (updateDownloadInProgress) {
+        return { success: false, error: 'already-downloading' };
+    }
+    updateDownloadInProgress = true;
+    try {
+        const candidates = resolveInstallerUrl(preferredUrl, version);
+        // Последний кандидат — страница релизов: её нельзя качать как .exe (придёт HTML).
+        // Пробуем только прямые ссылки на установщик, страницу используем как фолбэк.
+        const pageUrl = candidates[candidates.length - 1];
+        const exeCandidates = candidates.slice(0, -1).filter(u => /\.exe(\?.*)?$/i.test(u));
+        let installerUrl = null;
+        for (const cand of exeCandidates) {
+            if (await probeUrl(cand)) { installerUrl = cand; break; }
+        }
+        if (!installerUrl) {
+            // Не смогли достать прямой .exe — открываем страницу релизов как раньше
+            const fallback = pageUrl || 'https://github.com/Mamba1230/MusicHub/releases/latest';
+            try { await shell.openExternal(fallback); } catch (e) {}
+            return { success: false, fallbackOpened: true, url: fallback };
+        }
+
+        const fileName = `MusicHub.Setup.${version || 'latest'}.exe`;
+        const destPath = path.join(app.getPath('temp'), 'musichub-update', fileName);
+        fs.mkdirSync(path.dirname(destPath), { recursive: true });
+
+        const { received, total } = await downloadToFile(installerUrl, destPath, (done, all) => {
+            send({ type: 'downloading', received: done, total: all, percent: all > 0 ? Math.round((done / all) * 100) : 0 });
+        });
+        if (received < 1024 * 100) {
+            return { success: false, error: 'file-too-small' };
+        }
+        // Проверка сигнатуры PE: настоящий .exe начинается с "MZ".
+        // Защита от того, что вместо установщика скачалась HTML-страница.
+        try {
+            const head = Buffer.alloc(2);
+            const fh = fs.openSync(destPath, 'r');
+            fs.readSync(fh, head, 0, 2, 0);
+            fs.closeSync(fh);
+            if (head[0] !== 0x4d || head[1] !== 0x5a) {
+                return { success: false, error: 'not-an-executable' };
+            }
+        } catch (e) {
+            return { success: false, error: 'verify-failed' };
+        }
+
+        send({ type: 'installing' });
+        const child = spawn(destPath, [], { detached: true, stdio: 'ignore', windowsHide: false });
+        child.on('error', (err) => console.error('[UPDATE] installer launch error:', err));
+        child.unref();
+        // Даём установщику стартовать, затем корректно завершаем приложение —
+        // NSIS сам закроет остатки при установке поверх.
+        setTimeout(() => { try { app.quit(); } catch (e) {} }, 1200);
+        return { success: true, path: destPath, bytes: received };
+    } catch (err) {
+        console.error('[UPDATE] download-and-install-update failed:', err);
+        return { success: false, error: String(err && err.message || err) };
+    } finally {
+        updateDownloadInProgress = false;
+    }
 });
 
 ipcMain.on('set-autostart', (e, s) => app.setLoginItemSettings({ openAtLogin: s }));

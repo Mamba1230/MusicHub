@@ -1,6 +1,6 @@
 {
   "name": "musichub",
-  "version": "3.7.0",
+  "version": "3.7.5",
   "description": "MusicHub - десктопный музыкальный плеер-агрегатор",
   "author": "Mamba1230",
   "main": "main.js",
@@ -14,7 +14,7 @@
   "start": "electron .",
   "build": "electron-builder --win",
   "build:msi": "electron-builder --win --x64 --config.win.target=msi",
-  "build:nsis": "electron-builder --win --x64 --config.win.target=nsis",
+  "build:nsis": "electron-builder --win --x64 --config.win.target=nsis", "build:release": "powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1",
   "build:portable": "electron-builder --win portable"
 },
   "devDependencies": {
@@ -49,8 +49,12 @@
   "!*.map",
   "!*.cs",
   "!**/*.cs",
-  "!auth/**/*", 
-  "!**/device.id" 
+  "!auth/**/*",
+  "!**/device.id",
+  "!dist/**",
+  "!dist-custom/**",
+  "!.build-tmp/**",
+  "!release/**"
 ],
     "extraResources": [
       {
@@ -138,7 +142,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MusicHub"
+      "shortcutName": "MusicHub",
+      "include": "build/installer/installer.nsh",
+      "installerHeader": "build/installer/header.bmp",
+      "installerSidebar": "build/installer/sidebar.bmp",
+      "uninstallerSidebar": "build/installer/sidebar.bmp",
+      "license": "build/installer/license.html",
+      "runAfterFinish": true
     },
 "msi": {
   "artifactName": "MusicHub.${version}.msi",

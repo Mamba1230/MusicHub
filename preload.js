@@ -69,6 +69,9 @@ const api = {
     // ССЫЛКИ И НАВИГАЦИЯ
     // ==========================================================
     openExternal: (url) => ipcRenderer.invoke('open-external', url),
+    // Обновление: скачать последний .exe в приложение и запустить установщик
+    downloadAndInstallUpdate: (url, version) => ipcRenderer.invoke('download-and-install-update', url, version),
+    onUpdateProgress: (callback) => ipcRenderer.on('update-progress', (_e, data) => callback(data)),
     openMusichubUrl: (url) => ipcRenderer.send('open-musichub-url', url),
     onOpenUrl: (callback) => ipcRenderer.on('open-url', callback),
     onOpenHomePage: (callback) => ipcRenderer.on('open-home-page', callback),

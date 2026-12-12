@@ -220,7 +220,7 @@ window.testStartupPage = function(page) {
 // ============================================================
 // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ
 // ============================================================
-const APP_VERSION = '3.7.0';
+const APP_VERSION = '3.7.5';
 
 // ============================================================
 // НАСТРОЙКИ ПО УМОЛЧАНИЮ И СБРОС
@@ -11767,6 +11767,13 @@ function showUpdateModal(data) {
                 `).join('')}
             </div>
             
+            <div id="updateProgressWrap" style="display:none; margin-bottom:16px;">
+                <div id="updateProgressLabel" style="font-size:13px; color:var(--text-secondary,#999); margin-bottom:8px; text-align:center;"></div>
+                <div style="height:8px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden;">
+                    <div id="updateProgressBar" style="height:100%; width:0%; background:var(--accent-color,#1DB954); border-radius:99px; transition:width .2s ease;"></div>
+                </div>
+            </div>
+
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button id="updateDownloadBtn" style="
                     display: block;
@@ -11804,16 +11811,70 @@ function showUpdateModal(data) {
     
     // Обработчики
     document.getElementById('updateModalClose').addEventListener('click', () => {
+        if (modal._downloading) return;
         modal.remove();
     });
     
-    document.getElementById('updateDownloadBtn').addEventListener('click', () => {
-        if (window.electronAPI && window.electronAPI.openExternal) {
-            window.electronAPI.openExternal(data.downloadUrl);
-        } else {
-            window.open(data.downloadUrl, '_blank');
+    document.getElementById('updateDownloadBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('updateDownloadBtn');
+        const wrap = document.getElementById('updateProgressWrap');
+        const bar = document.getElementById('updateProgressBar');
+        const label = document.getElementById('updateProgressLabel');
+        const api = window.electronAPI;
+        if (!api || !api.downloadAndInstallUpdate) {
+            // Старый preload без IPC: прежнее поведение
+            if (api && api.openExternal) api.openExternal(data.downloadUrl);
+            else window.open(data.downloadUrl, '_blank');
+            modal.remove();
+            return;
         }
-        modal.remove();
+        modal._downloading = true;
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.style.pointerEvents = 'none';
+        if (wrap) wrap.style.display = 'block';
+        if (label) label.textContent = _t('js.zagruzka_obnovleniya');
+        const fmtMB = (b) => (b / 1048576).toFixed(1);
+        let offProgress = null;
+        if (typeof api.onUpdateProgress === 'function') {
+            api.onUpdateProgress((p) => {
+                if (!p) return;
+                if (p.type === 'downloading') {
+                    if (bar) bar.style.width = (p.percent || 0) + '%';
+                    if (label) label.textContent = p.total > 0
+                        ? _t('js.obnovlenie_zagruzheno', fmtMB(p.received || 0), fmtMB(p.total))
+                        : _t('js.zagruzka_obnovleniya') + ' ' + fmtMB(p.received || 0) + ' MB';
+                } else if (p.type === 'installing') {
+                    if (bar) bar.style.width = '100%';
+                    if (label) label.textContent = _t('js.ustanovka_obnovleniya');
+                }
+            });
+        }
+        try {
+            const res = await api.downloadAndInstallUpdate(data.downloadUrl, data.latestVersion);
+            if (res && res.success) {
+                if (label) label.textContent = _t('js.obnovlenie_gotovo_ustanovka');
+                if (bar) bar.style.width = '100%';
+                // main запустил установщик и сам закроет приложение
+                return;
+            }
+            if (res && res.fallbackOpened) {
+                showToast(_t('js.ne_udalos_obnovlenie'), 'info');
+                modal.remove();
+                return;
+            }
+            throw new Error((res && res.error) || 'update-failed');
+        } catch (e) {
+            console.warn('[UPDATE] auto-update failed, fallback to browser:', e);
+            modal._downloading = false;
+            if (wrap) wrap.style.display = 'none';
+            btn.disabled = false;
+            btn.style.opacity = '';
+            btn.style.pointerEvents = '';
+            if (api.openExternal) api.openExternal(data.downloadUrl);
+            else window.open(data.downloadUrl, '_blank');
+            modal.remove();
+        }
     });
     
     // === ИСПРАВЛЕННАЯ КНОПКА "НЕ НАПОМИНАТЬ" ===
