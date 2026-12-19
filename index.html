@@ -39,7 +39,7 @@
         <img id="splashGif" style="max-width: 200px; max-height: 200px; display: none; border-radius: 20px;">
     </div>
     <div class="splash-title" style="font-size: 28px; font-weight: 600; margin-bottom: 10px;">MusicHub</div>
-    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.7.5</div>
+    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.8.0</div>
     <div class="splash-tip" id="splashTip" style="font-size: 14px; color: var(--text-secondary); max-width: 400px; text-align: center; padding: 0 20px; margin-bottom: 20px;"></div>
     <div class="splash-progress" style="width: 300px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
         <div class="splash-progress-bar" style="width: 0%; height: 100%; background: var(--accent-color); transition: width 0.1s linear;"></div>
@@ -568,6 +568,28 @@
                 </div>
 
                 <div class="settings-card">
+                    <div class="card-title"><i class="ic ic-globe"></i><span>DNS (DoH)</span></div>
+                    <div class="settings-grid">
+                        <div class="setting-item full-width">
+                            <label><span data-i18n="ui.dns_server">DNS-сервер</span></label>
+                            <select id="dnsPresetSelect" class="feedback-input">
+                                <option value="auto" data-i18n="ui.dns_auto">Авто (Cloudflare + Google)</option>
+                                <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+                                <option value="google">Google (8.8.8.8)</option>
+                                <option value="quad9">Quad9 (9.9.9.9)</option>
+                                <option value="custom" data-i18n="ui.dns_custom">Свой сервер…</option>
+                            </select>
+                            <div data-i18n="ui.dns_hint" class="setting-hint">DNS-over-HTTPS обходит подмену DNS у провайдера. Изменение применяется при следующем запуске приложения.</div>
+                        </div>
+                        <div class="setting-item full-width" id="dnsCustomRow" style="display:none;">
+                            <label><span data-i18n="ui.dns_custom_server">Свой DNS-сервер</span></label>
+                            <input type="text" id="dnsCustomInput" class="feedback-input" placeholder="1.1.1.1 или https://dns.google/dns-query">
+                            <div data-i18n="ui.dns_custom_hint" class="setting-hint">Можно указать IP (1.1.1.1), hostname (dns.google) или полный DoH URL.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
                     <div class="card-title"><i class="ic ic-globe"></i><span data-i18n="ui.kastomnye_sayty">Кастомные сайты</span></div>
                     <div id="customSitesList" class="custom-sites-list"></div>
                     <div class="add-custom-site">
@@ -737,6 +759,80 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
     </div>
 </div>
 
+                <div class="settings-card mcp-card">
+                    <div class="card-title"><i class="ic ic-plug"></i><span data-i18n="ui.mcp_server">MCP-сервер для нейронок</span></div>
+                    <div class="mcp-subtitle" data-i18n="ui.mcp_hint">Внешняя нейронка сможет управлять MusicHub через MCP (http://127.0.0.1:3456/mcp). Доступ — только по галочкам ниже; сброса настроек у нейронки нет.</div>
+                    <div class="mcp-stack">
+                        <div class="mcp-row">
+                            <div class="mcp-row-text">
+                                <div class="mcp-row-title" data-i18n="ui.mcp_vklyuchen">Включить MCP-сервер</div>
+                                <div class="mcp-row-hint" data-i18n="ui.mcp_hint_short">Нейронка сможет вызывать разрешённые инструменты по адресу ниже</div>
+                            </div>
+                            <label class="mcp-switch">
+                                <input type="checkbox" id="mcpEnabled">
+                                <span class="mcp-switch-track"></span>
+                            </label>
+                        </div>
+                        <div class="mcp-row">
+                            <div class="mcp-row-text">
+                                <div class="mcp-row-title" data-i18n="ui.mcp_confirm">Спрашивать подтверждение перед внешними действиями</div>
+                                <div class="mcp-row-hint" data-i18n="ui.mcp_confirm_hint">MusicHub покажет диалог перед открытием URL и записью настроек</div>
+                            </div>
+                            <label class="mcp-switch">
+                                <input type="checkbox" id="mcpConfirmExternal">
+                                <span class="mcp-switch-track"></span>
+                            </label>
+                        </div>
+                        <div class="mcp-field">
+                            <label data-i18n="ui.mcp_url">MCP URL</label>
+                            <div class="mcp-field-row">
+                                <input type="text" class="feedback-input mcp-mono" readonly value="http://127.0.0.1:3456/mcp" onclick="this.select()">
+                            </div>
+                        </div>
+                        <div class="mcp-field">
+                            <label data-i18n="ui.mcp_token">MCP-токен (Bearer)</label>
+                            <div class="mcp-field-row">
+                                <input type="password" id="mcpTokenInput" class="feedback-input mcp-mono" readonly placeholder="..." autocomplete="off">
+                                <button id="mcpToggleTokenBtn" class="btn-secondary mcp-btn-icon" type="button" data-i18n-title="ui.mcp_show_hide" title="Показать/скрыть">👁</button>
+                                <button id="mcpCopyTokenBtn" class="btn-secondary" type="button" data-i18n="ui.skopyrovat">Скопировать</button>
+                                <button id="mcpRegenTokenBtn" class="btn-secondary" type="button" data-i18n="ui.mcp_regen">Перегенерировать</button>
+                            </div>
+                        </div>
+                        <div class="mcp-field">
+                            <label data-i18n="ui.mcp_preset">Пресет доступа</label>
+                            <div class="mcp-presets" id="mcpPresets">
+                                <button type="button" data-mcp-preset="none" data-i18n="ui.mcp_preset_none">Выключено</button>
+                                <button type="button" data-mcp-preset="readonly" data-i18n="ui.mcp_preset_readonly">Только чтение</button>
+                                <button type="button" data-mcp-preset="player" data-i18n="ui.mcp_preset_player">Управление плеером</button>
+                                <button type="button" data-mcp-preset="full" data-i18n="ui.mcp_preset_full">Расширенный</button>
+                            </div>
+                        </div>
+                        <div class="mcp-field">
+                            <label data-i18n="ui.mcp_cfg_title">Подключение нейронки</label>
+                            <div class="mcp-field-row">
+                                <button id="copyMcpConfigHttpBtn" class="btn-primary" type="button" data-i18n="ui.mcp_cfg_http">Конфиг (HTTP)</button>
+                                <button id="copyMcpConfigStdioBtn" class="btn-secondary" type="button" data-i18n="ui.mcp_cfg_stdio">Конфиг (stdio, Claude Desktop)</button>
+                            </div>
+                            <div class="setting-hint" data-i18n="ui.mcp_cfg_hint">HTTP — для клиентов с удалённым MCP. stdio — для Claude Desktop и подобных: нужна программа node и файл mcp-bridge.js рядом с приложением.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card mcp-card">
+                    <div class="card-title"><i class="ic ic-sliders"></i><span data-i18n="ui.mcp_extended">Расширенные настройки доступа MCP</span></div>
+                    <div id="mcpPermissionsTree" class="mcp-permissions"></div>
+                    <div class="setting-hint" style="margin-top:10px;" data-i18n="ui.mcp_perm_hint">Каждая функция включается отдельно. Настройки делятся на чтение и запись: для ключа нужны обе галочки (инструмент + сам ключ).</div>
+                </div>
+
+                <div class="settings-card mcp-card">
+                    <div class="card-title"><i class="ic ic-chart"></i><span data-i18n="ui.mcp_log">Журнал вызовов нейронки</span></div>
+                    <div id="mcpCallLog" class="mcp-log"></div>
+                    <div class="mcp-log-actions">
+                        <button id="mcpClearLogBtn" class="btn-secondary" type="button" data-i18n="ui.mcp_clear_log">Очистить журнал</button>
+                    </div>
+                </div>
+                
+
             </section>
 
             
@@ -882,7 +978,7 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                     <div class="about-info">
                         <div class="about-row">
     <span data-i18n="ui.versiya">Версия</span>
-    <b id="easterEggVersion" class="easter-egg-version">3.7.5</b>
+    <b id="easterEggVersion" class="easter-egg-version">3.8.0</b>
 </div>
                         <div class="about-row"><span data-i18n="ui.razrabotchik">Разработчик</span><b>Mamba1230</b></div>
                         <div class="about-row"><span>GitHub</span>
@@ -1126,7 +1222,10 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 </div>
 
     <script src="i18n-renderer.js"></script>
+    <script src="mcp-catalog.js"></script>
     <script src="renderer.js"></script>
+    <script src="mcp-ui.js"></script>
+    <script src="mcp-page-script.js"></script>
     <script src="standby.js"></script>
 
     <!-- ============ МОДАЛКА: ПОМОЩЬ ПО API ============ -->

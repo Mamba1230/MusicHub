@@ -220,7 +220,7 @@ window.testStartupPage = function(page) {
 // ============================================================
 // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ
 // ============================================================
-const APP_VERSION = '3.7.5';
+const APP_VERSION = '3.8.0';
 
 // ============================================================
 // НАСТРОЙКИ ПО УМОЛЧАНИЮ И СБРОС
@@ -1375,6 +1375,18 @@ function doMusicAction(action) {
 // ЗВУКОВЫЕ ЭФФЕКТЫ
 // ============================================================
 
+// MH_RAM_PATCH_V2: один общий AudioContext для звуков интерфейса.
+// Раньше на каждый клик/переключение создавался новый контекст и не закрывался:
+// у каждого свой аудиопоток и буферы, память росла и не возвращалась.
+let _mhFxCtx = null;
+function mhFxCtx() {
+    if (!_mhFxCtx || _mhFxCtx.state === 'closed') {
+        _mhFxCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    }
+    if (_mhFxCtx.state === 'suspended') { try { _mhFxCtx.resume(); } catch (e) {} }
+    return _mhFxCtx;
+}
+
 function playTone(ctx, freq, duration) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -1429,7 +1441,7 @@ function playSwitchSound() {
     lastSoundTime = now;
     
     try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioCtx = mhFxCtx();
         
         switch(soundType) {
             case 'beep1':
@@ -2914,21 +2926,31 @@ async function reloadPage() {
         console.warn('Нет активного webview');
         return;
     }
-    
+
+    // При играющей музыке ставить воспроизведение на паузу нельзя: пользователь
+    // нажал «обновить» явно, поэтому обновляем страницу и продолжаем звук,
+    // как только сервис снова начнёт играть. Пауза нужна лишь чтобы вебвью
+    // не заблокировал перезагрузку из-за активного медиа-сеанса.
+    const wasPlaying = (typeof isMediaPlaying !== 'undefined') && isMediaPlaying;
     try {
-        // Сбрасываем beforeunload, чтобы браузер не спрашивал подтверждение
+        if (wasPlaying) {
+            try { await activeWv.executeJavaScript('document.querySelectorAll("video,audio").forEach(m=>{try{m.pause()}catch(e){}});'); } catch (e) {}
+        }
         await activeWv.executeJavaScript(`
             window.onbeforeunload = null;
             window.addEventListener('beforeunload', (e) => {
                 delete e.returnValue;
             });
         `);
-        
-        activeWv.reload();
+        try { activeWv.reloadIgnoringCache(); } catch (e) { activeWv.reload(); }
         showToast(_t('js.stranica_obnovlena'), 'success');
+        if (wasPlaying) {
+            setTimeout(() => {
+                try { activeWv.executeJavaScript('document.querySelectorAll("video,audio").forEach(m=>{ if(m.paused){ const p=m.play(); if(p&&p.catch)p.catch(()=>{}); } });'); } catch (e) {}
+            }, 2500);
+        }
     } catch (err) {
         console.error('Reload error:', err);
-        // Fallback — перезагрузить URL заново
         try {
             const url = activeWv.getURL();
             if (url) {
@@ -4337,7 +4359,7 @@ function playNotificationSound() {
     if (!notifySoundEnabled) return;
     
     try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioCtx = mhFxCtx();
         switch(notifySoundType) {
             case 'beep1':
                 playTone(audioCtx, 880, 0.1);
@@ -6159,7 +6181,7 @@ document.getElementById('customSoundFile')?.addEventListener('change', async (e)
     
     try {
         const arrayBuffer = await file.arrayBuffer();
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioCtx = mhFxCtx();
         customSoundBuffer = await audioCtx.decodeAudioData(arrayBuffer);
         
          
@@ -6188,7 +6210,7 @@ document.getElementById('testCustomSoundBtn')?.addEventListener('click', () => {
 
 function playCustomSound() {
     if (!customSoundBuffer) return;
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = mhFxCtx();
     const source = ctx.createBufferSource();
     source.buffer = customSoundBuffer;
     source.connect(ctx.destination);
@@ -6202,7 +6224,7 @@ function loadCustomSound() {
         fetch(saved)
             .then(res => res.arrayBuffer())
             .then(buffer => {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const ctx = mhFxCtx();
                 ctx.decodeAudioData(buffer, (decoded) => {
                     customSoundBuffer = decoded;
                     document.getElementById('customSoundStatus').textContent = _t('js.zvuk_zagruzhen_2');
@@ -6304,7 +6326,12 @@ function ensureMhStyles() {
 }
 
 // ---------- Индикатор «идёт загрузка» поверх активного webview ----------
-const MH_LOAD_TIMEOUT_MS = 20000;   // страховка: если событие окончания не пришло
+// Плашка НЕ должна мигать на каждую мелкую загрузку: показываем её только
+// если сайт грузится дольше MH_LOAD_SHOW_DELAY_MS, и прячем на dom-ready
+// (страница фактически готова ~на 80%, остальное догружается в фоне).
+const MH_LOAD_TIMEOUT_MS = 20000;       // страховка: если событие окончания не пришло
+const MH_LOAD_SHOW_DELAY_MS = 900;      // плашку показываем только после этой задержки
+const MH_LOAD_HIDE_EARLY_MS = 1200;     // после dom-ready ещё подержим максимум столько
 let mhLoadingTicker = null;
 
 function ensureLoadingOverlay() {
@@ -6330,8 +6357,9 @@ function updateLoadingOverlay() {
     let show = false;
 
     if (active && active._mhLoading) {
-        if (Date.now() - (active._mhLoadStart || 0) > MH_LOAD_TIMEOUT_MS) active._mhLoading = false;
-        else show = true;
+        const elapsed = Date.now() - (active._mhLoadStart || 0);
+        if (elapsed > MH_LOAD_TIMEOUT_MS) active._mhLoading = false;
+        else if (elapsed >= MH_LOAD_SHOW_DELAY_MS) show = true; // раньше порога плашку не показываем
     }
     if (show && typeof globalIsOnHomePage !== 'undefined' && globalIsOnHomePage) show = false;
     if (show && typeof tempWebviewOpened !== 'undefined' && tempWebviewOpened) show = false;
@@ -6378,7 +6406,16 @@ function attachWebviewLoadingTracking(wv) {
         wv._mhLoading = false;
         updateLoadingOverlay();
     };
+    // dom-ready ≈ страница готова (~80%): остаток догружается в фоне,
+    // плашку больше не держим. Оганичение — только если она уже видна дольше порога.
+    const earlyStop = () => {
+        if (!wv._mhLoading) return;
+        const elapsed = Date.now() - (wv._mhLoadStart || 0);
+        if (elapsed >= MH_LOAD_HIDE_EARLY_MS) stop();
+        // иначе обычная загрузка всё ещё в рамках did-stop-loading
+    };
     wv.addEventListener('did-start-loading', start);
+    wv.addEventListener('dom-ready', earlyStop);
     wv.addEventListener('did-stop-loading', stop);
     wv.addEventListener('did-fail-load', (e) => {
         if (e && e.errorCode === -3) return;          // ERR_ABORTED: сразу идёт новая загрузка
@@ -6721,7 +6758,7 @@ function playNotifySound() {
     if (!notifySoundEnabled) return;
     
     try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioCtx = mhFxCtx();
         switch(notifySoundType) {
             case 'beep1':
                 playTone(audioCtx, 880, 0.1);
@@ -7194,12 +7231,59 @@ async function updateCurrentArtworkInMain() {
     }
 }
 
+// ============================================================
+// КЭШ ЦВЕТОВ ОБЛОЖЕК
+// Ключ: артист|трек|сервис. Пишем ТОЛЬКО успешные извлечения:
+// если обложка не загрузилась (сеть/CORS/битая картинка) — запись
+// не создаём и не затираем существующую. Применение — только если
+// включён «Авто-цвет из обложки» и/или «Цветной фон под обложку»
+// (хотя бы один из них), как и задумано.
+// ============================================================
+const ARTWORK_COLOR_CACHE_KEY = 'artworkColorCache';
+let _artworkColorCache = null;
+
+function loadArtworkColorCache() {
+    if (_artworkColorCache) return _artworkColorCache;
+    try { _artworkColorCache = JSON.parse(localStorage.getItem(ARTWORK_COLOR_CACHE_KEY) || '{}') || {}; }
+    catch (e) { _artworkColorCache = {}; }
+    return _artworkColorCache;
+}
+function saveArtworkColorCache(cache) {
+    try { localStorage.setItem(ARTWORK_COLOR_CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+}
+function currentCoverCacheKey() {
+    const t = (currentMedia && currentMedia.title || '').trim().toLowerCase();
+    const a = (currentMedia && currentMedia.artist || '').trim().toLowerCase();
+    const svc = (document.querySelector('webview.active')?.id || '').toLowerCase();
+    if (!t && !a) return '';
+    return `${a}|${t}|${svc}`;
+}
+function getCachedArtworkColors() {
+    const k = currentCoverCacheKey();
+    return k ? (loadArtworkColorCache()[k] || null) : null;
+}
+function putCachedArtworkColors(accent, bg) {
+    const k = currentCoverCacheKey();
+    if (!k) return;
+    const cache = loadArtworkColorCache();
+    cache[k] = { accent: accent || null, bg: bg || null, ts: Date.now() };
+    // Не даём кэшу разрастаться бесконечно: храним последние 500 треков
+    const keys = Object.keys(cache);
+    if (keys.length > 500) {
+        keys.sort((x, y) => (cache[y].ts || 0) - (cache[x].ts || 0));
+        keys.slice(500).forEach(x => delete cache[x]);
+    }
+    saveArtworkColorCache(cache);
+}
+
 // Функция получения доминирующего цвета из изображения
+// Возвращает null при ошибке загрузки/чтения картинки (не подменяем
+// результатом «сохранённый цвет», иначе кэш запишет мусор).
 async function getDominantColorFromImage(imageUrl) {
     return new Promise((resolve) => {
         const img = new Image();
         img.crossOrigin = 'Anonymous';
-        
+
         img.onload = () => {
             const canvas = document.createElement('canvas');
             canvas.width = 32;
@@ -7280,15 +7364,11 @@ async function getDominantColorFromImage(imageUrl) {
                 const hex = '#' + ((1 << 24) + (parseInt(rgb[0]) << 16) + (parseInt(rgb[1]) << 8) + parseInt(rgb[2])).toString(16).slice(1);
                 resolve(hex);
             } else {
-                const savedColor = document.getElementById('cp')?.value || '#1DB954';
-                resolve(savedColor);
+                resolve(null); // картинка загрузилась, но цвет не определился
             }
         };
-        
-        img.onerror = () => {
-            const savedColor = document.getElementById('cp')?.value || '#1DB954';
-            resolve(savedColor);
-        };
+
+        img.onerror = () => resolve(null); // сеть/CORS/битая картинка — не успех
         img.src = imageUrl;
     });
 }
@@ -7403,15 +7483,15 @@ async function getColorFromArtworkSimple(artworkUrl) {
             canvas.height = 30;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, 30, 30);
-            
+
             const pixel = ctx.getImageData(15, 15, 1, 1).data;
             const r = Math.floor(pixel[0] * 0.5);
             const g = Math.floor(pixel[1] * 0.5);
             const b = Math.floor(pixel[2] * 0.5);
-            
+
             resolve(`rgb(${r}, ${g}, ${b})`);
         };
-        img.onerror = () => resolve('#000000');
+        img.onerror = () => resolve(null); // ошибка загрузки — не успех, в кэш не пишем
         img.src = artworkUrl;
     });
 }
@@ -7656,8 +7736,36 @@ async function handleMediaCover(c) {
     if (window.electronAPI.updateArtworkForTray) {
         window.electronAPI.updateArtworkForTray(artworkUrl);
     }
-    if (simpleGradientEnabled) await updateSimpleGradient(artworkUrl);
-    await applyColorFromArtwork(artworkUrl);
+
+    const needAccent = autoColorEnabled;
+    const needBg = simpleGradientEnabled && !(typeof bgCustomActive === 'function' && bgCustomActive());
+    if (!needAccent && !needBg) return;
+
+    // Извлекаем оба цвета из новой обложки (null = не удалось: сеть/битая картинка)
+    let accent = null, bg = null;
+    try { if (needAccent) accent = await getDominantColorFromImage(artworkUrl); } catch (e) {}
+    try { if (needBg) bg = await getColorFromArtworkSimple(artworkUrl); } catch (e) {}
+
+    if (accent || bg) {
+        // Успешна хотя бы одна ветка — записываем ТОЛЬКО успешные значения,
+        // недостающие добираем из старого кэша, чтобы не затирать их null-ом.
+        const prev = getCachedArtworkColors() || {};
+        putCachedArtworkColors(accent || prev.accent || null, bg || prev.bg || null);
+    } else {
+        // Обложка не загрузилась/не прочиталась — применяем кэш, запись не трогаем
+        const cached = getCachedArtworkColors();
+        if (cached) { accent = cached.accent; bg = cached.bg; }
+    }
+
+    if (needBg && bg) {
+        const bgEl = document.body;
+        bgEl.style.transition = 'background 0.8s ease-in-out';
+        bgEl.style.background = `radial-gradient(circle at 30% 40%, ${bg}, #0a0a0a)`;
+        setTimeout(() => { bgEl.style.transition = ''; }, 800);
+    }
+    if (needAccent && accent && accent !== '#000000') {
+        changeAccentColor(accent, true);
+    }
 }
 
 function handleMediaClear() {
@@ -10017,6 +10125,47 @@ if (showTrayControlsCheckbox) {
 
 // Вызываем при загрузке
 loadTrayControlsSetting();
+
+// ============================================================
+// DNS (DoH) — Настройки -> Сервисы
+// Значения хранятся в main (dns_settings.json), renderer только UI.
+// Смена применяется со следующего запуска приложения.
+// ============================================================
+async function initDnsSettingsUI() {
+    const select = document.getElementById('dnsPresetSelect');
+    const customRow = document.getElementById('dnsCustomRow');
+    const customInput = document.getElementById('dnsCustomInput');
+    if (!select || !customRow || !customInput) return;
+
+    const showCustom = () => { customRow.style.display = select.value === 'custom' ? '' : 'none'; };
+
+    try {
+        const s = await window.electronAPI.getDnsSettings();
+        select.value = s.preset || 'auto';
+        customInput.value = s.customServer || '';
+    } catch (e) { /* main недоступен — оставляем дефолты */ }
+    showCustom();
+
+    const save = async () => {
+        try {
+            await window.electronAPI.setDnsSettings({
+                preset: select.value,
+                customServer: customInput.value.trim()
+            });
+            showToast(_t('js.dns_saved'), 'success');
+        } catch (e) {
+            showToast(_t('js.dns_save_error'), 'error');
+        }
+    };
+
+    select.addEventListener('change', () => { showCustom(); save(); });
+    let customDebounce = null;
+    customInput.addEventListener('input', () => {
+        clearTimeout(customDebounce);
+        customDebounce = setTimeout(save, 700);
+    });
+}
+initDnsSettingsUI();
 
 
 
@@ -15454,7 +15603,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsNav = document.querySelector('.settings-nav');
     if (settingsNav) {
         settingsNav.addEventListener('wheel', (e) => {
-            if (e.deltaY !== 0) {
+            if (e.deltaY === 0) return;
+            // Мини-режим (горизонтальная лента): вертикальное колесо -> горизонтальный скролл.
+            // Обычный режим: панель вертикальная — даём браузеру скроллить её саму
+            // (иначе preventDefault + scrollLeft съедали колесо, и панель не листалась).
+            const isHorizontal = getComputedStyle(settingsNav).flexDirection === 'row';
+            if (isHorizontal) {
                 e.preventDefault();
                 settingsNav.scrollLeft += e.deltaY;
             }

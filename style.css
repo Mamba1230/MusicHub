@@ -1261,7 +1261,20 @@ webview.exiting-left {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    /* Левая панель сама должна листаться колесом (в мини-режиме — горизонтально).
+       Ползунок НЕ прячем: тот же акцентный стиль, что и у прочих скроллбаров. */
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
 }
+
+.settings-nav::-webkit-scrollbar { width: 8px; height: 8px; }
+.settings-nav::-webkit-scrollbar-track { background: transparent; }
+.settings-nav::-webkit-scrollbar-thumb {
+    background: var(--accent-color);
+    border-radius: 4px;
+}
+.settings-nav::-webkit-scrollbar-thumb:hover { filter: brightness(1.2); }
 
 .settings-nav-item {
     display: flex;
@@ -1453,6 +1466,144 @@ webview.exiting-left {
 }
 
 .copyright { font-size: 10px; color: var(--text-secondary); }
+
+/* ============================================================
+   MCP (Интеграции → MCP-сервер для нейронок)
+   ============================================================ */
+.mcp-card .card-title { margin-bottom: 6px; }
+.mcp-subtitle { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; }
+.mcp-stack { display: flex; flex-direction: column; gap: 14px; }
+
+.mcp-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+body.light-theme .mcp-row { background: rgba(0,0,0,0.03); }
+.mcp-row-text { min-width: 0; }
+.mcp-row-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.mcp-row-hint { font-size: 11px; color: var(--text-secondary); opacity: 0.8; line-height: 1.45; margin-top: 2px; }
+
+.mcp-switch { position: relative; flex: 0 0 auto; width: 42px; height: 24px; cursor: pointer; }
+.mcp-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.mcp-switch-track {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid var(--border-color);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.mcp-switch-track::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    transition: transform 0.2s ease;
+}
+.mcp-switch input:checked + .mcp-switch-track { background: var(--accent-color); border-color: transparent; }
+.mcp-switch input:checked + .mcp-switch-track::after { transform: translateX(18px); }
+.mcp-switch input:focus-visible + .mcp-switch-track { box-shadow: 0 0 0 3px rgba(var(--accent-rgb,29,185,84),0.25); }
+
+.mcp-field { display: flex; flex-direction: column; gap: 6px; }
+.mcp-field > label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.mcp-field-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.mcp-field-row .feedback-input { flex: 1 1 220px; min-width: 0; }
+.mcp-field-row .btn-secondary { white-space: nowrap; }
+.mcp-mono { font-family: monospace; }
+.mcp-btn-icon { min-width: 38px; padding-left: 8px; padding-right: 8px; }
+
+.mcp-presets {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+body.light-theme .mcp-presets { background: rgba(0,0,0,0.04); }
+.mcp-presets button {
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-secondary); border-radius: 7px;
+    padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+}
+.mcp-presets button:hover { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+.mcp-presets button.active {
+    background: rgba(var(--accent-rgb,29,185,84),0.16);
+    border-color: rgba(var(--accent-rgb,29,185,84),0.45);
+    color: var(--text-primary);
+}
+.mcp-permissions { display: flex; flex-direction: column; gap: 10px; }
+.mcp-perm-group {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.015);
+}
+body.light-theme .mcp-perm-group { background: rgba(0,0,0,0.02); }
+.mcp-perm-group-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    user-select: none;
+}
+body.light-theme .mcp-perm-group-head { background: rgba(0,0,0,0.04); }
+.mcp-perm-group-head input { accent-color: var(--accent-color); width: 15px; height: 15px; cursor: pointer; flex: 0 0 auto; }
+.mcp-perm-group-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+.mcp-perm-count {
+    margin-left: auto;
+    font-size: 10.5px; font-weight: 700;
+    color: var(--accent-color);
+    background: rgba(var(--accent-rgb,29,185,84),0.12);
+    border-radius: 999px;
+    padding: 2px 8px;
+    min-width: 30px; text-align: center;
+}
+.mcp-perm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px;
+    padding: 10px;
+}
+.mcp-perm-tile {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.mcp-perm-tile:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+body.light-theme .mcp-perm-tile:hover { background: rgba(0,0,0,0.05); }
+.mcp-perm-tile input { accent-color: var(--accent-color); width: 15px; height: 15px; margin-top: 1px; flex: 0 0 auto; cursor: pointer; }
+.mcp-perm-tile.is-on {
+    background: rgba(var(--accent-rgb,29,185,84),0.08);
+    border-color: rgba(var(--accent-rgb,29,185,84),0.35);
+    color: var(--text-primary);
+}
+.mcp-perm-sub { display: block; font-size: 10.5px; color: var(--text-secondary); opacity: 0.75; margin-top: 1px; }
+
+.mcp-log {
+    max-height: 240px; overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.18);
+    padding: 6px 10px;
+    font-size: 12px;
+}
+body.light-theme .mcp-log { background: rgba(0,0,0,0.03); }
+.mcp-log-empty { color: var(--text-secondary); opacity: 0.7; padding: 10px 2px; }
+.mcp-log-item { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.mcp-log-item:last-child { border-bottom: none; }
+body.light-theme .mcp-log-item { border-bottom-color: rgba(0,0,0,0.07); }
+.mcp-log-time { color: var(--text-secondary); opacity: 0.7; font-family: monospace; font-size: 11px; }
+.mcp-log-tool { font-weight: 700; color: var(--text-primary); }
+.mcp-log-args { color: var(--text-secondary); opacity: 0.85; word-break: break-all; }
+.mcp-log-error { color: #ff8a8a; font-size: 11.5px; margin-top: 2px; }
+.mcp-log-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+
 
 /* Элементы внутри настроек: Сервисы, Сайты, Кастомные магазины */
 #services-list,

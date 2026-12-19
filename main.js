@@ -87,6 +87,9 @@ const MH_NET = {
     dohMode: 'automatic',    // 'off' | 'automatic' | 'secure'
     dohServers: ['https://cloudflare-dns.com/dns-query', 'https://dns.google/dns-query']
 };
+
+// (настройка DNS вынесена ниже, после require('path')/require('fs') —
+// иначе path.join на строке dnsSettingsPath падал с TDZ-ошибкой)
 if (MH_NET.disableQuic) app.commandLine.appendSwitch('disable-quic');
 if (MH_NET.systemDnsOnly) app.commandLine.appendSwitch('disable-async-dns');
 // один вызов: повторный appendSwitch('disable-features') затирает предыдущий
@@ -111,6 +114,79 @@ const { setVolume, getVolume } = require('easy-volume');
 const nircmdPath = path.join(__dirname, 'nircmd.exe');
 const DiscordRPC = require('discord-rpc');
 const net = require('net');
+const McpCatalog = require('./mcp-catalog');
+const { createMcpHandler } = require('./mcp-core');
+
+// ============================================================
+// НАСТРОЙКА DNS (Настройки -> Сервисы)
+// Выбор пользователя хранится в dns_settings.json рядом с config.json.
+// Пресеты: auto | cloudflare | google | quad9 | custom.
+// Смена применяется при следующем старте приложения (host resolver
+// настраивается один раз в app.ready) — renderer показывает тост.
+// ============================================================
+const DNS_PRESETS = {
+    auto: ['https://cloudflare-dns.com/dns-query', 'https://dns.google/dns-query'],
+    cloudflare: ['https://cloudflare-dns.com/dns-query', 'https://one.one.one.one/dns-query'],
+    google: ['https://dns.google/dns-query'],
+    quad9: ['https://dns.quad9.net/dns-query']
+};
+const dnsSettingsPath = path.join(app.getPath('userData'), 'dns_settings.json');
+
+function loadDnsSettings() {
+    try {
+        if (fs.existsSync(dnsSettingsPath)) {
+            const data = JSON.parse(fs.readFileSync(dnsSettingsPath, 'utf8'));
+            return {
+                preset: data.preset || 'auto',
+                customServer: data.customServer || ''
+            };
+        }
+    } catch (e) {
+        console.log('Ошибка загрузки dns_settings.json:', e);
+    }
+    return { preset: 'auto', customServer: '' };
+}
+
+function saveDnsSettings(settings) {
+    try {
+        fs.writeFileSync(dnsSettingsPath, JSON.stringify(settings, null, 2));
+        return true;
+    } catch (e) {
+        console.log('Ошибка сохранения dns_settings.json:', e);
+        return false;
+    }
+}
+
+// Нормализация пользовательского ввода: IP, hostname или полный DoH URL.
+// 1.1.1.1                      -> https://1.1.1.1/dns-query
+// dns.google                   -> https://dns.google/dns-query
+// https://dns.google/dns-query -> как есть
+function normalizeDohServer(input) {
+    const v = String(input || '').trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v.replace(/\/+$/, '');
+    const clean = v.replace(/\/+$/, '');
+    // голый IP или один hostname без пути
+    if (!clean.includes('/')) return `https://${clean}/dns-query`;
+    return `https://${clean}`;
+}
+
+function resolveDohServers(settings) {
+    if (settings.preset === 'custom') {
+        const c = normalizeDohServer(settings.customServer);
+        return c ? [c] : DNS_PRESETS.auto.slice();
+    }
+    return (DNS_PRESETS[settings.preset] || DNS_PRESETS.auto).slice();
+}
+
+ipcMain.handle('get-dns-settings', () => loadDnsSettings());
+ipcMain.handle('set-dns-settings', (event, settings) => {
+    const preset = ['auto', 'cloudflare', 'google', 'quad9', 'custom'].includes(settings && settings.preset)
+        ? settings.preset : 'auto';
+    const customServer = String((settings && settings.customServer) || '').trim().slice(0, 300);
+    const saved = saveDnsSettings({ preset, customServer });
+    return { success: saved, preset, customServer, servers: resolveDohServers({ preset, customServer }) };
+});
 
 // ============================================================
 // КОНСТАНТЫ, ВЕРСИЯ И ГЛОБАЛЬНОЕ СОСТОЯНИЕ
@@ -121,7 +197,7 @@ let authProcess = null;
 let authRestartCount = 0;
 const MAX_RESTARTS = 5;
 
-const APP_VERSION = '3.7.5';
+const APP_VERSION = '3.8.0';
 
 // Константы
 const CHROME_STORE_API = 'https://clients2.google.com/service/update2/crx';
@@ -144,6 +220,72 @@ function loadOrCreateApiKey() {
 
 const API_TOKEN = loadOrCreateApiKey();
 console.log('🔑 Local API token (persisted):', API_TOKEN);
+
+// ============================================================
+// MCP-СЕРВЕР ДЛЯ ВНЕШНИХ НЕЙРОНОК (POST http://127.0.0.1:3456/mcp)
+// Токен, права и журнал хранятся в userData. Токен шифруется через
+// safeStorage (DPAPI на Windows); если шифрование недоступно —
+// помечается префиксом plain: и пишется как есть (локальный файл).
+// Сброса настроек в MCP нет в принципе.
+// ============================================================
+const MCP_STORE_PATH = path.join(app.getPath('userData'), 'mcp_settings.json');
+const { safeStorage } = require('electron');
+
+function mcpEncryptToken(plain) {
+    try {
+        if (safeStorage && safeStorage.isEncryptionAvailable()) {
+            return 'enc:' + safeStorage.encryptString(plain).toString('base64');
+        }
+    } catch (e) { console.log('MCP safeStorage encrypt failed:', e.message); }
+    return 'plain:' + plain;
+}
+function mcpDecryptToken(stored) {
+    if (!stored || typeof stored !== 'string') return '';
+    try {
+        if (stored.startsWith('enc:')) {
+            return safeStorage.decryptString(Buffer.from(stored.slice(4), 'base64'));
+        }
+        if (stored.startsWith('plain:')) return stored.slice(6);
+    } catch (e) { console.log('MCP token decrypt failed:', e.message); }
+    return '';
+}
+function mcpNewToken() { return 'mh_' + crypto.randomBytes(24).toString('hex'); }
+
+let mcpState = null; // { enabled, confirmExternal, tokenEnc, permissions: [], log: [] }
+
+function loadMcpState() {
+    try {
+        if (fs.existsSync(MCP_STORE_PATH)) {
+            const data = JSON.parse(fs.readFileSync(MCP_STORE_PATH, 'utf8'));
+            if (data && typeof data === 'object') {
+                return {
+                    enabled: !!data.enabled,
+                    confirmExternal: data.confirmExternal !== false,
+                    tokenEnc: data.tokenEnc || '',
+                    permissions: Array.isArray(data.permissions) ? data.permissions.filter(p =>
+                        McpCatalog.allPermissions().includes(p)) : [],
+                    log: Array.isArray(data.log) ? data.log.slice(0, 200) : []
+                };
+            }
+        }
+    } catch (e) { console.log('Ошибка загрузки mcp_settings.json:', e); }
+    return { enabled: false, confirmExternal: true, tokenEnc: mcpEncryptToken(mcpNewToken()), permissions: [], log: [] };
+}
+function saveMcpState() {
+    try { fs.writeFileSync(MCP_STORE_PATH, JSON.stringify(mcpState, null, 2)); }
+    catch (e) { console.log('Ошибка сохранения mcp_settings.json:', e); }
+}
+mcpState = loadMcpState();
+if (!mcpState.tokenEnc) { mcpState.tokenEnc = mcpEncryptToken(mcpNewToken()); saveMcpState(); }
+
+function mcpToken() { return mcpDecryptToken(mcpState.tokenEnc); }
+function mcpIsAllowed(perm) { return mcpState.enabled && mcpState.permissions.includes(perm); }
+function mcpLog(entry) {
+    mcpState.log.unshift({ ...entry, at: entry.at || new Date().toISOString() });
+    mcpState.log = mcpState.log.slice(0, 200);
+    saveMcpState();
+    sendToRenderer('mcp-log-updated', mcpState.log);
+}
 
 // Глобальные переменные
 let win;
@@ -189,6 +331,36 @@ let currentMobileStatus = {
 
 // Функция отправки статуса всем подключённым клиентам
 ipcMain.handle('get-local-api-key', () => API_TOKEN);
+
+// ========== MCP: IPC ДЛЯ UI НАСТРОЕК ==========
+ipcMain.handle('mcp-get-settings', () => ({
+    enabled: mcpState.enabled,
+    confirmExternal: mcpState.confirmExternal,
+    hasToken: !!mcpToken(),
+    permissions: [...mcpState.permissions],
+    log: mcpState.log.slice(0, 50)
+}));
+ipcMain.handle('mcp-get-token', () => mcpToken());
+ipcMain.handle('mcp-regenerate-token', () => {
+    mcpState.tokenEnc = mcpEncryptToken(mcpNewToken());
+    saveMcpState();
+    return { success: true, token: mcpToken() };
+});
+ipcMain.handle('mcp-set-settings', (event, patch) => {
+    if (!patch || typeof patch !== 'object') return { success: false, error: 'bad patch' };
+    if (patch.enabled !== undefined) mcpState.enabled = !!patch.enabled;
+    if (patch.confirmExternal !== undefined) mcpState.confirmExternal = !!patch.confirmExternal;
+    if (Array.isArray(patch.permissions)) {
+        const allowed = new Set(McpCatalog.allPermissions());
+        mcpState.permissions = patch.permissions.filter(p => allowed.has(p));
+    }
+    saveMcpState();
+    return { success: true, enabled: mcpState.enabled, confirmExternal: mcpState.confirmExternal, permissions: [...mcpState.permissions] };
+});
+ipcMain.handle('mcp-clear-log', () => { mcpState.log = []; saveMcpState(); return { success: true }; });
+ipcMain.handle('mcp-get-bridge-path', () => app.isPackaged
+    ? path.join(process.resourcesPath, 'mcp-bridge.js')
+    : path.join(__dirname, 'mcp-bridge.js'));
 
 // Если хочешь, чтобы ключ можно было менять (для этого нужны функции loadOrCreateApiKey и saveCustomApiKey)
 ipcMain.handle('set-local-api-key', (event, customKey) => {
@@ -1778,6 +1950,10 @@ const USER_PLUGINS_PATH = path.join(app.getPath('userData'), 'plugins');
 
 let loadedPlugins = [];
 let pluginWindows = []; // ← ОБЪЯВЛЯЕМ ПЕРЕМЕННУЮ!
+// MH_RAM_PATCH_V2: get-plugins вызывает loadPlugins() при каждом открытии списка.
+// Раньше это заново вызывало activate() у каждого плагина (дубли слушателей/таймеров)
+// и заново слало код плагина в renderer. Теперь активируем и отправляем один раз.
+const activatedPlugins = new Map();     // id -> { script, rendererCode }
 
 // === ЗАГРУЗКА ПЛАГИНОВ ===
 function loadPlugins() {
@@ -1831,11 +2007,17 @@ function loadPlugins() {
                     const mainPath = path.join(pluginPath, manifest.main);
                     if (fs.existsSync(mainPath)) {
                         try {
-                            const script = require(mainPath);
-                            if (typeof script.activate === 'function') {
-                                script.activate(plugin);
+                            const prev = activatedPlugins.get(plugin.id);
+                            if (prev && prev.mainPath === mainPath) {
+                                plugin.script = prev.script;          // уже активирован
+                            } else {
+                                const script = require(mainPath);
+                                if (typeof script.activate === 'function') {
+                                    script.activate(plugin);
+                                }
+                                plugin.script = script;
+                                activatedPlugins.set(plugin.id, { mainPath, script });
                             }
-                            plugin.script = script;
                         } catch (err) {
                             console.error(`❌ Ошибка загрузки main.js плагина ${plugin.id}:`, err);
                         }
@@ -1848,11 +2030,13 @@ function loadPlugins() {
                     if (fs.existsSync(rendererPath)) {
                         plugin.rendererCode = fs.readFileSync(rendererPath, 'utf8');
                         
-                        if (win && !win.isDestroyed()) {
+                        const sent = activatedPlugins.get(plugin.id) || {};
+                        if (win && !win.isDestroyed() && !sent.rendererSent) {
                             win.webContents.send('load-plugin-renderer', {
                                 id: plugin.id,
                                 code: plugin.rendererCode
                             });
+                            activatedPlugins.set(plugin.id, Object.assign(sent, { rendererSent: true }));
                         }
                     }
                 }
@@ -1910,6 +2094,12 @@ async function uninstallPlugin(pluginId) {
     }
     
     await fs.promises.rm(pluginPath, { recursive: true, force: true });
+    try {
+        const prev = activatedPlugins.get(pluginId);
+        if (prev && prev.script && typeof prev.script.deactivate === 'function') prev.script.deactivate();
+        if (prev && prev.mainPath) delete require.cache[require.resolve(prev.mainPath)];
+    } catch (e) {}
+    activatedPlugins.delete(pluginId);
     console.log(`🗑️ Плагин "${pluginId}" удалён`);
 }
 
@@ -1941,7 +2131,8 @@ async function openPluginPopup(pluginId) {
     const popup = new BrowserWindow({
         width: 400,
         height: 500,
-        parent: win,
+        // без parent: окно плагина независимо от главного
+        // (раньше сворачивалось/скрывалось вместе с ним)
         modal: false,
         show: false,
         frame: false,
@@ -1949,7 +2140,9 @@ async function openPluginPopup(pluginId) {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
-            preload: path.join(__dirname, 'preload.js')
+            preload: path.join(__dirname, 'preload.js'),
+            spellcheck: false,
+            backgroundThrottling: true
         }
     });
     
@@ -3566,6 +3759,213 @@ app.whenReady().then(() => {
 
 
 // В startArtworkServer() - сервер должен читать из папки musichub
+// ============================================================
+// MCP: мост к renderer (промисы с тайм-аутом) и сам обработчик
+// ============================================================
+const mcpPending = new Map();
+let mcpReqCounter = 0;
+ipcMain.on('mcp-renderer-result', (event, payload) => {
+    if (!payload || !mcpPending.has(payload.id)) return;
+    const { resolve } = mcpPending.get(payload.id);
+    mcpPending.delete(payload.id);
+    resolve(payload);
+});
+function mcpAskRenderer(type, data, timeoutMs) {
+    return new Promise((resolve) => {
+        if (!win || win.isDestroyed()) return resolve({ ok: false, error: 'Окно приложения недоступно' });
+        const id = ++mcpReqCounter;
+        const timer = setTimeout(() => { mcpPending.delete(id); resolve({ ok: false, error: 'Тайм-аут renderer' }); }, timeoutMs || 30000);
+        mcpPending.set(id, { resolve: (p) => { clearTimeout(timer); resolve(p); } });
+        win.webContents.send('mcp-request', { id, type, data });
+    });
+}
+
+function execAsyncSafe(file, args) {
+    return new Promise((resolve) => {
+        try { exec(path.join(__dirname, file) + ' ' + args.join(' '), () => resolve(true)); }
+        catch { resolve(false); }
+    });
+}
+
+const mcpHandler = createMcpHandler({
+    serverName: 'musichub',
+    serverVersion: APP_VERSION,
+    isAllowed: mcpIsAllowed,
+    log: mcpLog,
+    confirm: async (info) => {
+        if (!mcpState.confirmExternal) return true;
+        const answer = await mcpAskRenderer('confirm', info, 120000);
+        return !!(answer && answer.ok && answer.result === true);
+    },
+    getSetting: async (key) => {
+        const peer = await mcpAskRenderer('get-setting', { key });
+        if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+        return peer.result;
+    },
+    setSetting: async (key, value) => {
+        const peer = await mcpAskRenderer('set-setting', { key, value });
+        if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+        return peer.result;
+    },
+    actions: {
+        get_now_playing: async () => ({
+            title: mediaState.title, artist: mediaState.artist, album: mediaState.album,
+            is_playing: mediaState.is_playing,
+            source_name: mediaState.source_name, source_pid: mediaState.source_pid,
+            position_ms: mediaState.timeline ? getMediaPositionMs() : 0,
+            duration_ms: mediaState.timeline ? Math.max(0, mediaState.timeline.end_ms - mediaState.timeline.start_ms) : 0,
+            active_tab: activeTab, service: currentMobileStatus.service || activeTab
+        }),
+        get_history: async (args) => {
+            const peer = await mcpAskRenderer('get-history', { limit: args.limit });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        get_stats: async () => {
+            const peer = await mcpAskRenderer('get-stats', {});
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        get_services: async () => {
+            const peer = await mcpAskRenderer('get-services', {});
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        get_audio_devices: async () => {
+            try {
+                const devices = await (await fetch('http://localhost:9876/audio-devices')).json();
+                return { devices };
+            } catch (e) { throw new Error('VolumeController недоступен: ' + e.message); }
+        },
+        playback_toggle: async () => { await sendMediaCommand('playpause'); return { ok: true, action: 'toggle' }; },
+        playback_set: async (args) => {
+            const action = String(args.action || '').toLowerCase();
+            if (action !== 'play' && action !== 'pause') throw new Error('playback_set: нужен action "play" или "pause"');
+            const peer = await mcpAskRenderer('page-click', { action: action, service: args.service });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        page_snapshot: async (args) => {
+            const peer = await mcpAskRenderer('page-snapshot', {
+                service: args.service, max_elements: args.max_elements, query: args.query
+            });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        page_find: async (args) => {
+            const peer = await mcpAskRenderer('page-find', {
+                query: args.query, service: args.service, max_results: args.max_results
+            });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        page_click: async (args) => {
+            const peer = await mcpAskRenderer('page-click', {
+                action: args.action, selector: args.selector, text: args.text,
+                aria_label: args.aria_label, index: args.index, service: args.service
+            });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        page_type: async (args) => {
+            const peer = await mcpAskRenderer('page-type', {
+                text: args.text, selector: args.selector, placeholder: args.placeholder,
+                aria_label: args.aria_label, submit: args.submit, service: args.service
+            });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        page_scroll: async (args) => {
+            const peer = await mcpAskRenderer('page-scroll', {
+                direction: args.direction, y: args.y, amount: args.amount, service: args.service
+            });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        playback_next: async () => { await sendMediaCommand('next'); return { ok: true, action: 'next' }; },
+        playback_prev: async () => { await sendMediaCommand('previous'); return { ok: true, action: 'prev' }; },
+        playback_stop: async () => { await sendMediaCommand('stop'); return { ok: true, action: 'stop' }; },
+        playback_volume: async (args) => {
+            const mode = String(args.mode || 'set');
+            if (mode === 'mute') { await execAsyncSafe('nircmd.exe', ['mute', 'master']); return { ok: true, muted: true }; }
+            if (mode === 'unmute') { await execAsyncSafe('nircmd.exe', ['unmute', 'master']); return { ok: true, muted: false }; }
+            if (mode === 'set') {
+                const v = Math.max(0, Math.min(100, Number(args.value) || 0));
+                const peer = await mcpAskRenderer('set-volume', { percent: v });
+                if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+                return peer.result;
+            }
+            if (mode === 'up' || mode === 'down') {
+                const delta = Number(args.value) || 10;
+                let cur = null;
+                try { const r = await getVolume(); if (typeof r === 'number') cur = r; } catch {}
+                if (cur === null) throw new Error('Не удалось прочитать текущую громкость');
+                const next = Math.max(0, Math.min(100, cur + (mode === 'up' ? Math.abs(delta) : -Math.abs(delta))));
+                const peer = await mcpAskRenderer('set-volume', { percent: next });
+                if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+                return peer.result;
+            }
+            throw new Error('Неизвестный mode громкости: ' + mode);
+        },
+        playback_seek: async (args) => {
+            if (args.position_sec !== undefined && Number.isFinite(Number(args.position_sec))) {
+                const sec = Math.max(0, Number(args.position_sec));
+                sendToRenderer('mobile-seek', sec);
+                return { ok: true, position_sec: sec };
+            }
+            if (args.delta_sec !== undefined && Number.isFinite(Number(args.delta_sec))) {
+                const delta = Number(args.delta_sec);
+                sendToRenderer('mobile-seek-by', delta);
+                return { ok: true, delta_sec: delta };
+            }
+            throw new Error('Нужен position_sec или delta_sec');
+        },
+        switch_service: async (args) => {
+            const service = String(args.service || '').trim();
+            if (!service) throw new Error('Не указан service');
+            const peer = await mcpAskRenderer('switch-service', { service });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        window_always_on_top: async (args) => {
+            const enabled = !!args.enabled;
+            if (!win || win.isDestroyed()) throw new Error('Окно недоступно');
+            if (enabled) { win.setAlwaysOnTop(true, 'screen-saver'); win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); }
+            else { win.setAlwaysOnTop(false); win.setVisibleOnAllWorkspaces(false); }
+            sendToRenderer('mcp-always-on-top-changed', enabled);
+            return { ok: true, alwaysOnTop: enabled };
+        },
+        open_url_in_app: async ({ url }) => {
+            sendToRenderer('open-external-url', url);
+            return { ok: true, openedInApp: url };
+        },
+        open_url_in_browser: async ({ url }) => {
+            await shell.openExternal(url);
+            return { ok: true, openedInBrowser: url };
+        },
+        set_theme: async (args) => {
+            const peer = await mcpAskRenderer('set-theme', { theme: String(args.theme || '') });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        set_zoom: async (args) => {
+            const zoom = Math.max(0.5, Math.min(2, Number(args.zoom) || 1));
+            const peer = await mcpAskRenderer('set-zoom', { zoom });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        },
+        set_visualization: async (args) => {
+            const peer = await mcpAskRenderer('set-visualization', {
+                mode: args.mode !== undefined ? String(args.mode) : undefined,
+                sensitivity: args.sensitivity !== undefined ? Number(args.sensitivity) : undefined
+            });
+            if (!peer.ok) throw new Error(peer.error || 'renderer недоступен');
+            return peer.result;
+        }
+
+    }
+});
+
 function startArtworkServer() {
     const PORT = 3456;
     
@@ -3618,6 +4018,41 @@ function startArtworkServer() {
             }
         }
 
+// ========== MCP ENDPOINT ==========
+else if (url === '/mcp') {
+    if (!mcpState.enabled) {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'MCP выключен в настройках MusicHub' } }));
+    }
+    const auth = String(req.headers.authorization || '');
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    const xKey = String(req.headers['x-api-key'] || '');
+    if (token !== mcpToken() && xKey !== mcpToken()) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unauthorized' } }));
+    }
+    if (req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ name: 'musichub-mcp', status: 'ok', enabled: true }));
+    }
+    if (req.method !== 'POST') {
+        res.writeHead(405);
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Method Not Allowed' } }));
+    }
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 1e6) req.destroy(); });
+    req.on('end', async () => {
+        let payload;
+        try { payload = JSON.parse(body || '{}'); } catch {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }));
+        }
+        const result = await mcpHandler.handle(payload);
+        if (result === null) { res.writeHead(202); return res.end(); }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(JSON.stringify(result));
+    });
+}
 // ========== /api/status ==========
 else if (url === '/api/status') {
     if (req.headers['x-api-key'] !== API_TOKEN) {
@@ -4391,13 +4826,17 @@ app.on('will-quit', () => setStandbyWatch(false));
 app.whenReady().then(() => {
     globalShortcut.unregisterAll();
 
-    // DNS-over-HTTPS как в браузере: обходит подмену/блокировку DNS у провайдера
+    // DNS-over-HTTPS как в браузере: обходит подмену/блокировку DNS у провайдера.
+    // Сервер берётся из настроек (Настройки -> Сервисы -> DNS), дефолт — auto-пресет.
     if (MH_NET.dohMode !== 'off') {
         try {
+            const dnsSettings = loadDnsSettings();
+            const dohServers = resolveDohServers(dnsSettings);
             app.configureHostResolver({
                 secureDnsMode: MH_NET.dohMode,
-                secureDnsServers: MH_NET.dohServers
+                secureDnsServers: dohServers
             });
+            console.log('[DNS] preset=%s servers=%o', dnsSettings.preset, dohServers);
         } catch (e) { console.log('DoH не настроен:', e.message); }
     }
     startArtworkServer();

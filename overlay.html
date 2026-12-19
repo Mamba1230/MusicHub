@@ -9,7 +9,6 @@
         --accent: #1DB954;
         --s: 1;
     }
-
     html, body {
         margin: 0;
         height: 100%;
@@ -18,7 +17,6 @@
         font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
         color: #fff;
     }
-
     #card {
         position: absolute;
         left: calc(24px * var(--s));
@@ -36,8 +34,8 @@
         transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     #card.visible { opacity: 1; transform: none; }
+    #card.paused  { opacity: 0; }
 
-    /* Размытая обложка как фон карточки */
     #bg {
         position: absolute;
         inset: 0;
@@ -53,9 +51,7 @@
         inset: 0;
         background: linear-gradient(90deg, rgba(10, 10, 12, 0.35), rgba(10, 10, 12, 0.7));
     }
-
     #cover, #meta { position: relative; }
-
     #cover {
         width: calc(88px * var(--s));
         height: calc(88px * var(--s));
@@ -74,7 +70,6 @@
         color: rgba(255, 255, 255, 0.45);
     }
     #card.paused #cover { opacity: 0.6; filter: grayscale(0.5); }
-
     #meta {
         min-width: 0;
         max-width: calc(380px * var(--s));
@@ -84,10 +79,8 @@
         transition: opacity 0.22s ease, transform 0.22s ease;
     }
     #meta.swap { opacity: 0; transform: translateY(calc(6px * var(--s))); }
-
     .line { overflow: hidden; white-space: nowrap; }
     .line > span { display: inline-block; will-change: transform; }
-
     #title {
         font-size: calc(22px * var(--s));
         font-weight: 700;
@@ -104,8 +97,7 @@
         color: rgba(255, 255, 255, 0.78);
         min-width: 0;
     }
-
-        #prog {
+    #prog {
         position: relative;
         height: 3px;
         margin-top: calc(6px * var(--s));
@@ -120,8 +112,6 @@
         background: var(--accent);
         transition: width 0.25s linear;
     }
-
-    /* Эквалайзер: движется только пока трек играет */
     #eq {
         flex: none;
         display: flex;
@@ -159,22 +149,14 @@
                 <div id="eq"><i></i><i></i><i></i></div>
                 <div class="line" id="artistLine"><span id="artist"></span></div>
             </div>
-            <!-- Второй блок #artistRow удалён -->
             <div id="prog"><i id="progFill"></i></div>
         </div>
     </div>
 
 <script>
-/*
- * Параметры адреса (необязательные):
- *   ?scale=1.5     размер (0.5 – 3)
- *   ?show=8        показывать карточку N секунд после смены трека или возобновления, потом скрывать
- *   ?pos=br        угол: bl (по умолчанию), br, tl, tr
- */
 (function () {
     var q = new URLSearchParams(location.search);
     var scale = Math.min(3, Math.max(0.5, parseFloat(q.get('scale')) || 1));
-    var showFor = Math.max(0, parseFloat(q.get('show')) || 0) * 1000;
     var pos = (q.get('pos') || 'bl').toLowerCase();
 
     var root = document.documentElement;
@@ -191,10 +173,8 @@
     var artistEl = document.getElementById('artist');
 
     var cur = { key: '', cover: '', playing: false, has: false };
-    var hideTimer = null;
     var anims = [];
 
-    // Бегущая строка для длинных названий
     function fitMarquee(span) {
         var box = span.parentElement;
         var over = span.scrollWidth - box.clientWidth;
@@ -211,7 +191,6 @@
         anims = [];
     }
 
-    // Цвет акцента из обложки (картинка с того же адреса, поэтому canvas доступен)
     function pickAccent(url) {
         var img = new Image();
         img.onload = function () {
@@ -230,11 +209,10 @@
                     r += d[i] * wt; g += d[i + 1] * wt; b += d[i + 2] * wt; w += wt;
                 }
                 r = r / w; g = g / w; b = b / w;
-                // не даём акценту быть слишком тёмным
                 var m = Math.max(r, g, b);
                 if (m < 150 && m > 0) { var k = 150 / m; r *= k; g *= k; b *= k; }
                 root.style.setProperty('--accent', 'rgb(' + [r, g, b].map(function (v) { return Math.min(255, Math.round(v)); }).join(',') + ')');
-            } catch (e) { /* оставляем прежний */ }
+            } catch (e) { }
         };
         img.src = url;
     }
@@ -248,7 +226,7 @@
         }
         var img = new Image();
         img.onload = function () {
-            if (cur.cover !== url) return;           // уже пришла более новая
+            if (cur.cover !== url) return;
             cover.style.backgroundImage = 'url("' + url + '")';
             cover.classList.remove('empty');
             bg.style.backgroundImage = 'url("' + url + '")';
@@ -267,31 +245,22 @@
         });
     }
 
-    function showCard() {
-        card.classList.add('visible');
-        clearTimeout(hideTimer);
-        if (showFor > 0) hideTimer = setTimeout(function () { card.classList.remove('visible'); }, showFor);
-    }
-
     function apply(s) {
         var title = s.title || '';
         var artist = s.artist || '';
         var coverUrl = s.cover || '';
-        var playing = !!s.is_playing;
         var key = title + '|' + artist;
+        var playing = !!s.is_playing;
 
         if (!title) {
             cur = { key: '', cover: '', playing: false, has: false };
-            clearTimeout(hideTimer);
             card.classList.remove('visible');
+            card.classList.remove('paused');
+            card.classList.remove('playing');
             return;
         }
 
         var trackChanged = key !== cur.key;
-        var resumed = playing && !cur.playing;
-
-        card.classList.toggle('playing', playing);
-        card.classList.toggle('paused', !playing);
 
         if (coverUrl !== cur.cover) {
             cur.cover = coverUrl;
@@ -301,7 +270,6 @@
         if (trackChanged) {
             cur.key = key;
             if (cur.has) {
-                // единственная анимация смены: текст уходит и возвращается
                 meta.classList.add('swap');
                 setTimeout(function () {
                     setText(title, artist);
@@ -315,19 +283,22 @@
         cur.playing = playing;
         cur.has = true;
 
-        if (showFor === 0) card.classList.add('visible');
-        else if (trackChanged || resumed) showCard();
-        var dur = s.duration_ms || 0, pos = s.progress_ms || 0;
+        // Карточка всегда в DOM-видимости, но opacity управляется классом paused
+        card.classList.add('visible');
+        card.classList.toggle('paused', !playing);
+        card.classList.toggle('playing', playing);
+
+        var dur = s.duration_ms || 0;
+        var p = s.progress_ms || 0;
         var progFill = document.getElementById('progFill');
-        if (progFill) progFill.style.width = dur > 0 ? Math.min(100, pos / dur * 100).toFixed(2) + '%' : '0%';
+        if (progFill) progFill.style.width = dur > 0 ? Math.min(100, p / dur * 100).toFixed(2) + '%' : '0%';
     }
 
     function connect() {
         var es = new EventSource('/overlay/events');
         es.addEventListener('state', function (e) {
-            try { apply(JSON.parse(e.data)); } catch (err) { /* пропускаем битое сообщение */ }
+            try { apply(JSON.parse(e.data)); } catch (err) { }
         });
-        // EventSource переподключается сам; при полном обрыве просто остаёмся на последнем кадре
     }
     connect();
 })();

@@ -95,6 +95,17 @@ body.standby-leaving:not(.standby) [data-sb] {
     animation-delay: calc(var(--i, 0) * 55ms + 140ms);
 }
 
+/* URL-бар в standby курсором НЕ раскрываем: он внутри #drag-region и
+   попадал в общую reveal-группу [data-sb]. Специфичность повышена
+   (!important + двойной селектор), чтобы правило било peek-анимации
+   в body.standby и body.standby.standby-peeked. */
+body.standby .url-bar-container,
+body.standby.standby-peeked .url-bar-container {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
 /* Зона раскрытия: после первого раскрытия прозрачностью элементов управляет
    JS через --peek (0..1, зависит от расстояния до курсора) */
 body.standby.standby-peeked [data-sb] {
@@ -116,9 +127,11 @@ body.standby-leaving .sidebar {
 body.standby .visualizer-container {
     position: absolute;
     left: 0;
-    width: min(320px, calc(100vw - 24px));
+    /* Визуализация в standby заметно крупнее обычной: ~1.75x от прежних 320px,
+       но всё равно масштабируется под размер окна. */
+    width: clamp(260px, 34vw, 720px);
     top: 50%;
-    height: min(calc(100% - 100px), 600px);   /* снизу место под бегущую строку */
+    height: clamp(260px, calc(100vh - 110px), 980px);   /* снизу место под бегущую строку */
     transform: translateY(-50%);
     margin: 0;
     padding: 0;

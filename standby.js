@@ -121,6 +121,8 @@
     }
 
     // ---------- Элементы, которые уходят / приходят по очереди ----------
+    // URL-бар НЕ тегируем: в standby он должен оставаться скрытым
+    // и не раскрываться курсором вместе с остальными элементами тайтлбара.
     function tagItems() {
         const groups = [
             ['top',  '#drag-region > *'],
@@ -131,6 +133,8 @@
         let i = 0;
         groups.forEach(([kind, sel]) => {
             document.querySelectorAll(sel).forEach(el => {
+                if (el.classList && el.classList.contains('url-bar-container')) return;
+                if (el.querySelector && el.querySelector('.url-bar-container')) return;
                 el.dataset.sb = kind;
                 el.style.setProperty('--i', i++);
             });
@@ -156,14 +160,20 @@
         try { if (typeof startVisualizer === 'function') startVisualizer(); } catch (e) { console.warn('standby: startVisualizer', e); }
     }
 
-    // Подгоняем разрешение canvas под новую форму
+    // Подгоняем разрешение canvas под новую форму.
+    // Вызывается при входе в standby, при resize окна и на rAF после FLIP —
+    // поэтому визуализация всегда в масштабе текущего окна, без растянутого растра.
     function fitVizCanvas() {
         const c = document.getElementById('visualizer');
         if (!c) return;
         // offsetWidth/Height — размер из layout, без учёта transform анимации
-        c.width = Math.max(60, Math.round(c.offsetWidth || 150));
-        c.height = Math.max(60, Math.round(c.offsetHeight || 100));
-        restartViz();
+        const w = Math.max(60, Math.round(c.offsetWidth || 150));
+        const h = Math.max(60, Math.round(c.offsetHeight || 100));
+        if (c.width !== w || c.height !== h) {
+            c.width = w;
+            c.height = h;
+            restartViz();
+        }
     }
 
     function resetVizCanvas() {

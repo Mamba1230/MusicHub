@@ -168,6 +168,12 @@ const api = {
     toggleDiscordRPC: (enabled) => ipcRenderer.send('toggle-discord-rpc', enabled),
     getDiscordRPCStatus: () => ipcRenderer.invoke('get-discord-rpc-status'),
 
+    // ==========================================================
+    // DNS (DoH) — Настройки -> Сервисы
+    // ==========================================================
+    getDnsSettings: () => ipcRenderer.invoke('get-dns-settings'),
+    setDnsSettings: (settings) => ipcRenderer.invoke('set-dns-settings', settings),
+
 
     // ==========================================================
     // ТРЕЙ
@@ -253,6 +259,18 @@ const api = {
     setLocalApiKey: (key) => ipcRenderer.invoke('set-local-api-key', key),
     regenerateLocalApiKey: () => ipcRenderer.invoke('regenerate-local-api-key'),
     onApiControl: (callback) => ipcRenderer.on('api-control', (_e, data) => callback(data)),
+
+    // MCP-сервер для внешних нейронок
+    getMcpSettings: () => ipcRenderer.invoke('mcp-get-settings'),
+    getMcpToken: () => ipcRenderer.invoke('mcp-get-token'),
+    regenerateMcpToken: () => ipcRenderer.invoke('mcp-regenerate-token'),
+    setMcpSettings: (patch) => ipcRenderer.invoke('mcp-set-settings', patch),
+    clearMcpLog: () => ipcRenderer.invoke('mcp-clear-log'),
+    getMcpBridgePath: () => ipcRenderer.invoke('mcp-get-bridge-path'),
+    onMcpRequest: (callback) => ipcRenderer.on('mcp-request', (_e, data) => callback(data)),
+    sendMcpResult: (payload) => ipcRenderer.send('mcp-renderer-result', payload),
+    onMcpLogUpdated: (callback) => ipcRenderer.on('mcp-log-updated', (_e, data) => callback(data)),
+    onMcpAlwaysOnTopChanged: (callback) => ipcRenderer.on('mcp-always-on-top-changed', (_e, data) => callback(data)),
 
 
     // ==========================================================
