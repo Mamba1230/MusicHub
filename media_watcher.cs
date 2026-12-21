@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
@@ -9,7 +10,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
-using System.Collections.Generic;
 
 namespace MediaInfoWatcher
 {
@@ -47,12 +47,17 @@ namespace MediaInfoWatcher
 
         static Stream stdout;
 
-        // Запуск: MediaInfoWatcher.exe [parentPid]
+        // AUMID основного приложения (второй аргумент запуска)
         static string ownAumid = "";
 
+        // Запуск: MediaInfoWatcher.exe [parentPid] [aumid]
         static async Task Main(string[] args)
         {
             stdout = Console.OpenStandardOutput();
+
+            // Нужно прочитать ДО первого поиска сессии
+            if (args.Length > 1)
+                ownAumid = args[1];
 
             try
             {
@@ -63,13 +68,12 @@ namespace MediaInfoWatcher
                 return;
             }
 
-            sessionManager.CurrentSessionChanged += (s, e) => OnSessionChanged();
+            // Следим за появлением и исчезновением сессий, а не за "главной" сессией Windows
+            sessionManager.SessionsChanged += (s, e) => OnSessionChanged();
             OnSessionChanged();
 
             if (args.Length > 0 && int.TryParse(args[0], out int pid))
                 _ = WatchParentPidAsync(pid);
-            if (args.Length > 1)
-                ownAumid = args[1];   // ← AUMID из main
             _ = WatchStdinAsync();
 
             try { await Task.Delay(Timeout.Infinite, appCts.Token); }
@@ -94,7 +98,6 @@ namespace MediaInfoWatcher
             appCts.Cancel();
         }
 
-        // Когда Electron закрывается, stdin у дочернего процесса закрывается -> EOF
         // stdin: построчные JSON-команды от Electron. Когда Electron закрывается,
         // stdin у дочернего процесса закрывается -> EOF -> завершаем работу.
         static async Task WatchStdinAsync()
@@ -161,12 +164,33 @@ namespace MediaInfoWatcher
 
         // ---------- Сессии и события ----------
 
+        // Пропускаем только MusicHub: "MusicHub.exe", "com.musichub.app"
+        // или AUMID, который передал основной процесс (например, при npm start)
+        static bool IsMusicHub(GlobalSystemMediaTransportControlsSession s)
+        {
+            try
+            {
+                string id = s.SourceAppUserModelId ?? "";
+                return id.Contains("musichub", StringComparison.OrdinalIgnoreCase)
+                    || (ownAumid.Length > 0 && id.Equals(ownAumid, StringComparison.OrdinalIgnoreCase));
+            }
+            catch { return false; }
+        }
+
         static void OnSessionChanged()
         {
             lock (sessionLock)
             {
                 UnsubscribeSession();
-                try { currentSession = sessionManager.GetCurrentSession(); }
+                try
+                {
+                    foreach (var s in sessionManager.GetSessions())
+                    {
+                        // Виден в консоли, помогает узнать настоящий AUMID
+                        Console.Error.WriteLine($"[SESSION] {s.SourceAppUserModelId}");
+                        if (IsMusicHub(s)) { currentSession = s; break; }
+                    }
+                }
                 catch { currentSession = null; }
 
                 if (currentSession != null)
@@ -316,9 +340,8 @@ namespace MediaInfoWatcher
         // ---------- Источник музыки ----------
 
         // Определяет процесс-источник по AUMID сессии.
-        // ОГРАНИЧЕНИЕ: для браузеров (Chrome/Edge/Firefox) результат - сам браузер, а не вкладка.
-        // Штатно (через GSMTC) узнать вкладку нельзя.
-        // Также: у UWP-приложений окно может принадлежать ApplicationFrameHost - тогда источник не найдётся (0/""/"").
+        // ОГРАНИЧЕНИЕ: у UWP-приложений окно может принадлежать ApplicationFrameHost -
+        // тогда источник не найдётся (0/""/"").
         static (int pid, string name, string path) ResolveSource(string aumid)
         {
             if (string.IsNullOrEmpty(aumid)) return NoSource;
@@ -366,9 +389,9 @@ namespace MediaInfoWatcher
             if (bang > 0) key = aumid.Substring(0, bang);
 
             // Достаём «человеческое» имя из AUMID:
-            //   "com.musichub.app" → ["com.musichub.app", "musichub", "app"]
+            //   "com.musichub.app" → ["com.musichub.app", "musichub"]
             //   "electron"         → ["electron"]
-            //   "MusicHub.exe"     → ["musichub", "musichub.exe"]
+            //   "MusicHub.exe"     → ["musichub.exe", "musichub"]
             string lower = key.ToLowerInvariant();
             var candidates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             candidates.Add(lower);
@@ -390,24 +413,19 @@ namespace MediaInfoWatcher
             {
                 try
                 {
-                    if (result.pid != 0) break;
+                    // Себя пропускаем
+                    if (result.pid != 0 || p.Id == Environment.ProcessId) continue;
 
-                    string procName = "";
-                    try { procName = p.ProcessName ?? ""; } catch { }
-
-                    string path = null;
-                    try { path = p.MainModule?.FileName; } catch { }
-
-                    // УБРАНО: p.MainWindowHandle != IntPtr.Zero
-                    // Иначе свёрнутое в трей окно (MainWindowHandle = 0) отбрасывается
-
-                    string combined = (procName + " " + (path ?? "")).ToLowerInvariant();
+                    // Сравниваем только имя процесса: путь может содержать "musichub" у чужих exe
+                    string procName = p.ProcessName ?? "";
 
                     foreach (var candidate in candidates)
                     {
-                        if (combined.IndexOf(candidate, StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (procName.Contains(candidate, StringComparison.OrdinalIgnoreCase))
                         {
-                            result = (p.Id, procName, path ?? "");
+                            string path = "";
+                            try { path = p.MainModule?.FileName ?? ""; } catch { }
+                            result = (p.Id, procName, path);
                             break;
                         }
                     }

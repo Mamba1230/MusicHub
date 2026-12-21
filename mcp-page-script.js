@@ -1,7 +1,7 @@
 // ============================================================
 // mcp-page-script.js — скрипты действий на странице активного
 // сервиса для MCP (page_snapshot / page_find / page_click /
-// page_type / page_scroll). renderer.js берёт отсюда строку
+// page_type / page_scroll). renderer/ берёт отсюда строку
 // через buildMcpPageScript(mode, opts) и выполняет её в
 // webview.active через executeJavaScript. Файл самодостаточен:
 // внутри страницы нет ссылок на MusicHub.

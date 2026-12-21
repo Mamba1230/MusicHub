@@ -1,5 +1,5 @@
 // standby.js — РЕЖИМ ОЖИДАНИЯ
-// Подключается в index.html ПОСЛЕ renderer.js (использует его глобальные
+// Подключается в index.html ПОСЛЕ скриптов renderer/*.js (использует его глобальные
 // переменные: isMediaPlaying, isFullscreen, startVisualizer).
 //
 // Как работает:
@@ -571,7 +571,7 @@
     // ============================================================
     // ВИЗУАЛИЗАЦИЯ И СТРОКА СЛЕДУЮТ ЗА ЗВУКОМ
     // ============================================================
-    // Главный признак — системный аудиопоток VolumeController (renderer.js: lastSoundAt).
+    // Главный признак — системный аудиопоток VolumeController (renderer/18-media-events-timeline.js: lastSoundAt).
     // Если потока нет (классический режим с микрофоном) — смотрим на play/pause системы.
     function soundNow() {
         const streamOk = typeof audioConnected !== 'undefined' && audioConnected && audioGotPackets;

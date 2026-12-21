@@ -39,7 +39,7 @@
         <img id="splashGif" style="max-width: 200px; max-height: 200px; display: none; border-radius: 20px;">
     </div>
     <div class="splash-title" style="font-size: 28px; font-weight: 600; margin-bottom: 10px;">MusicHub</div>
-    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.8.0</div>
+    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.8.5</div>
     <div class="splash-tip" id="splashTip" style="font-size: 14px; color: var(--text-secondary); max-width: 400px; text-align: center; padding: 0 20px; margin-bottom: 20px;"></div>
     <div class="splash-progress" style="width: 300px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
         <div class="splash-progress-bar" style="width: 0%; height: 100%; background: var(--accent-color); transition: width 0.1s linear;"></div>
@@ -978,7 +978,7 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                     <div class="about-info">
                         <div class="about-row">
     <span data-i18n="ui.versiya">Версия</span>
-    <b id="easterEggVersion" class="easter-egg-version">3.8.0</b>
+    <b id="easterEggVersion" class="easter-egg-version">3.8.5</b>
 </div>
                         <div class="about-row"><span data-i18n="ui.razrabotchik">Разработчик</span><b>Mamba1230</b></div>
                         <div class="about-row"><span>GitHub</span>
@@ -1223,7 +1223,49 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
 
     <script src="i18n-renderer.js"></script>
     <script src="mcp-catalog.js"></script>
-    <script src="renderer.js"></script>
+    <!-- renderer: порядок важен (общий глобальный скоуп, бывший renderer.js) -->
+    <script src="renderer/01-state.js"></script>
+    <script src="renderer/02-media-controls.js"></script>
+    <script src="renderer/03-stats-premium.js"></script>
+    <script src="renderer/04-toasts-sfx-sidebar.js"></script>
+    <script src="renderer/05-audio-visualizer.js"></script>
+    <script src="renderer/06-services-webview.js"></script>
+    <script src="renderer/07-settings-panel.js"></script>
+    <script src="renderer/08-launch-page.js"></script>
+    <script src="renderer/09-settings-premium-ui.js"></script>
+    <script src="renderer/10-hotkeys-init.js"></script>
+    <script src="renderer/11-accent-links.js"></script>
+    <script src="renderer/12-qr-code.js"></script>
+    <script src="renderer/13-plugin-store.js"></script>
+    <script src="renderer/14-app-init.js"></script>
+    <script src="renderer/15-webview-loading.js"></script>
+    <script src="renderer/16-window-urlbar.js"></script>
+    <script src="renderer/17-cover-colors.js"></script>
+    <script src="renderer/18-media-events-timeline.js"></script>
+    <script src="renderer/19-home-page.js"></script>
+    <script src="renderer/20-history.js"></script>
+    <script src="renderer/21-debug-plugin.js"></script>
+    <script src="renderer/22-audio-control.js"></script>
+    <script src="renderer/23-system-integration.js"></script>
+    <script src="renderer/24-hover-click.js"></script>
+    <script src="renderer/25-hotkeys.js"></script>
+    <script src="renderer/26-updates.js"></script>
+    <script src="renderer/27-settings-tabs-ai-search.js"></script>
+    <script src="renderer/28-mobile-sync.js"></script>
+    <script src="renderer/29-settings-export-import.js"></script>
+    <script src="renderer/30-discord-rpc.js"></script>
+    <script src="renderer/31-ai-commands.js"></script>
+    <script src="renderer/32-adaptive-volume.js"></script>
+    <script src="renderer/33-chat-knowledge.js"></script>
+    <script src="renderer/34-custom-sites-gif.js"></script>
+    <script src="renderer/35-splash.js"></script>
+    <script src="renderer/36-easter-egg.js"></script>
+    <script src="renderer/37-extensions-panel.js"></script>
+    <script src="renderer/38-onboarding-feedback.js"></script>
+    <script src="renderer/39-chat.js"></script>
+    <script src="renderer/40-cover-panel.js"></script>
+    <script src="renderer/41-light-graphics.js"></script>
+    <script src="renderer/42-late-wrappers.js"></script>
     <script src="mcp-ui.js"></script>
     <script src="mcp-page-script.js"></script>
     <script src="standby.js"></script>
