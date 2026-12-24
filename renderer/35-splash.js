@@ -59,8 +59,15 @@ async function loadSplashContent() {
 async function showSplash() {
     const splash = document.getElementById('splashScreen');
     const progressBar = document.querySelector('.splash-progress-bar');
-    
+    const logo = document.getElementById('splashLetter');
+
+    // Вход: иконка проигрывает анимацию, пока грузится контент сплэша
+    MHIcon.enter(logo);
+    // Если контент грузится дольше 2.5 с, переходим в состояние «долгой загрузки»
+    const slowTimer = setTimeout(() => MHIcon.setState(logo, 'loading'), 2500);
     await loadSplashContent();
+    clearTimeout(slowTimer);
+    MHIcon.setState(logo, 'idle');
     
     splashProgress = 0;
     splashInterval = setInterval(() => {

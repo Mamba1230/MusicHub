@@ -35,11 +35,11 @@
 
     <div style="width: 60%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
          <div id="splashLogoContainer" style="width: 200px; height: 200px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
-        <div id="splashLetter" class="splash-logo" style="font-size: 80px; font-weight: 900; color: var(--accent-color); animation: splashPulse 1.5s ease-in-out infinite;">M</div>
+        <div id="splashLetter" class="splash-logo" style="width: 200px; height: 200px;"></div>
         <img id="splashGif" style="max-width: 200px; max-height: 200px; display: none; border-radius: 20px;">
     </div>
     <div class="splash-title" style="font-size: 28px; font-weight: 600; margin-bottom: 10px;">MusicHub</div>
-    <div class="splash-version" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;">v3.8.5</div>
+    <div class="splash-version" data-app-version data-app-version-prefix="v" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 30px;"></div>
     <div class="splash-tip" id="splashTip" style="font-size: 14px; color: var(--text-secondary); max-width: 400px; text-align: center; padding: 0 20px; margin-bottom: 20px;"></div>
     <div class="splash-progress" style="width: 300px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
         <div class="splash-progress-bar" style="width: 0%; height: 100%; background: var(--accent-color); transition: width 0.1s linear;"></div>
@@ -861,6 +861,8 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                         <div class="hotkey-row">
                             <label><i class="ic ic-gamepad"></i>Play/Pause</label>
                             <div class="hotkey-controls">
+                                <input type="checkbox" class="hotkey-enable-cb" data-action="playpause" checked>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="hotkeyPlayPause" value="Ctrl+Shift+Space" readonly>
                                 <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="playpause">Изменить</button>
                             </div>
@@ -868,6 +870,8 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                         <div class="hotkey-row">
                             <label><i class="ic ic-next"></i>Next</label>
                             <div class="hotkey-controls">
+                                <input type="checkbox" class="hotkey-enable-cb" data-action="next" checked>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="hotkeyNext" value="Ctrl+Shift+Right" readonly>
                                 <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="next">Изменить</button>
                             </div>
@@ -875,6 +879,8 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                         <div class="hotkey-row">
                             <label><i class="ic ic-prev"></i>Previous</label>
                             <div class="hotkey-controls">
+                                <input type="checkbox" class="hotkey-enable-cb" data-action="prev" checked>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="hotkeyPrev" value="Ctrl+Shift+Left" readonly>
                                 <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="prev">Изменить</button>
                             </div>
@@ -882,6 +888,8 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                         <div class="hotkey-row">
                             <label><i class="ic ic-stop"></i>Stop</label>
                             <div class="hotkey-controls">
+                                <input type="checkbox" class="hotkey-enable-cb" data-action="stop" checked>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="hotkeyStop" value="Ctrl+Shift+." readonly>
                                 <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="stop">Изменить</button>
                             </div>
@@ -889,6 +897,8 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                         <div class="hotkey-row">
                             <label><i class="ic ic-volume"></i>Volume Up</label>
                             <div class="hotkey-controls">
+                                <input type="checkbox" class="hotkey-enable-cb" data-action="volumeup" checked>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="hotkeyVolumeup" value="Ctrl+Shift+Up" readonly>
                                 <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="volumeup">Изменить</button>
                             </div>
@@ -896,6 +906,8 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                         <div class="hotkey-row">
                             <label><i class="ic ic-volume-low"></i>Volume Down</label>
                             <div class="hotkey-controls">
+                                <input type="checkbox" class="hotkey-enable-cb" data-action="volumedown" checked>
+                                <span data-i18n="ui.vkl">Вкл</span>
                                 <input type="text" id="hotkeyVolumedown" value="Ctrl+Shift+Down" readonly>
                                 <button data-i18n="ui.izmenit" class="hotkey-change-btn" data-action="volumedown">Изменить</button>
                             </div>
@@ -978,7 +990,7 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
                     <div class="about-info">
                         <div class="about-row">
     <span data-i18n="ui.versiya">Версия</span>
-    <b id="easterEggVersion" class="easter-egg-version">3.8.5</b>
+    <b id="easterEggVersion" class="easter-egg-version" data-app-version></b>
 </div>
                         <div class="about-row"><span data-i18n="ui.razrabotchik">Разработчик</span><b>Mamba1230</b></div>
                         <div class="about-row"><span>GitHub</span>
@@ -1238,6 +1250,7 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
     <script src="renderer/12-qr-code.js"></script>
     <script src="renderer/13-plugin-store.js"></script>
     <script src="renderer/14-app-init.js"></script>
+    <script src="renderer/44-mh-icon.js"></script>
     <script src="renderer/15-webview-loading.js"></script>
     <script src="renderer/16-window-urlbar.js"></script>
     <script src="renderer/17-cover-colors.js"></script>

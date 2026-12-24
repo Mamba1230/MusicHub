@@ -22,6 +22,7 @@
 let hotkeys = {};
 let rendererHotkeys = {}; // Клавиши, обрабатываемые в renderer
 let pressedKeys = new Set();
+let hotkeyEnabled = {}; // {action: false} - выключенные бинды, нет записи = включён
 
 // Дефолтные клавиши
 const DEFAULT_HOTKEYS = {
@@ -62,6 +63,19 @@ function normalizeKeyForBinding(event) {
     // Volume
     if (['VolumeUp', 'VolumeDown', 'VolumeMute'].includes(code)) return code;
     
+    // Буквы и цифры берём по физической клавише: так бинд не зависит от раскладки (ф/a)
+    const letter = /^Key([A-Z])$/.exec(code);
+    if (letter) return letter[1];
+    const digit = /^Digit([0-9])$/.exec(code);
+    if (digit) return digit[1];
+
+    // Знаки: без этого Shift+. превращается в '>' и C# такую клавишу не найдёт
+    const punct = {
+        Period: '.', Comma: ',', Minus: '-', Equal: '=', Semicolon: ';', Slash: '/',
+        Backquote: '`', BracketLeft: '[', Backslash: '\\', BracketRight: ']', Quote: "'"
+    };
+    if (punct[code]) return punct[code];
+
     // Буквы и цифры
     if (key && key.length === 1) {
         if (/[a-zA-Z0-9]/.test(key)) return key.toUpperCase();
@@ -222,6 +236,10 @@ document.addEventListener('keyup', (e) => {
 
 function registerRendererHotkey(action, binding) {
     if (!binding || binding === '') return;
+    if (hotkeyEnabled[action] === false) {
+        delete window._rendererHotkeys[action];
+        return;
+    }
     console.log(`📥 Регистрация в renderer: ${action} → ${binding}`);
     window._rendererHotkeys[action] = binding;
 }
@@ -293,9 +311,53 @@ function updateHotkeysUI() {
             input.readOnly = true;
         }
     }
+
+    document.querySelectorAll('.hotkey-enable-cb').forEach(cb => {
+        const on = hotkeyEnabled[cb.dataset.action] !== false;
+        cb.checked = on;
+        cb.closest('.hotkey-controls')?.classList.toggle('hotkey-disabled', !on);
+    });
+}
+
+// ============================================================
+// ВКЛЮЧЕНИЕ / ВЫКЛЮЧЕНИЕ БИНДОВ
+// ============================================================
+
+async function loadHotkeyEnabled() {
+    let saved = null;
+    try {
+        const raw = localStorage.getItem('hotkeysEnabled');
+        if (raw) saved = JSON.parse(raw);
+    } catch (e) {}
+
+    // Нет в localStorage (первый запуск после обновления) - берём файл из main
+    if (!saved && window.electronAPI && window.electronAPI.getHotkeyEnabled) {
+        try { saved = await window.electronAPI.getHotkeyEnabled(); } catch (e) {}
+    }
+
+    hotkeyEnabled = saved && typeof saved === 'object' ? saved : {};
+    localStorage.setItem('hotkeysEnabled', JSON.stringify(hotkeyEnabled));
+
+    // main и C# должны знать актуальный список
+    if (window.electronAPI && window.electronAPI.setHotkeyEnabled) {
+        window.electronAPI.setHotkeyEnabled(hotkeyEnabled);
+    }
+}
+
+function setHotkeyEnabled(action, on) {
+    hotkeyEnabled[action] = !!on;
+    localStorage.setItem('hotkeysEnabled', JSON.stringify(hotkeyEnabled));
+
+    registerRendererHotkey(action, hotkeys[action]);   // выключенный уберётся из renderer
+
+    if (window.electronAPI && window.electronAPI.setHotkeyEnabled) {
+        window.electronAPI.setHotkeyEnabled(hotkeyEnabled);
+    }
+    updateHotkeysUI();
 }
 
 async function startKeyCapture(action, inputElement) {
+    if (window.electronAPI && window.electronAPI.setHotkeyCapture) window.electronAPI.setHotkeyCapture(true);
     inputElement.value = _t('js.nazhmi');
     inputElement.style.opacity = '0.6';
     inputElement.style.color = 'var(--accent-color)';
@@ -339,6 +401,7 @@ async function startKeyCapture(action, inputElement) {
             if (timer) clearTimeout(timer);
             document.removeEventListener('keydown', onKeyDown);
             document.removeEventListener('keyup', onKeyUp);
+            if (window.electronAPI && window.electronAPI.setHotkeyCapture) window.electronAPI.setHotkeyCapture(false);
             captured = true;
         };
         
@@ -358,9 +421,10 @@ async function startKeyCapture(action, inputElement) {
 // ИНИЦИАЛИЗАЦИЯ
 // ============================================================
 
-function initHotkeysUI() {
+async function initHotkeysUI() {
     console.log('🎮 Инициализация горячих клавиш...');
     
+    await loadHotkeyEnabled();
     loadHotkeys();
     updateHotkeysUI();
     
@@ -390,8 +454,18 @@ function initHotkeysUI() {
         });
     });
     
+    // Переключатели "Вкл"
+    document.querySelectorAll('.hotkey-enable-cb').forEach(cb => {
+        cb.addEventListener('change', function() {
+            setHotkeyEnabled(this.dataset.action, this.checked);
+        });
+    });
+
     // Кнопка сброса
     document.getElementById('resetHotkeysBtn')?.addEventListener('click', () => {
+        hotkeyEnabled = {};
+        localStorage.setItem('hotkeysEnabled', '{}');
+        if (window.electronAPI && window.electronAPI.setHotkeyEnabled) window.electronAPI.setHotkeyEnabled(hotkeyEnabled);
         for (const [action, value] of Object.entries(DEFAULT_HOTKEYS)) {
             hotkeys[action] = value;
             registerRendererHotkey(action, value);
@@ -421,6 +495,22 @@ if (window.electronAPI && window.electronAPI.on) {
         console.log('📥 Загружены hotkeys из main:', hotkeys);
         for (const [action, binding] of Object.entries(hotkeys)) {
             registerRendererHotkey(action, binding);
+        }
+    });
+}
+
+// C# не смог зарегистрировать бинд (неизвестная клавиша, нужен модификатор, дубликат)
+if (window.electronAPI && window.electronAPI.onHotkeysFailed) {
+    window.electronAPI.onHotkeysFailed((event, failed) => {
+        const reasons = {
+            'needs-modifier': 'нужен Ctrl, Alt, Shift или Win',
+            'bad-key': 'такую клавишу система не распознаёт',
+            'duplicate': 'эта комбинация уже занята другим действием'
+        };
+        for (const f of failed || []) {
+            if (typeof showToast === 'function') {
+                showToast(`Бинд «${f.action}» не работает: ${reasons[f.reason] || f.reason}`, 'error');
+            }
         }
     });
 }

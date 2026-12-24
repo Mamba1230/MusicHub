@@ -4,9 +4,12 @@ const { contextBridge, ipcRenderer } = require('electron');
 // Локализация: словарь приходит синхронно, до выполнения скриптов страницы
 let __i18n = { locale: 'ru_RU', tag: 'ru-RU', dict: {}, dir: 'ltr' };
 try { __i18n = ipcRenderer.sendSync('i18n:get-sync') || __i18n; } catch (e) {}
+let __appVersion = '';
+try { __appVersion = ipcRenderer.sendSync('app:get-version') || ''; } catch (e) {}
 
 // Единый объект API
 const api = {
+    appVersion: __appVersion,
 
     // ==========================================================
     // ЛОКАЛИЗАЦИЯ
@@ -188,6 +191,12 @@ const api = {
     updateHotkeys: (hotkeys) => ipcRenderer.send('update-hotkeys', hotkeys),
     getHotkeysFromStorage: () => ipcRenderer.invoke('get-hotkeys-from-storage'),
     onHotkeyPressed: (callback) => ipcRenderer.on('hotkey-pressed', callback),
+    // Бинды слушает C# (media_watcher.exe): включение/выключение, запись нового бинда, обратная связь
+    getHotkeyEnabled: () => ipcRenderer.invoke('get-hotkey-enabled'),
+    setHotkeyEnabled: (map) => ipcRenderer.send('update-hotkey-enabled', map),
+    setHotkeyCapture: (on) => ipcRenderer.send('hotkeys-capture', !!on),
+    onHotkeyHandled: (callback) => ipcRenderer.on('hotkey-handled', callback),
+    onHotkeysFailed: (callback) => ipcRenderer.on('hotkeys-failed', callback),
     onGlobalSwitch: (callback) => ipcRenderer.on('global-switch', callback),
 
     // Fallback для горячих клавиш

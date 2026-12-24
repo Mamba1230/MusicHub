@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
+using System.Collections.Generic;
 
 namespace MediaInfoWatcher
 {
@@ -47,17 +48,12 @@ namespace MediaInfoWatcher
 
         static Stream stdout;
 
-        // AUMID основного приложения (второй аргумент запуска)
+        // Запуск: MediaInfoWatcher.exe [parentPid]
         static string ownAumid = "";
 
-        // Запуск: MediaInfoWatcher.exe [parentPid] [aumid]
         static async Task Main(string[] args)
         {
             stdout = Console.OpenStandardOutput();
-
-            // Нужно прочитать ДО первого поиска сессии
-            if (args.Length > 1)
-                ownAumid = args[1];
 
             try
             {
@@ -68,12 +64,13 @@ namespace MediaInfoWatcher
                 return;
             }
 
-            // Следим за появлением и исчезновением сессий, а не за "главной" сессией Windows
-            sessionManager.SessionsChanged += (s, e) => OnSessionChanged();
+            sessionManager.CurrentSessionChanged += (s, e) => OnSessionChanged();
             OnSessionChanged();
 
             if (args.Length > 0 && int.TryParse(args[0], out int pid))
                 _ = WatchParentPidAsync(pid);
+            if (args.Length > 1)
+                ownAumid = args[1];   // ← AUMID из main
             _ = WatchStdinAsync();
 
             try { await Task.Delay(Timeout.Infinite, appCts.Token); }
@@ -98,6 +95,7 @@ namespace MediaInfoWatcher
             appCts.Cancel();
         }
 
+        // Когда Electron закрывается, stdin у дочернего процесса закрывается -> EOF
         // stdin: построчные JSON-команды от Electron. Когда Electron закрывается,
         // stdin у дочернего процесса закрывается -> EOF -> завершаем работу.
         static async Task WatchStdinAsync()
@@ -116,7 +114,8 @@ namespace MediaInfoWatcher
             appCts.Cancel();
         }
 
-        // Формат: {"cmd":"seek","position":<тики 100 нс от начала трека>}
+        // Команды: seek, hotkeys, hotkeys_pause, media.
+        // Формат seek: {"cmd":"seek","position":<тики 100 нс от начала трека>}
         static void HandleCommand(string line)
         {
             try
@@ -131,6 +130,19 @@ namespace MediaInfoWatcher
                         if (root.TryGetProperty("position", out var posEl) && posEl.TryGetInt64(out long ticks) && ticks >= 0)
                             _ = SeekAsync(ticks);
                         break;
+                    case "hotkeys":
+                        ConfigureHotkeys(root);
+                        break;
+                    case "hotkeys_pause":
+                        HotkeyEngine.SetPaused(root.TryGetProperty("paused", out var pausedEl) && pausedEl.ValueKind == JsonValueKind.True);
+                        break;
+                    case "media":
+                    {
+                        string mediaAction = root.TryGetProperty("action", out var actEl) ? actEl.GetString() : "";
+                        long mediaId = root.TryGetProperty("id", out var idEl) && idEl.TryGetInt64(out long idVal) ? idVal : 0;
+                        _ = RunMediaCommandAsync(mediaAction, mediaId);
+                        break;
+                    }
                 }
             }
             catch (Exception ex) { Console.Error.WriteLine($"HandleCommand error: {ex.Message}"); }
@@ -162,35 +174,112 @@ namespace MediaInfoWatcher
             catch (Exception ex) { Console.Error.WriteLine($"SeekAsync error: {ex.Message}"); }
         }
 
-        // ---------- Сессии и события ----------
+        // ---------- Горячие клавиши и прямые медиа-команды ----------
+        // BEGIN-HK
 
-        // Пропускаем только MusicHub: "MusicHub.exe", "com.musichub.app"
-        // или AUMID, который передал основной процесс (например, при npm start)
-        static bool IsMusicHub(GlobalSystemMediaTransportControlsSession s)
+        // Команды плееру отправляются напрямую в системный медиа-API Windows (SMTC),
+        // без эмуляции нажатия медиа-клавиш.
+        static async Task<bool> ExecuteMediaAsync(string action)
+        {
+            GlobalSystemMediaTransportControlsSession s;
+            lock (sessionLock) { s = currentSession; }
+            if (s == null)
+            {
+                try { s = sessionManager?.GetCurrentSession(); } catch { s = null; }
+            }
+            if (s == null) return false;
+
+            try
+            {
+                switch (action)
+                {
+                    case "playpause":
+                    {
+                        if (await s.TryTogglePlayPauseAsync()) return true;
+                        // Не все плееры понимают "переключить" - пробуем явные Play/Pause
+                        var status = s.GetPlaybackInfo()?.PlaybackStatus;
+                        if (status == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+                            return await s.TryPauseAsync();
+                        return await s.TryPlayAsync();
+                    }
+                    case "next":
+                        return await s.TrySkipNextAsync();
+                    case "prev":
+                    case "previous":
+                        return await s.TrySkipPreviousAsync();
+                    case "stop":
+                        // Stop поддерживают не все плееры - тогда хотя бы пауза
+                        if (await s.TryStopAsync()) return true;
+                        return await s.TryPauseAsync();
+                }
+            }
+            catch (Exception ex) { Console.Error.WriteLine($"ExecuteMediaAsync({action}) error: {ex.Message}"); }
+            return false;
+        }
+
+        static bool IsMediaAction(string action)
+        {
+            return action == "playpause" || action == "next" || action == "prev" || action == "previous" || action == "stop";
+        }
+
+        // Нажата зарегистрированная комбинация. Медиа-действия выполняем здесь же,
+        // громкость отдаём приложению (она двигает ползунок внутри UI).
+        static async Task OnHotkeyAsync(string action)
         {
             try
             {
-                string id = s.SourceAppUserModelId ?? "";
-                return id.Contains("musichub", StringComparison.OrdinalIgnoreCase)
-                    || (ownAumid.Length > 0 && id.Equals(ownAumid, StringComparison.OrdinalIgnoreCase));
+                if (IsMediaAction(action))
+                {
+                    bool ok = await ExecuteMediaAsync(action);
+                    WriteLine(JsonSerializer.Serialize(new { type = "hotkey", action, handled = true, ok }));
+                }
+                else
+                {
+                    WriteLine(JsonSerializer.Serialize(new { type = "hotkey", action, handled = false }));
+                }
             }
-            catch { return false; }
+            catch (Exception ex) { Console.Error.WriteLine($"OnHotkeyAsync error: {ex.Message}"); }
         }
+
+        // Формат: {"cmd":"hotkeys","bindings":{"playpause":{"key":"Control+Shift+Space","enabled":true},...}}
+        static void ConfigureHotkeys(JsonElement root)
+        {
+            HotkeyEngine.OnTrigger = action => { _ = OnHotkeyAsync(action); };
+
+            JsonElement bindingsEl = default;
+            if (root.TryGetProperty("bindings", out var b)) bindingsEl = b;
+
+            List<string> registered;
+            List<KeyValuePair<string, string>> failed;
+            HotkeyEngine.Configure(bindingsEl, out registered, out failed);
+
+            var failedList = new List<object>();
+            foreach (var f in failed) failedList.Add(new { action = f.Key, reason = f.Value });
+
+            // hook=true: клавиши ведёт C#, Electron свои globalShortcut не регистрирует.
+            // Если включённых биндов нет, хук не нужен, но и запасной путь Electron тоже ни к чему.
+            bool hook = registered.Count == 0 || HotkeyEngine.HookInstalled;
+            WriteLine(JsonSerializer.Serialize(new { type = "hotkeys-status", hook, registered, failed = failedList }));
+        }
+
+        // Формат: {"cmd":"media","action":"next","id":12} -> {"type":"media-result","id":12,"ok":true}
+        static async Task RunMediaCommandAsync(string action, long id)
+        {
+            bool ok = false;
+            try { ok = await ExecuteMediaAsync(action); }
+            catch (Exception ex) { Console.Error.WriteLine($"RunMediaCommandAsync error: {ex.Message}"); }
+            WriteLine(JsonSerializer.Serialize(new { type = "media-result", id, ok }));
+        }
+        // END-HK
+
+        // ---------- Сессии и события ----------
 
         static void OnSessionChanged()
         {
             lock (sessionLock)
             {
                 UnsubscribeSession();
-                try
-                {
-                    foreach (var s in sessionManager.GetSessions())
-                    {
-                        // Виден в консоли, помогает узнать настоящий AUMID
-                        Console.Error.WriteLine($"[SESSION] {s.SourceAppUserModelId}");
-                        if (IsMusicHub(s)) { currentSession = s; break; }
-                    }
-                }
+                try { currentSession = sessionManager.GetCurrentSession(); }
                 catch { currentSession = null; }
 
                 if (currentSession != null)
@@ -340,8 +429,9 @@ namespace MediaInfoWatcher
         // ---------- Источник музыки ----------
 
         // Определяет процесс-источник по AUMID сессии.
-        // ОГРАНИЧЕНИЕ: у UWP-приложений окно может принадлежать ApplicationFrameHost -
-        // тогда источник не найдётся (0/""/"").
+        // ОГРАНИЧЕНИЕ: для браузеров (Chrome/Edge/Firefox) результат - сам браузер, а не вкладка.
+        // Штатно (через GSMTC) узнать вкладку нельзя.
+        // Также: у UWP-приложений окно может принадлежать ApplicationFrameHost - тогда источник не найдётся (0/""/"").
         static (int pid, string name, string path) ResolveSource(string aumid)
         {
             if (string.IsNullOrEmpty(aumid)) return NoSource;
@@ -389,9 +479,9 @@ namespace MediaInfoWatcher
             if (bang > 0) key = aumid.Substring(0, bang);
 
             // Достаём «человеческое» имя из AUMID:
-            //   "com.musichub.app" → ["com.musichub.app", "musichub"]
+            //   "com.musichub.app" → ["com.musichub.app", "musichub", "app"]
             //   "electron"         → ["electron"]
-            //   "MusicHub.exe"     → ["musichub.exe", "musichub"]
+            //   "MusicHub.exe"     → ["musichub", "musichub.exe"]
             string lower = key.ToLowerInvariant();
             var candidates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             candidates.Add(lower);
@@ -413,19 +503,24 @@ namespace MediaInfoWatcher
             {
                 try
                 {
-                    // Себя пропускаем
-                    if (result.pid != 0 || p.Id == Environment.ProcessId) continue;
+                    if (result.pid != 0) break;
 
-                    // Сравниваем только имя процесса: путь может содержать "musichub" у чужих exe
-                    string procName = p.ProcessName ?? "";
+                    string procName = "";
+                    try { procName = p.ProcessName ?? ""; } catch { }
+
+                    string path = null;
+                    try { path = p.MainModule?.FileName; } catch { }
+
+                    // УБРАНО: p.MainWindowHandle != IntPtr.Zero
+                    // Иначе свёрнутое в трей окно (MainWindowHandle = 0) отбрасывается
+
+                    string combined = (procName + " " + (path ?? "")).ToLowerInvariant();
 
                     foreach (var candidate in candidates)
                     {
-                        if (procName.Contains(candidate, StringComparison.OrdinalIgnoreCase))
+                        if (combined.IndexOf(candidate, StringComparison.OrdinalIgnoreCase) >= 0)
                         {
-                            string path = "";
-                            try { path = p.MainModule?.FileName ?? ""; } catch { }
-                            result = (p.Id, procName, path);
+                            result = (p.Id, procName, path ?? "");
                             break;
                         }
                     }
@@ -588,6 +683,283 @@ namespace MediaInfoWatcher
             if (d[0] == 0xFF && d[1] == 0xD8 && d[2] == 0xFF) return true;                          // JPEG
             if (d[0] == 0x89 && d[1] == 0x50 && d[2] == 0x4E && d[3] == 0x47) return true;          // PNG
             return false;
+        }
+    }
+
+    // ==========================================================
+    // ГЛОБАЛЬНЫЕ ГОРЯЧИЕ КЛАВИШИ
+    // Низкоуровневый хук клавиатуры (WH_KEYBOARD_LL) в своём потоке с циклом сообщений.
+    // Нажатая комбинация из списка "съедается" (приложение в фокусе её не увидит),
+    // действие выполняется в пуле потоков, чтобы хук отвечал мгновенно.
+    // ==========================================================
+    static class HotkeyEngine
+    {
+        const int WH_KEYBOARD_LL = 13;
+        const int WM_KEYDOWN = 0x0100, WM_KEYUP = 0x0101, WM_SYSKEYDOWN = 0x0104, WM_SYSKEYUP = 0x0105;
+        const uint MOD_CTRL = 1, MOD_ALT = 2, MOD_SHIFT = 4, MOD_WIN = 8;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct KBDLLHOOKSTRUCT { public uint vkCode; public uint scanCode; public uint flags; public uint time; public IntPtr dwExtraInfo; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int ptX; public int ptY; }
+
+        delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
+        [DllImport("user32.dll")]
+        static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+        [DllImport("user32.dll")]
+        static extern int GetMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
+        [DllImport("user32.dll")]
+        static extern short GetAsyncKeyState(int vKey);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr GetModuleHandle(string lpModuleName);
+
+        sealed class Binding { public string Action; public uint Mods; public int Vk; }
+
+        // Снимок привязок: заменяется целиком, поэтому хуку не нужны блокировки
+        static volatile Binding[] bindings = new Binding[0];
+        static long pausedUntilTicks = 0;                       // пауза на время записи нового бинда
+        static readonly HashSet<int> swallowed = new HashSet<int>();   // трогает только поток хука
+        static LowLevelKeyboardProc proc;                       // ссылка нужна, чтобы GC не убрал делегат
+        static IntPtr hookHandle = IntPtr.Zero;
+        static readonly object startLock = new object();
+        static bool started = false;
+
+        // (action, isRepeat) - вызывается в пуле потоков
+        public static Action<string> OnTrigger;
+
+        public static bool HookInstalled { get { return hookHandle != IntPtr.Zero; } }
+
+        // Пока человек в настройках нажимает новую комбинацию, хук не должен её перехватывать.
+        // Пауза сама заканчивается через 10 с, если окно не прислало "снять паузу".
+        public static void SetPaused(bool paused)
+        {
+            Interlocked.Exchange(ref pausedUntilTicks, paused ? Environment.TickCount64 + 10000 : 0);
+        }
+
+        static bool IsPaused()
+        {
+            long until = Interlocked.Read(ref pausedUntilTicks);
+            return until != 0 && Environment.TickCount64 < until;
+        }
+
+        // Принимает объект вида {"playpause":{"key":"Control+Shift+Space","enabled":true}, ...}
+        public static void Configure(System.Text.Json.JsonElement root, out List<string> registered, out List<KeyValuePair<string, string>> failed)
+        {
+            registered = new List<string>();
+            failed = new List<KeyValuePair<string, string>>();
+            var list = new List<Binding>();
+            var used = new Dictionary<long, string>();
+
+            if (root.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                foreach (var prop in root.EnumerateObject())
+                {
+                    string action = prop.Name;
+                    var v = prop.Value;
+                    if (v.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+
+                    bool enabled = true;
+                    if (v.TryGetProperty("enabled", out var en) && (en.ValueKind == System.Text.Json.JsonValueKind.False)) enabled = false;
+                    if (!enabled) continue;   // выключенный бинд просто не регистрируется
+
+                    string key = v.TryGetProperty("key", out var kEl) && kEl.ValueKind == System.Text.Json.JsonValueKind.String ? kEl.GetString() : "";
+                    if (string.IsNullOrWhiteSpace(key)) continue;
+
+                    string reason;
+                    if (!TryParse(key, out uint mods, out int vk, out reason)) { failed.Add(new KeyValuePair<string, string>(action, reason)); continue; }
+
+                    long id = ((long)mods << 32) | (uint)vk;
+                    if (used.ContainsKey(id)) { failed.Add(new KeyValuePair<string, string>(action, "duplicate")); continue; }
+                    used[id] = action;
+
+                    list.Add(new Binding { Action = action, Mods = mods, Vk = vk });
+                    registered.Add(action);
+                }
+            }
+
+            bindings = list.ToArray();
+            if (list.Count > 0) EnsureStarted();
+        }
+
+        static bool EnsureStarted()
+        {
+            lock (startLock)
+            {
+                if (started && HookInstalled) return true;
+                started = true;
+            }
+
+            var ready = new ManualResetEventSlim(false);
+            var t = new Thread(() =>
+            {
+                proc = HookProc;
+                hookHandle = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(null), 0);
+                ready.Set();
+                if (hookHandle == IntPtr.Zero) return;
+                MSG m;
+                while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) { }
+            });
+            t.IsBackground = true;
+            t.Name = "HotkeyHook";
+            t.Start();
+            ready.Wait(3000);
+
+            if (!HookInstalled) lock (startLock) { started = false; }
+            return HookInstalled;
+        }
+
+        static uint CurrentMods()
+        {
+            uint m = 0;
+            if ((GetAsyncKeyState(0x11) & 0x8000) != 0) m |= MOD_CTRL;
+            if ((GetAsyncKeyState(0x12) & 0x8000) != 0) m |= MOD_ALT;
+            if ((GetAsyncKeyState(0x10) & 0x8000) != 0) m |= MOD_SHIFT;
+            if ((GetAsyncKeyState(0x5B) & 0x8000) != 0 || (GetAsyncKeyState(0x5C) & 0x8000) != 0) m |= MOD_WIN;
+            return m;
+        }
+
+        static IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
+        {
+            try
+            {
+                if (nCode == 0)   // HC_ACTION
+                {
+                    int msg = wParam.ToInt32();
+                    int vk = (int)Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam).vkCode;
+
+                    if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)
+                    {
+                        var list = bindings;
+                        if (list.Length > 0 && !IsPaused())
+                        {
+                            uint mods = CurrentMods();
+                            for (int i = 0; i < list.Length; i++)
+                            {
+                                var b = list[i];
+                                if (b.Vk != vk || b.Mods != mods) continue;
+
+                                bool firstPress = swallowed.Add(vk);
+                                // Автоповтор удержанной клавиши: только для громкости, остальное - один раз
+                                if (firstPress || b.Action.StartsWith("volume", StringComparison.Ordinal))
+                                {
+                                    string action = b.Action;
+                                    ThreadPool.QueueUserWorkItem(_ =>
+                                    {
+                                        try { OnTrigger?.Invoke(action); } catch { }
+                                    });
+                                }
+                                return (IntPtr)1;   // клавишу дальше не пускаем
+                            }
+                        }
+                    }
+                    else if ((msg == WM_KEYUP || msg == WM_SYSKEYUP) && swallowed.Remove(vk))
+                    {
+                        return (IntPtr)1;   // отпускание "съеденной" клавиши тоже скрываем
+                    }
+                }
+            }
+            catch { }
+            return CallNextHookEx(hookHandle, nCode, wParam, lParam);
+        }
+
+        // ---------- Разбор строки вида "Control+Shift+ArrowRight" ----------
+
+        static readonly Dictionary<string, int> NamedKeys = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            {"Space",0x20},{"Tab",0x09},{"Escape",0x1B},{"Esc",0x1B},{"Enter",0x0D},{"Return",0x0D},{"Backspace",0x08},
+            {"Delete",0x2E},{"Insert",0x2D},{"Home",0x24},{"End",0x23},{"PageUp",0x21},{"PageDown",0x22},
+            {"ArrowLeft",0x25},{"ArrowUp",0x26},{"ArrowRight",0x27},{"ArrowDown",0x28},
+            {"Left",0x25},{"Up",0x26},{"Right",0x27},{"Down",0x28},
+            {"CapsLock",0x14},{"NumLock",0x90},{"ScrollLock",0x91},{"PrintScreen",0x2C},{"Pause",0x13},{"ContextMenu",0x5D},
+            {"NumpadAdd",0x6B},{"NumpadSubtract",0x6D},{"NumpadMultiply",0x6A},{"NumpadDivide",0x6F},{"NumpadDecimal",0x6E},{"NumpadEnter",0x0D},
+            {"MediaPlayPause",0xB3},{"MediaStop",0xB2},
+            {"MediaNextTrack",0xB0},{"MediaTrackNext",0xB0},{"MediaPreviousTrack",0xB1},{"MediaTrackPrevious",0xB1},
+            {"VolumeUp",0xAF},{"VolumeDown",0xAE},{"VolumeMute",0xAD},
+            {"Plus",0xBB},{"Minus",0xBD},{"Period",0xBE},{"Comma",0xBC},
+        };
+
+        static int PunctuationVk(char c)
+        {
+            switch (c)
+            {
+                case '.': return 0xBE;  case ',': return 0xBC;  case '-': return 0xBD;  case '=': return 0xBB;
+                case '+': return 0xBB;  case ';': return 0xBA;  case '/': return 0xBF;  case '`': return 0xC0;
+                case '[': return 0xDB;  case '\\': return 0xDC; case ']': return 0xDD;  case '\'': return 0xDE;
+                default: return 0;
+            }
+        }
+
+        static int KeyToVk(string k, out bool needsModifier)
+        {
+            needsModifier = true;
+            if (string.IsNullOrEmpty(k)) return 0;
+
+            if (k.Length == 1)
+            {
+                char c = char.ToUpperInvariant(k[0]);
+                if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) return c;
+                return PunctuationVk(c);
+            }
+
+            // F1..F24 и Numpad0..9 можно вешать без модификаторов, остальное печатное - нельзя
+            if ((k[0] == 'F' || k[0] == 'f') && int.TryParse(k.Substring(1), out int f) && f >= 1 && f <= 24)
+            { needsModifier = false; return 0x70 + f - 1; }
+
+            if (k.StartsWith("Numpad", StringComparison.OrdinalIgnoreCase) && k.Length == 7 && char.IsDigit(k[6]))
+            { needsModifier = false; return 0x60 + (k[6] - '0'); }
+
+            if (NamedKeys.TryGetValue(k, out int vk))
+            {
+                if (k.StartsWith("Media", StringComparison.OrdinalIgnoreCase) || k.StartsWith("Volume", StringComparison.OrdinalIgnoreCase) ||
+                    k.StartsWith("Numpad", StringComparison.OrdinalIgnoreCase) || k.Equals("Pause", StringComparison.OrdinalIgnoreCase) ||
+                    k.Equals("PrintScreen", StringComparison.OrdinalIgnoreCase) || k.Equals("ScrollLock", StringComparison.OrdinalIgnoreCase))
+                    needsModifier = false;
+                return vk;
+            }
+            return 0;
+        }
+
+        public static bool TryParse(string binding, out uint mods, out int vk, out string reason)
+        {
+            mods = 0; vk = 0; reason = "";
+            if (string.IsNullOrWhiteSpace(binding)) { reason = "bad-key"; return false; }
+
+            // Клавиша "+" сама по себе: "Control+Shift++"
+            string work = binding.Trim();
+            string plainKey = null;
+            if (work.EndsWith("++", StringComparison.Ordinal)) { plainKey = "+"; work = work.Substring(0, work.Length - 1); }
+            else if (work == "+") { plainKey = "+"; work = ""; }
+
+            string[] parts = work.Split('+');
+            string mainKey = plainKey;
+            foreach (var raw in parts)
+            {
+                string p = raw.Trim();
+                if (p.Length == 0) continue;
+                switch (p.ToLowerInvariant())
+                {
+                    case "control": case "ctrl": mods |= MOD_CTRL; break;
+                    case "alt": mods |= MOD_ALT; break;
+                    case "shift": mods |= MOD_SHIFT; break;
+                    case "meta": case "win": case "super": case "cmd": case "command": mods |= MOD_WIN; break;
+                    default:
+                        if (mainKey != null) { reason = "bad-key"; return false; }   // две основные клавиши
+                        mainKey = p;
+                        break;
+                }
+            }
+
+            if (mainKey == null) { reason = "bad-key"; return false; }
+            vk = KeyToVk(mainKey, out bool needsModifier);
+            if (vk == 0) { reason = "bad-key"; return false; }
+
+            // Одинокая буква или стрелка на всю систему сделала бы невозможной обычную работу
+            if (needsModifier && mods == 0) { reason = "needs-modifier"; vk = 0; return false; }
+            return true;
         }
     }
 }

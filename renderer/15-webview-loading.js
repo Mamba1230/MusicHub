@@ -50,6 +50,10 @@ function ensureMhStyles() {
             animation: mhSpin .8s linear infinite;
         }
         @keyframes mhSpin { to { transform: rotate(360deg); } }
+        #mhLoadingOverlay .mh-icon-slot { display: none; width: 130px; height: 130px; }
+        #mhLoadingOverlay .mh-icon-slot svg { width: 100%; height: 100%; }
+        #mhLoadingOverlay.mh-long .mh-spinner { display: none; }
+        #mhLoadingOverlay.mh-long .mh-icon-slot { display: block; }
         #mhContinueDialog {
             position: fixed; inset: 0; z-index: 100000; display: flex;
             align-items: center; justify-content: center; background: rgba(0,0,0,0.55);
@@ -78,6 +82,7 @@ function ensureMhStyles() {
 // (страница фактически готова ~на 80%, остальное догружается в фоне).
 const MH_LOAD_TIMEOUT_MS = 20000;       // страховка: если событие окончания не пришло
 const MH_LOAD_SHOW_DELAY_MS = 900;      // плашку показываем только после этой задержки
+const MH_LOAD_LONG_MS = 3000;           // дольше этого показываем анимированную иконку вместо спиннера
 const MH_LOAD_HIDE_EARLY_MS = 1200;     // после dom-ready ещё подержим максимум столько
 let mhLoadingTicker = null;
 
@@ -87,7 +92,7 @@ function ensureLoadingOverlay() {
     ensureMhStyles();
     ov = document.createElement('div');
     ov.id = 'mhLoadingOverlay';
-    ov.innerHTML = `<div class="mh-spinner"></div><div class="mh-load-text">${_t('js.zagruzka')}</div>`;
+    ov.innerHTML = `<div class="mh-spinner"></div><div class="mh-icon-slot"></div><div class="mh-load-text">${_t('js.zagruzka')}</div>`;
     document.body.appendChild(ov);
     return ov;
 }
@@ -118,6 +123,11 @@ function updateLoadingOverlay() {
     ov.style.top = r.top + 'px';
     ov.style.width = r.width + 'px';
     ov.style.height = r.height + 'px';
+    // Долгая загрузка: вместо спиннера — иконка MusicHub в состоянии loading
+    const long = !!active && (Date.now() - (active._mhLoadStart || 0)) > MH_LOAD_LONG_MS;
+    ov.classList.toggle('mh-long', long);
+    const slot = ov.querySelector('.mh-icon-slot');
+    if (long && slot && !slot.firstChild && typeof MHIcon !== 'undefined') MHIcon.mount(slot, 'loading');
     const txt = ov.querySelector('.mh-load-text');
     if (txt) txt.textContent = _t('js.zagruzka_2') + mhServiceName(active.id) + '…';
     ov.style.display = 'flex';

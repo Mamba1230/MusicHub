@@ -1935,6 +1935,19 @@ body.light-theme .mcp-log-item { border-bottom-color: rgba(0,0,0,0.07); }
     color: #000;
 }
 
+/* Переключатель "Вкл" у бинда: не растягиваем как текстовое поле */
+.hotkey-controls input[type="checkbox"] {
+    width: auto;
+    min-width: 0;
+    flex: 0 0 auto;
+    padding: 0;
+}
+
+.hotkey-controls.hotkey-disabled input[type="text"] {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
 /* Audio meter */
 .audio-meter-box {
     background: var(--bg-secondary);

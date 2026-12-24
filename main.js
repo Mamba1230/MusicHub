@@ -197,7 +197,8 @@ let authProcess = null;
 let authRestartCount = 0;
 const MAX_RESTARTS = 5;
 
-const APP_VERSION = '3.8.5';
+// Единый источник версии: package.json (меняется только там)
+const APP_VERSION = require('./package.json').version;
 
 // Константы
 const CHROME_STORE_API = 'https://clients2.google.com/service/update2/crx';
@@ -990,6 +991,70 @@ ipcMain.on('update-track-info', (event, trackInfo) => {
 
 // Глобальные переменные для клавиш
 let registeredHotkeys = {};
+
+// ---------- Горячие клавиши слушает media_watcher.exe (C#) ----------
+// Electron (globalShortcut + before-input-event) остаётся запасным путём на случай,
+// если watcher не запущен или не смог поставить хук.
+let watcherHotkeysActive = false;   // true - клавиши ведёт C#
+let currentHotkeysMap = null;       // последние привязки {action: 'Control+Shift+Space'}
+let hotkeyEnabled = {};             // {action: false} - выключенные бинды; нет записи = включён
+
+function sanitizeHotkeyEnabled(obj) {
+    const out = {};
+    if (obj && typeof obj === 'object') {
+        for (const [k, v] of Object.entries(obj)) {
+            if (typeof k === 'string' && k.length < 40) out[k] = v !== false;
+        }
+    }
+    return out;
+}
+
+function hotkeyEnabledPath() {
+    return path.join(app.getPath('userData'), 'hotkeys-enabled.json');
+}
+
+function loadHotkeyEnabled() {
+    try {
+        const p = hotkeyEnabledPath();
+        if (fs.existsSync(p)) hotkeyEnabled = sanitizeHotkeyEnabled(JSON.parse(fs.readFileSync(p, 'utf8')));
+    } catch (err) {
+        console.error('❌ Ошибка загрузки hotkeys-enabled:', err);
+    }
+}
+
+function saveHotkeyEnabled() {
+    try {
+        fs.writeFileSync(hotkeyEnabledPath(), JSON.stringify(hotkeyEnabled, null, 2));
+    } catch (err) {
+        console.error('❌ Ошибка сохранения hotkeys-enabled:', err);
+    }
+}
+
+function isHotkeyOn(action) {
+    return hotkeyEnabled[action] !== false;
+}
+
+// Команда в stdin media_watcher.exe. false - watcher сейчас недоступен.
+function watcherSend(obj) {
+    const child = mediaWatcherProcess;
+    if (!child || !child.stdin || child.stdin.destroyed) return false;
+    try {
+        child.stdin.write(JSON.stringify(obj) + '\n');
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// Отправляем в C# все привязки вместе с флагами "включён"
+function syncWatcherHotkeys() {
+    if (!currentHotkeysMap) return;
+    const bindings = {};
+    for (const [action, key] of Object.entries(currentHotkeysMap)) {
+        if (typeof key === 'string' && key) bindings[action] = { key, enabled: isHotkeyOn(action) };
+    }
+    watcherSend({ cmd: 'hotkeys', bindings });
+}
 let hotkeyListeners = {};
 
 // ============================================================
@@ -1117,6 +1182,7 @@ function registerHotkeyWithFallback(action, binding) {
 // Основная функция регистрации всех клавиш
 function registerAllHotkeys(hotkeys) {
     console.log('🔄 Регистрация горячих клавиш:', hotkeys);
+    currentHotkeysMap = hotkeys;
     
     // Отключаем все старые globalShortcut
     try {
@@ -1140,6 +1206,18 @@ function registerAllHotkeys(hotkeys) {
             continue;
         }
         
+        // Выключенный бинд нигде не регистрируем
+        if (!isHotkeyOn(action)) {
+            console.log(`⏸ Выключена: ${action} → ${binding}`);
+            continue;
+        }
+
+        // Клавиши ведёт media_watcher.exe, запасной путь Electron не нужен
+        if (watcherHotkeysActive) {
+            registeredCount++;
+            continue;
+        }
+
         // === СОХРАНЯЕМ ВСЕ КЛАВИШИ В registeredHotkeys ===
         // Они будут обрабатываться через before-input-event
         registeredHotkeys[action] = binding;
@@ -1183,6 +1261,7 @@ function registerAllHotkeys(hotkeys) {
     }
     
     console.log(`✅ Зарегистрировано ${registeredCount} горячих клавиш`);
+    syncWatcherHotkeys();
     return registeredCount;
 }
 
@@ -1236,6 +1315,8 @@ function getDefaultHotkeys() {
 // ============================================================
 
 function initHotkeys() {
+    loadHotkeyEnabled();
+
     // Пробуем загрузить из файла
     let hotkeys = loadHotkeysFromFile();
     
@@ -1269,6 +1350,23 @@ ipcMain.on('update-hotkeys', (event, hotkeys) => {
     
     // Регистрируем
     registerAllHotkeys(hotkeys);
+});
+
+ipcMain.handle('get-hotkey-enabled', () => hotkeyEnabled);
+
+// Синхронно отдаём версию в preload (нужна для интерфейса)
+ipcMain.on('app:get-version', (event) => { event.returnValue = APP_VERSION; });
+
+ipcMain.on('update-hotkey-enabled', (event, map) => {
+    hotkeyEnabled = sanitizeHotkeyEnabled(map);
+    saveHotkeyEnabled();
+    console.log('📥 MAIN получил hotkeys-enabled:', hotkeyEnabled);
+    if (currentHotkeysMap) registerAllHotkeys(currentHotkeysMap);
+});
+
+// Пока в настройках записывают новый бинд, хук C# не должен его перехватывать
+ipcMain.on('hotkeys-capture', (event, on) => {
+    watcherSend({ cmd: 'hotkeys_pause', paused: !!on });
 });
 
 ipcMain.handle('get-hotkeys-from-storage', () => {
@@ -3030,8 +3128,39 @@ ipcMain.on('open-external-url', (event, url) => {
 
 
 
-// ========== УПРАВЛЕНИЕ МЕДИА-КНОПКАМИ ЧЕРЕЗ VOLUMECONTROLLER ==========
+// ========== УПРАВЛЕНИЕ МЕДИА: НАПРЯМУЮ ЧЕРЕЗ WINDOWS (SMTC) ==========
+// Команда уходит в media_watcher.exe, тот шлёт её сессии плеера через системный медиа-API.
+// Результат: true/false от плеера, null - watcher недоступен или не ответил.
+const pendingMediaCmds = new Map();
+let mediaCmdSeq = 0;
+
+function watcherMediaCommand(action) {
+    return new Promise((resolve) => {
+        const id = ++mediaCmdSeq;
+        const timer = setTimeout(() => { pendingMediaCmds.delete(id); resolve(null); }, 1500);
+        pendingMediaCmds.set(id, (ok) => {
+            clearTimeout(timer);
+            pendingMediaCmds.delete(id);
+            resolve(ok);
+        });
+        if (!watcherSend({ cmd: 'media', action, id })) {
+            clearTimeout(timer);
+            pendingMediaCmds.delete(id);
+            resolve(null);
+        }
+    });
+}
+
 async function sendMediaCommand(command) {
+    // command: 'playpause', 'stop', 'next', 'previous'
+    const direct = await watcherMediaCommand(command === 'previous' ? 'prev' : command);
+    if (direct === true) return true;
+    // Запасной путь: watcher не отвечает или плеер отказал - эмулируем медиа-клавишу
+    return await sendMediaCommandViaKeys(command);
+}
+
+// ========== ЗАПАСНОЙ ПУТЬ: ЭМУЛЯЦИЯ МЕДИА-КЛАВИШ ЧЕРЕЗ VOLUMECONTROLLER ==========
+async function sendMediaCommandViaKeys(command) {
     // command: 'playpause', 'stop', 'next', 'previous'
     const port = 9876;
     const url = `http://localhost:${port}/media-${command}`;
@@ -3547,6 +3676,34 @@ function handleWatcherMessage(msg) {
             break;
         }
 
+        case 'hotkeys-status': {
+            const wasActive = watcherHotkeysActive;
+            watcherHotkeysActive = !!msg.hook;
+            console.log(`⌨️ Горячие клавиши в C#: ${watcherHotkeysActive ? 'работают' : 'недоступны, запасной путь Electron'}`,
+                msg.registered || [], msg.failed || []);
+            if (Array.isArray(msg.failed) && msg.failed.length) sendToRenderer('hotkeys-failed', msg.failed);
+            if (wasActive !== watcherHotkeysActive && currentHotkeysMap) registerAllHotkeys(currentHotkeysMap);
+            return;
+        }
+
+        case 'hotkey': {
+            if (!isHotkeyOn(msg.action)) return;
+            if (msg.handled) {
+                // Медиа-команду C# уже выполнил сам, интерфейсу нужна только обратная связь
+                sendToRenderer('hotkey-handled', { action: msg.action, ok: !!msg.ok });
+            } else {
+                // Громкость двигает ползунок в самом приложении
+                sendToRenderer('hotkey-pressed', msg.action);
+            }
+            return;
+        }
+
+        case 'media-result': {
+            const done = pendingMediaCmds.get(msg.id);
+            if (done) done(!!msg.ok);
+            return;
+        }
+
         case 'clear':
             resetMediaState();
             updateCurrentArtwork();
@@ -3586,10 +3743,16 @@ function startMediaWatcher() {
 
     child.stderr.on('data', (d) => console.error('⚠️ Watcher stderr:', d.toString()));
     child.stdin.on('error', () => {});
+    syncWatcherHotkeys();   // watcher (пере)запущен - отдаём ему привязки
 
     child.on('close', (code) => {
         console.log('💀 Watcher exited with code:', code);
         if (mediaWatcherProcess === child) mediaWatcherProcess = null;
+        for (const done of [...pendingMediaCmds.values()]) done(null);   // ждущие команды уходят на запасной путь
+        if (watcherHotkeysActive) {
+            watcherHotkeysActive = false;
+            if (currentHotkeysMap) registerAllHotkeys(currentHotkeysMap);   // возвращаем клавиши Electron
+        }
         resetMediaState();
         sendToRenderer('media-clear', null);
         overlayBroadcast();
@@ -3748,6 +3911,7 @@ ipcMain.handle('media-get-state', async () => ({
 
 // Запускаем при старте
 app.whenReady().then(() => {
+    loadHotkeyEnabled();
     startVolumeController();
     startMediaWatcher();
     registerProtocol();

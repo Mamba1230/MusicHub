@@ -36,7 +36,7 @@ const SETTINGS_KEYS = [
     // Интеграции
     'discordRPCEnabled',
     // Горячие клавиши
-    'hotkeys', 'tabBinding', 'tabBindingEnabled',
+    'hotkeys', 'hotkeysEnabled', 'tabBinding', 'tabBindingEnabled',
     // Прочее
     'alwaysOnTop', 'ignoredUpdateVersion',
     'sidebarWidth',

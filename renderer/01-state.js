@@ -100,7 +100,14 @@ window.testStartupPage = function(page) {
 // ============================================================
 // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ
 // ============================================================
-const APP_VERSION = '3.8.5';
+// Версия берётся из package.json через preload; нигде больше её не задаём
+const APP_VERSION = (window.electronAPI && window.electronAPI.appVersion) || '';
+// Подставляем версию во все элементы с data-app-version
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-app-version]').forEach(el => {
+        el.textContent = (el.dataset.appVersionPrefix || '') + APP_VERSION;
+    });
+});
 
 // ============================================================
 // НАСТРОЙКИ ПО УМОЛЧАНИЮ И СБРОС

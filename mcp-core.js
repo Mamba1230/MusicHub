@@ -40,7 +40,7 @@ function toolSchema(t) {
 function createMcpHandler(deps) {
     const serverInfo = {
         name: deps.serverName || 'musichub',
-        version: deps.serverVersion || '3.8.5'
+        version: deps.serverVersion || require('./package.json').version
     };
 
     function allowedTools() {

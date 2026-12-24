@@ -475,6 +475,53 @@ if (window.electronAPI && window.electronAPI.onHotkeyPressed) {
     });
 }
 
+// Медиа-команду по биндy уже выполнил C# (media_watcher.exe) напрямую через Windows.
+// Здесь только то, что раньше делали handlePlayPause/handleNext/...: тосты и состояние кнопки.
+function onMediaHotkeyHandled(action, ok) {
+    const toast = (key, type) => { if (typeof showToast === 'function') showToast(_t(key), type); };
+
+    if (!ok) {
+        if (action === 'playpause') toast('js.ne_udalos_pereklyuchit_vosproizveden', 'error');
+        else if (action === 'stop') toast('js.ne_udalos_ostanovit', 'error');
+        else toast('js.ne_udalos_pereklyuchit', 'error');
+        return;
+    }
+
+    switch (action) {
+        case 'playpause': {
+            const before = isMediaPlaying;
+            updatePlayButton(!before);
+            toast(!before ? 'js.vosproizvedenie' : 'js.pauza', 'success');
+            // Через 700 мс сверяемся с реальным состоянием плеера
+            setTimeout(async () => {
+                try {
+                    const st = await window.electronAPI.mediaGetState();
+                    if (typeof st?.is_playing === 'boolean' && st.is_playing !== isMediaPlaying) {
+                        applySystemPlayState(st.is_playing);
+                    }
+                } catch (e) {}
+            }, 700);
+            break;
+        }
+        case 'next': toast('js.sleduyuschiy_trek', 'success'); break;
+        case 'prev': toast('js.predyduschiy_trek', 'success'); break;
+        case 'stop': {
+            updatePlayButton(false);
+            const statusEl = document.getElementById('mediaStatus');
+            if (statusEl) {
+                statusEl.textContent = _t('js.ostanovleno');
+                statusEl.className = 'media-status-stopped';
+            }
+            toast('js.vosproizvedenie_polnostyu_ostanovlen', 'info');
+            break;
+        }
+    }
+}
+
+if (window.electronAPI && window.electronAPI.onHotkeyHandled) {
+    window.electronAPI.onHotkeyHandled((event, data) => onMediaHotkeyHandled(data.action, data.ok));
+}
+
 console.log('🎮 Обработчик горячих клавиш из main зарегистрирован');
 
 function getKeyName(key) {
