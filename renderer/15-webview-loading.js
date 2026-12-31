@@ -113,6 +113,8 @@ function updateLoadingOverlay() {
         if (elapsed > MH_LOAD_TIMEOUT_MS) active._mhLoading = false;
         else if (elapsed >= MH_LOAD_SHOW_DELAY_MS) show = true; // раньше порога плашку не показываем
     }
+    // Музыка уже играет — значит, сервис загружен: плашку убираем и больше не показываем
+    if (show && typeof isMediaPlaying !== 'undefined' && isMediaPlaying) { active._mhLoading = false; show = false; }
     if (show && typeof globalIsOnHomePage !== 'undefined' && globalIsOnHomePage) show = false;
     if (show && typeof tempWebviewOpened !== 'undefined' && tempWebviewOpened) show = false;
 
@@ -154,8 +156,10 @@ function attachWebviewLoadingTracking(wv) {
     if (!wv || wv._mhTracked) return;
     wv._mhTracked = true;
     const start = () => {
+        // YouTube Music и другие SPA постоянно подгружают данные и шлют did-start-loading снова и снова.
+        // Отсчёт начинаем только с первой загрузки, иначе страховочный таймаут никогда не сработает.
+        if (!wv._mhLoading) wv._mhLoadStart = Date.now();
         wv._mhLoading = true;
-        wv._mhLoadStart = Date.now();
         updateLoadingOverlay();
         mhEnsureTicker();
     };
@@ -173,6 +177,7 @@ function attachWebviewLoadingTracking(wv) {
     };
     wv.addEventListener('did-start-loading', start);
     wv.addEventListener('dom-ready', earlyStop);
+    wv.addEventListener('media-started-playing', stop);   // музыка заиграла — страница точно готова
     wv.addEventListener('did-stop-loading', stop);
     wv.addEventListener('did-fail-load', (e) => {
         if (e && e.errorCode === -3) return;          // ERR_ABORTED: сразу идёт новая загрузка

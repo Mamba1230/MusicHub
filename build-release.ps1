@@ -9,6 +9,9 @@ $tmp  = Join-Path $root '.build-tmp'
 
 if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
 
+# ByeDPI (ciadpi.exe, MIT) — скачивается, если ещё не лежит в byedpi\
+& (Join-Path $root 'scripts\fetch-byedpi.ps1')
+
 Push-Location $root
 try {
     npx electron-builder --win --x64 --config.win.target=nsis --config.directories.output=$tmp

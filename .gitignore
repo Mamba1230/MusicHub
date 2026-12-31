@@ -137,3 +137,11 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# added by sync-to-git.ps1
+byedpi/ciadpi.exe
+device.id
+tree.txt
+dist-custom
+release
+auth/device.id

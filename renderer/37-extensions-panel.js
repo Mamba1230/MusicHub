@@ -198,10 +198,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+// Панель закрывается только кнопкой (крестик или кнопка расширений), клик по фону её не закрывает.
+// Чтобы вернуть старое поведение (закрытие по клику мимо) — поставьте true.
+const EXT_PANEL_CLOSE_ON_OUTSIDE_CLICK = false;
+
 document.addEventListener('mousedown', (e) => {
     const panel = document.getElementById('extensionsPanel');
     const extBtn = document.getElementById('extensionsPanelBtn');
     if (!panel || !extBtn) return;
+    if (!EXT_PANEL_CLOSE_ON_OUTSIDE_CLICK) return;
     if (!panel.classList.contains('show')) return;
     
     if (panel.contains(e.target)) return;

@@ -589,6 +589,45 @@
                     </div>
                 </div>
 
+                <div class="settings-card" id="byedpiCard">
+                    <div class="card-title"><i class="ic ic-globe"></i><span data-i18n="ui.byedpi_title">ByeDPI — обход блокировок</span></div>
+                    <div class="settings-grid">
+                        <div class="setting-item full-width">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="byedpiEnabled"> <span><i class="ic ic-globe"></i><span data-i18n="ui.byedpi_enable">Включить ByeDPI для выбранных сайтов</span></span>
+                            </label>
+                            <div id="byedpiStatus" class="setting-hint"></div>
+                        </div>
+                        <div class="setting-item full-width">
+                            <label><span data-i18n="ui.byedpi_strategy">Стратегия</span></label>
+                            <select id="byedpiPreset" class="feedback-input">
+                                <option value="auto" data-i18n="ui.byedpi_preset_auto">Авто: disorder + TLS-record</option>
+                                <option value="fake" data-i18n="ui.byedpi_preset_fake">Fake-пакет (TTL 8)</option>
+                                <option value="windows" data-i18n="ui.byedpi_preset_windows">Disorder + fake</option>
+                                <option value="custom" data-i18n="ui.byedpi_preset_custom">Свои аргументы…</option>
+                            </select>
+                            <div data-i18n="ui.byedpi_strategy_hint" class="setting-hint">Какая стратегия сработает — зависит от провайдера. Если сайт не открывается, попробуйте другую и нажмите «Проверить».</div>
+                        </div>
+                        <div class="setting-item full-width" id="byedpiCustomRow" style="display:none;">
+                            <label><span data-i18n="ui.byedpi_custom_args">Аргументы ciadpi</span></label>
+                            <input type="text" id="byedpiCustomArgs" class="feedback-input" placeholder="--disorder 1 --auto=torst --tlsrec 1+s">
+                            <div data-i18n="ui.byedpi_custom_hint" class="setting-hint">Только параметры стратегии. Адрес и порт (-i / -p) задаёт MusicHub: прокси всегда слушает только 127.0.0.1.</div>
+                            <button type="button" class="btn-primary" id="byedpiTuneOpen" style="margin-top:8px;"><i class="ic ic-reload"></i><span data-i18n="ui.byedpi_tune_open">Подобрать стратегию</span></button>
+                        </div>
+                        <div class="setting-item full-width">
+                            <label><span data-i18n="ui.byedpi_domains">Сайты, которые идут через ByeDPI</span></label>
+                            <textarea id="byedpiDomains" class="feedback-input" rows="5" spellcheck="false" data-i18n-placeholder="ui.byedpi_domains_ph" placeholder="youtube.com"></textarea>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                                <button type="button" class="btn-primary" data-byedpi-group="youtube"><span data-i18n="ui.byedpi_add_youtube">+ YouTube Music</span></button>
+                                <button type="button" class="btn-primary" data-byedpi-group="soundcloud"><span data-i18n="ui.byedpi_add_soundcloud">+ SoundCloud</span></button>
+                                <button type="button" class="btn-primary" id="byedpiTestBtn"><i class="ic ic-reload"></i><span data-i18n="ui.byedpi_test">Проверить</span></button>
+                            </div>
+                            <div data-i18n="ui.byedpi_domains_hint" class="setting-hint">По одному домену в строке (поддомены учитываются). Работает только в окнах MusicHub и только для этих сайтов — система и другие программы не затрагиваются.</div>
+                            <div id="byedpiTestResult" class="setting-hint"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="settings-card">
                     <div class="card-title"><i class="ic ic-globe"></i><span data-i18n="ui.kastomnye_sayty">Кастомные сайты</span></div>
                     <div id="customSitesList" class="custom-sites-list"></div>
@@ -1279,6 +1318,55 @@ curl.exe --json '{\"action\":\"toggle\"}' -H "X-API-Key: <key>" http://127.0.0.1
     <script src="renderer/40-cover-panel.js"></script>
     <script src="renderer/41-light-graphics.js"></script>
     <script src="renderer/42-late-wrappers.js"></script>
+
+    <!-- ByeDPI: окно подбора стратегии -->
+    <div id="byedpiTuneModal" class="byedpi-modal" hidden>
+        <div class="byedpi-modal-box">
+            <div class="byedpi-modal-head">
+                <span data-i18n="ui.byedpi_tune_title">Подбор стратегии ByeDPI</span>
+                <button type="button" class="btn-danger" id="byedpiTuneClose">✕</button>
+            </div>
+            <div class="byedpi-modal-body">
+                <div class="byedpi-col">
+                    <label data-i18n="ui.byedpi_tune_pool">Пул стратегий</label>
+                    <textarea id="byedpiTunePool" class="feedback-input" spellcheck="false"></textarea>
+                    <div class="setting-hint" data-i18n="ui.byedpi_tune_pool_hint">Одна стратегия в строке. Адрес и порт (-i / -p) не нужны.</div>
+                    <button type="button" class="btn-primary" id="byedpiTunePoolReset"><span data-i18n="ui.byedpi_tune_reset">Сбросить к стандартным</span></button>
+                </div>
+                <div class="byedpi-col byedpi-center">
+                    <div class="byedpi-controls">
+                        <label><span data-i18n="ui.byedpi_tune_attempts">Попыток</span>
+                            <select id="byedpiTuneAttempts" class="feedback-input"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                        <label><span data-i18n="ui.byedpi_tune_timeout">Таймаут, с</span>
+                            <input type="number" id="byedpiTuneTimeout" class="feedback-input" min="2" max="20" value="6"></label>
+                        <button type="button" class="btn-primary" id="byedpiTuneStart"><span data-i18n="ui.byedpi_tune_start">Старт</span></button>
+                    </div>
+                    <div id="byedpiTuneProgress" class="setting-hint"></div>
+                    <div class="byedpi-sec">
+                        <div class="byedpi-sec-head"><span data-i18n="ui.byedpi_tune_stats">Статистика</span>
+                            <button type="button" class="btn-primary" id="byedpiTuneCopyStats"><span data-i18n="ui.byedpi_tune_copy">Копировать</span></button></div>
+                        <div id="byedpiTuneStats" class="byedpi-stats"></div>
+                    </div>
+                    <div class="byedpi-sec byedpi-sec-log">
+                        <div class="byedpi-sec-head"><span data-i18n="ui.byedpi_tune_log">Журнал</span>
+                            <span>
+                                <button type="button" class="btn-primary" id="byedpiTuneCopyLog"><span data-i18n="ui.byedpi_tune_copy">Копировать</span></button>
+                                <button type="button" class="btn-danger" id="byedpiTuneClearLog"><span data-i18n="ui.byedpi_tune_clear">Очистить</span></button>
+                            </span></div>
+                        <pre id="byedpiTuneLog" class="byedpi-log"></pre>
+                    </div>
+                </div>
+                <div class="byedpi-col">
+                    <label data-i18n="ui.byedpi_tune_domains">Пул доменов</label>
+                    <textarea id="byedpiTuneDomains" class="feedback-input" spellcheck="false"></textarea>
+                    <div class="setting-hint" data-i18n="ui.byedpi_tune_domains_hint">Один домен в строке. Проверяется TLS-соединение (порт 443).</div>
+                    <button type="button" class="btn-primary" id="byedpiTuneDomainsReset"><span data-i18n="ui.byedpi_tune_reset">Сбросить к стандартным</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer/43-byedpi.js"></script>
     <script src="mcp-ui.js"></script>
     <script src="mcp-page-script.js"></script>
     <script src="standby.js"></script>

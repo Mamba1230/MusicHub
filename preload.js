@@ -177,6 +177,22 @@ const api = {
     getDnsSettings: () => ipcRenderer.invoke('get-dns-settings'),
     setDnsSettings: (settings) => ipcRenderer.invoke('set-dns-settings', settings),
 
+    // ==========================================================
+    // ByeDPI — Настройки -> Сервисы
+    // ==========================================================
+    getByedpi: () => ipcRenderer.invoke('byedpi-get'),
+    setByedpi: (patch) => ipcRenderer.invoke('byedpi-set', patch),
+    restartByedpi: () => ipcRenderer.invoke('byedpi-restart'),
+    testByedpi: (host) => ipcRenderer.invoke('byedpi-test', host),
+    startByedpiTune: (opts) => ipcRenderer.invoke('byedpi-tune-start', opts),
+    stopByedpiTune: () => ipcRenderer.invoke('byedpi-tune-stop'),
+    getByedpiTuneState: () => ipcRenderer.invoke('byedpi-tune-state'),
+    onByedpiTune: (cb) => {
+        const h = (event, data) => cb(data);
+        ipcRenderer.on('byedpi-tune-event', h);
+        return () => ipcRenderer.removeListener('byedpi-tune-event', h);
+    },
+
 
     // ==========================================================
     // ТРЕЙ

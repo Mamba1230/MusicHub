@@ -1,0 +1,179 @@
+--- a/main.js	2026-12-29 13:52:57.029630204 +0300
++++ b/main.js	2026-12-29 13:55:06.857447147 +0300
+@@ -3382,8 +3382,27 @@
+ 
+ let currentTrayRequest = null; // для отмены предыдущего запроса
+ 
++// Последняя обложка, присланная из renderer. Иконка-обложка показывается ТОЛЬКО пока музыка играет:
++// при паузе/остановке возвращается стандартная, при возобновлении — снова обложка.
++let lastTrayArtwork = null;
++
++function setTrayDefaultIcon() {
++    if (!tray) return;
++    if (currentTrayRequest) { try { currentTrayRequest.destroy(); } catch (e) {} currentTrayRequest = null; }
++    const iconPath = path.join(__dirname, 'icon.png');
++    if (fs.existsSync(iconPath)) tray.setImage(nativeImage.createFromPath(iconPath));
++}
++
++function syncTrayIconWithPlayback() {
++    if (!tray) return;
++    if (!mediaState.is_playing) setTrayDefaultIcon();
++    else if (lastTrayArtwork) updateTrayWithArtwork(lastTrayArtwork);
++}
++
+ function updateTrayWithArtwork(imageData) {
+     if (!tray) return;
++    lastTrayArtwork = (imageData && imageData !== 'null') ? imageData : null;
++    if (!mediaState.is_playing) { setTrayDefaultIcon(); return; }   // на паузе обложку не показываем
+     
+     const { nativeImage } = require('electron');
+     const iconPath = path.join(__dirname, 'icon.png');
+@@ -3527,6 +3546,7 @@
+     mediaState.timeline = null;
+     mediaState.cover = null; mediaState.coverBase64 = null;
+     mediaState.coverHash = ''; mediaState.coverMime = 'image/jpeg';
++    syncTrayIconWithPlayback();   // сессии нет — иконка трея снова стандартная
+ }
+ 
+ // ========== OBS-ОВЕРЛЕЙ (тот же порт 3456, SSE) ==========
+@@ -3618,6 +3638,7 @@
+                 is_playing: mediaState.is_playing, is_own_source: mediaState.is_own_source
+             });
+ 
++            if (wasPlaying !== mediaState.is_playing) syncTrayIconWithPlayback();
+             if (wasPlaying !== mediaState.is_playing && mediaState.timeline) {
+                 if (!mediaState.is_playing) mediaState.timeline.position_ms = frozenPos;  // пауза: замораживаем
+                 mediaState.timeline.updated_ms = Date.now();                              // play: отсчёт заново
+@@ -4666,8 +4687,8 @@
+         height: config.height,
+         x: config.x, 
+         y: config.y,
+-        minWidth: 550, 
+-        minHeight: 510,
++        minWidth: 360, 
++        minHeight: 420,
+         backgroundColor: '#000000',
+         frame: false,
+         show: false,
+--- a/style.css	2026-12-29 13:55:06.840004872 +0300
++++ b/style.css	2026-12-29 13:55:06.840004920 +0300
+@@ -5769,3 +5769,70 @@
+ .byedpi-stat-row button { padding: 2px 8px; font-size: 11px; }
+ .byedpi-log { flex: 1; min-height: 90px; margin: 0; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; user-select: text; }
+ @media (max-width: 900px) { .byedpi-modal-body { grid-template-columns: 1fr; overflow: auto; } .byedpi-col > textarea { min-height: 110px; } }
++
++
++/* ============================================================
++   КОМПАКТНЫЙ РЕЖИМ (маленькое окно)
++   Пороги: ширина ≤ 720 / ≤ 520 и высота ≤ 640 / ≤ 480.
++   Правила идут в самом конце файла, чтобы перекрывать остальные.
++   ============================================================ */
++@media (max-width: 720px) {
++    /* Шапка: всё должно помещаться, кнопки окна не должны уезжать за край */
++    #titlebar-eq { display: none; }
++    #drag-region { gap: 6px; padding: 0 6px; }
++    .nav-buttons { gap: 3px; }
++    .nav-circle { width: 24px; height: 24px; }
++    .url-bar-container { min-width: 0; margin: 0 4px; }
++    .url-bar { padding: 4px 10px; font-size: 12px; }
++    .volume-control { margin-left: 2px; }
++    .win-btn { width: 26px; height: 26px; }
++
++    /* Сайдбар: узкий, с прокруткой вместо обрезания; ширину задаёт CSS, а не сохранённое значение */
++    .sidebar { width: 52px !important; min-width: 52px !important; padding: 8px 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
++    .sidebar::-webkit-scrollbar { display: none; }
++    .sidebar-resizer { display: none !important; }
++    .logo { font-size: 20px; margin-bottom: 12px; }
++    .nav-btn { width: 36px; height: 36px; margin-bottom: 10px; }
++    .util-btn { width: 32px; height: 32px; margin-bottom: 10px; flex-shrink: 0; }
++    .visualizer-container { margin-bottom: 10px; padding: 0 4px; }
++    .visualizer-container canvas { max-width: 100%; height: auto; }
++
++    /* Тосты и всплывающие уведомления — по ширине окна, снизу */
++    .toast-notification, .chat-notification {
++        left: 8px; right: 8px; bottom: 8px; max-width: calc(100vw - 16px);
++        padding: 8px 12px; font-size: 12px; box-sizing: border-box;
++        transform: translateY(160%);
++    }
++    .toast-notification.show, .chat-notification.show { transform: translateY(0); }
++
++    /* Настройки — на всё окно */
++    #settings-panel {
++        width: 100vw !important; max-width: 100vw !important;
++        height: calc(100vh - 32px) !important; max-height: calc(100vh - 32px) !important;
++        top: 32px !important; left: 0 !important; transform: none !important; border-radius: 0 !important;
++    }
++}
++
++@media (max-width: 520px) {
++    /* Совсем узко: громкость и расширения прячем (громкость есть на самом сайте) */
++    .volume-control { display: none !important; }
++    .url-bar-container { margin: 0 2px; }
++    .nav-circle { width: 22px; height: 22px; }
++    .sidebar { width: 46px !important; min-width: 46px !important; }
++    .nav-btn { width: 32px; height: 32px; }
++    .util-btn { width: 30px; height: 30px; }
++}
++
++@media (max-height: 640px) {
++    /* Низкое окно: визуализатор не нужен, кнопки не должны вылезать */
++    .visualizer-container { display: none !important; }
++    .sidebar { overflow-y: auto; scrollbar-width: none; }
++    .util-btn { margin-bottom: 8px; flex-shrink: 0; }
++    .nav-btn { margin-bottom: 8px; flex-shrink: 0; }
++}
++
++@media (max-height: 480px) {
++    .logo { display: none; }
++    .util-btn { width: 28px; height: 28px; margin-bottom: 6px; }
++    .nav-btn { width: 30px; height: 30px; margin-bottom: 6px; }
++}
+--- a/renderer/15-webview-loading.js	2026-12-29 13:52:57.031531957 +0300
++++ b/renderer/15-webview-loading.js	2026-12-29 13:52:57.090976238 +0300
+@@ -113,6 +113,8 @@
+         if (elapsed > MH_LOAD_TIMEOUT_MS) active._mhLoading = false;
+         else if (elapsed >= MH_LOAD_SHOW_DELAY_MS) show = true; // раньше порога плашку не показываем
+     }
++    // Музыка уже играет — значит, сервис загружен: плашку убираем и больше не показываем
++    if (show && typeof isMediaPlaying !== 'undefined' && isMediaPlaying) { active._mhLoading = false; show = false; }
+     if (show && typeof globalIsOnHomePage !== 'undefined' && globalIsOnHomePage) show = false;
+     if (show && typeof tempWebviewOpened !== 'undefined' && tempWebviewOpened) show = false;
+ 
+@@ -154,8 +156,10 @@
+     if (!wv || wv._mhTracked) return;
+     wv._mhTracked = true;
+     const start = () => {
++        // YouTube Music и другие SPA постоянно подгружают данные и шлют did-start-loading снова и снова.
++        // Отсчёт начинаем только с первой загрузки, иначе страховочный таймаут никогда не сработает.
++        if (!wv._mhLoading) wv._mhLoadStart = Date.now();
+         wv._mhLoading = true;
+-        wv._mhLoadStart = Date.now();
+         updateLoadingOverlay();
+         mhEnsureTicker();
+     };
+@@ -173,6 +177,7 @@
+     };
+     wv.addEventListener('did-start-loading', start);
+     wv.addEventListener('dom-ready', earlyStop);
++    wv.addEventListener('media-started-playing', stop);   // музыка заиграла — страница точно готова
+     wv.addEventListener('did-stop-loading', stop);
+     wv.addEventListener('did-fail-load', (e) => {
+         if (e && e.errorCode === -3) return;          // ERR_ABORTED: сразу идёт новая загрузка
+--- a/renderer/37-extensions-panel.js	2026-12-29 18:13:49.648035143 +0300
++++ b/renderer/37-extensions-panel.js	2026-12-29 18:13:56.996173798 +0300
+@@ -198,10 +198,15 @@
+     });
+ });
+ 
++// Панель закрывается только кнопкой (крестик или кнопка расширений), клик по фону её не закрывает.
++// Чтобы вернуть старое поведение (закрытие по клику мимо) — поставьте true.
++const EXT_PANEL_CLOSE_ON_OUTSIDE_CLICK = false;
++
+ document.addEventListener('mousedown', (e) => {
+     const panel = document.getElementById('extensionsPanel');
+     const extBtn = document.getElementById('extensionsPanelBtn');
+     if (!panel || !extBtn) return;
++    if (!EXT_PANEL_CLOSE_ON_OUTSIDE_CLICK) return;
+     if (!panel.classList.contains('show')) return;
+     
+     if (panel.contains(e.target)) return;

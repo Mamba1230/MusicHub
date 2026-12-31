@@ -1,0 +1,208 @@
+--- a/preload.js	2026-12-28 19:34:41.000000000 +0300
++++ b/preload.js	2026-12-29 13:12:14.809068667 +0300
+@@ -184,6 +184,14 @@
+     setByedpi: (patch) => ipcRenderer.invoke('byedpi-set', patch),
+     restartByedpi: () => ipcRenderer.invoke('byedpi-restart'),
+     testByedpi: (host) => ipcRenderer.invoke('byedpi-test', host),
++    startByedpiTune: (opts) => ipcRenderer.invoke('byedpi-tune-start', opts),
++    stopByedpiTune: () => ipcRenderer.invoke('byedpi-tune-stop'),
++    getByedpiTuneState: () => ipcRenderer.invoke('byedpi-tune-state'),
++    onByedpiTune: (cb) => {
++        const h = (event, data) => cb(data);
++        ipcRenderer.on('byedpi-tune-event', h);
++        return () => ipcRenderer.removeListener('byedpi-tune-event', h);
++    },
+ 
+ 
+     // ==========================================================
+--- a/index.html	2026-12-28 19:34:41.000000000 +0300
++++ b/index.html	2026-12-29 13:12:58.776742625 +0300
+@@ -612,6 +612,7 @@
+                             <label><span data-i18n="ui.byedpi_custom_args">Аргументы ciadpi</span></label>
+                             <input type="text" id="byedpiCustomArgs" class="feedback-input" placeholder="--disorder 1 --auto=torst --tlsrec 1+s">
+                             <div data-i18n="ui.byedpi_custom_hint" class="setting-hint">Только параметры стратегии. Адрес и порт (-i / -p) задаёт MusicHub: прокси всегда слушает только 127.0.0.1.</div>
++                            <button type="button" class="btn-primary" id="byedpiTuneOpen" style="margin-top:8px;"><i class="ic ic-reload"></i><span data-i18n="ui.byedpi_tune_open">Подобрать стратегию</span></button>
+                         </div>
+                         <div class="setting-item full-width">
+                             <label><span data-i18n="ui.byedpi_domains">Сайты, которые идут через ByeDPI</span></label>
+@@ -1317,6 +1318,54 @@
+     <script src="renderer/40-cover-panel.js"></script>
+     <script src="renderer/41-light-graphics.js"></script>
+     <script src="renderer/42-late-wrappers.js"></script>
++
++    <!-- ByeDPI: окно подбора стратегии -->
++    <div id="byedpiTuneModal" class="byedpi-modal" hidden>
++        <div class="byedpi-modal-box">
++            <div class="byedpi-modal-head">
++                <span data-i18n="ui.byedpi_tune_title">Подбор стратегии ByeDPI</span>
++                <button type="button" class="btn-danger" id="byedpiTuneClose">✕</button>
++            </div>
++            <div class="byedpi-modal-body">
++                <div class="byedpi-col">
++                    <label data-i18n="ui.byedpi_tune_pool">Пул стратегий</label>
++                    <textarea id="byedpiTunePool" class="feedback-input" spellcheck="false"></textarea>
++                    <div class="setting-hint" data-i18n="ui.byedpi_tune_pool_hint">Одна стратегия в строке. Адрес и порт (-i / -p) не нужны.</div>
++                    <button type="button" class="btn-primary" id="byedpiTunePoolReset"><span data-i18n="ui.byedpi_tune_reset">Сбросить к стандартным</span></button>
++                </div>
++                <div class="byedpi-col byedpi-center">
++                    <div class="byedpi-controls">
++                        <label><span data-i18n="ui.byedpi_tune_attempts">Попыток</span>
++                            <select id="byedpiTuneAttempts" class="feedback-input"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
++                        <label><span data-i18n="ui.byedpi_tune_timeout">Таймаут, с</span>
++                            <input type="number" id="byedpiTuneTimeout" class="feedback-input" min="2" max="20" value="6"></label>
++                        <button type="button" class="btn-primary" id="byedpiTuneStart"><span data-i18n="ui.byedpi_tune_start">Старт</span></button>
++                    </div>
++                    <div id="byedpiTuneProgress" class="setting-hint"></div>
++                    <div class="byedpi-sec">
++                        <div class="byedpi-sec-head"><span data-i18n="ui.byedpi_tune_stats">Статистика</span>
++                            <button type="button" class="btn-primary" id="byedpiTuneCopyStats"><span data-i18n="ui.byedpi_tune_copy">Копировать</span></button></div>
++                        <div id="byedpiTuneStats" class="byedpi-stats"></div>
++                    </div>
++                    <div class="byedpi-sec byedpi-sec-log">
++                        <div class="byedpi-sec-head"><span data-i18n="ui.byedpi_tune_log">Журнал</span>
++                            <span>
++                                <button type="button" class="btn-primary" id="byedpiTuneCopyLog"><span data-i18n="ui.byedpi_tune_copy">Копировать</span></button>
++                                <button type="button" class="btn-danger" id="byedpiTuneClearLog"><span data-i18n="ui.byedpi_tune_clear">Очистить</span></button>
++                            </span></div>
++                        <pre id="byedpiTuneLog" class="byedpi-log"></pre>
++                    </div>
++                </div>
++                <div class="byedpi-col">
++                    <label data-i18n="ui.byedpi_tune_domains">Пул доменов</label>
++                    <textarea id="byedpiTuneDomains" class="feedback-input" spellcheck="false"></textarea>
++                    <div class="setting-hint" data-i18n="ui.byedpi_tune_domains_hint">Один домен в строке. Проверяется TLS-соединение (порт 443).</div>
++                    <button type="button" class="btn-primary" id="byedpiTuneDomainsReset"><span data-i18n="ui.byedpi_tune_reset">Сбросить к стандартным</span></button>
++                </div>
++            </div>
++        </div>
++    </div>
++
+     <script src="renderer/43-byedpi.js"></script>
+     <script src="mcp-ui.js"></script>
+     <script src="mcp-page-script.js"></script>
+--- a/style.css	2026-12-24 20:14:56.000000000 +0300
++++ b/style.css	2026-12-29 13:12:58.776742625 +0300
+@@ -5743,3 +5743,29 @@
+ .ic-info { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6'/%3E%3Cpath d='M12 7.5h.01'/%3E%3C/svg%3E"); }
+ .toast-icon .ic { width: 1.2em; height: 1.2em; margin: 0; }
+ .toast-icon { display: flex; align-items: center; justify-content: center; }
++
++
++/* ===== ByeDPI: окно подбора стратегии ===== */
++.byedpi-modal { position: fixed; inset: 0; z-index: 10000002; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
++.byedpi-modal[hidden] { display: none; }
++.byedpi-modal-box { width: min(1200px, 100%); height: min(760px, 100%); background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
++.byedpi-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-weight: 600; border-bottom: 1px solid var(--border-color); }
++.byedpi-modal-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(320px, 1.7fr) minmax(160px, 1fr); gap: 12px; padding: 12px; }
++.byedpi-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
++.byedpi-col > textarea { flex: 1; min-height: 120px; resize: none; font-family: Consolas, monospace; font-size: 12px; white-space: pre; }
++.byedpi-controls { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
++.byedpi-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
++.byedpi-controls input[type=number] { width: 80px; }
++.byedpi-sec { display: flex; flex-direction: column; min-height: 0; gap: 6px; }
++.byedpi-sec-log { flex: 1; }
++.byedpi-sec-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; gap: 8px; }
++.byedpi-sec-head button { padding: 4px 10px; font-size: 12px; }
++.byedpi-stats { max-height: 190px; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; font-family: Consolas, monospace; font-size: 12px; }
++.byedpi-stat-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid var(--border-color); }
++.byedpi-stat-row:first-child { background: rgba(var(--accent-rgb), 0.12); }
++.byedpi-stat-score { min-width: 54px; font-weight: 700; color: var(--accent-color); }
++.byedpi-stat-score.zero { color: var(--text-secondary); }
++.byedpi-stat-args { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.byedpi-stat-row button { padding: 2px 8px; font-size: 11px; }
++.byedpi-log { flex: 1; min-height: 90px; margin: 0; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; user-select: text; }
++@media (max-width: 900px) { .byedpi-modal-body { grid-template-columns: 1fr; overflow: auto; } .byedpi-col > textarea { min-height: 110px; } }
+--- a/locales/ru_RU.cfg	2026-12-28 19:35:10.000000000 +0300
++++ b/locales/ru_RU.cfg	2026-12-29 13:13:02.765861034 +0300
+@@ -617,6 +617,44 @@
+ js.byedpi_test_fail = нет ответа
+ js.byedpi_test_not_running = выключен
+ js.byedpi_test_result = {0}: через ByeDPI — {1}; напрямую — {2}
++ui.byedpi_tune_open = Подобрать стратегию
++ui.byedpi_tune_title = Подбор стратегии ByeDPI
++ui.byedpi_tune_pool = Пул стратегий
++ui.byedpi_tune_pool_hint = Одна стратегия в строке. Адрес и порт (-i / -p) не нужны.
++ui.byedpi_tune_domains = Пул доменов
++ui.byedpi_tune_domains_hint = Один домен в строке. Проверяется TLS-соединение (порт 443).
++ui.byedpi_tune_reset = Сбросить к стандартным
++ui.byedpi_tune_attempts = Попыток
++ui.byedpi_tune_timeout = Таймаут, с
++ui.byedpi_tune_start = Старт
++ui.byedpi_tune_stop = Стоп
++ui.byedpi_tune_stats = Статистика
++ui.byedpi_tune_log = Журнал
++ui.byedpi_tune_copy = Копировать
++ui.byedpi_tune_clear = Очистить
++js.byedpi_tune_apply = Применить
++js.byedpi_tune_copy_one = Копировать
++js.byedpi_tune_copied = Скопировано
++js.byedpi_tune_applied = Стратегия применена: {0}. Перезагрузите вкладку сервиса
++js.byedpi_tune_empty = Добавьте хотя бы одну стратегию и один домен
++js.byedpi_tune_busy = Подбор уже запущен
++js.byedpi_tune_no_binary = Не найден byedpi\ciadpi.exe
++js.byedpi_tune_progress = Стратегия {0} из {1}
++js.byedpi_tune_finished = Готово. Лучший результат: {0}
++js.byedpi_tune_finished_none = Готово. Ни одна стратегия не подошла
++js.byedpi_tune_stopped = Остановлено
++js.byedpi_tune_no_stats = Пока нет результатов
++js.byedpi_tune_l_start = ▶ [{0}/{1}] {2}
++js.byedpi_tune_l_ok = ✓ {0} — {1} мс{2}
++js.byedpi_tune_l_fail = ✗ {0} — {1}{2}
++js.byedpi_tune_l_try = (попытка {0}/{1})
++js.byedpi_tune_l_done = ■ {0}/{1} доменов{2}{3}
++js.byedpi_tune_l_avg = , в среднем {0} мс
++js.byedpi_tune_l_skip = , остальные пропущены (весь первый залп не прошёл)
++js.byedpi_tune_l_err = ⚠ стратегия не запустилась: {0}{1}
++js.byedpi_tune_l_end = ■■ Подбор завершён
++js.byedpi_tune_l_cancel = ■■ Подбор остановлен
++js.byedpi_tune_l_fatal = ⚠ Ошибка подбора: {0}
+ js.zagruzka_obnovleniya = Загрузка обновления…
+ js.ustanovka_obnovleniya = Запуск установщика…
+ js.obnovlenie_zagruzheno = Загружено {0} МБ из {1} МБ
+--- a/locales/en_US.cfg	2026-12-28 19:35:10.000000000 +0300
++++ b/locales/en_US.cfg	2026-12-29 13:13:02.766626117 +0300
+@@ -618,6 +618,44 @@
+ js.byedpi_test_fail = no response
+ js.byedpi_test_not_running = off
+ js.byedpi_test_result = {0}: via ByeDPI — {1}; direct — {2}
++ui.byedpi_tune_open = Find a strategy
++ui.byedpi_tune_title = ByeDPI strategy finder
++ui.byedpi_tune_pool = Strategy pool
++ui.byedpi_tune_pool_hint = One strategy per line. No need for address and port (-i / -p).
++ui.byedpi_tune_domains = Domain pool
++ui.byedpi_tune_domains_hint = One domain per line. A TLS connection (port 443) is tested.
++ui.byedpi_tune_reset = Reset to defaults
++ui.byedpi_tune_attempts = Attempts
++ui.byedpi_tune_timeout = Timeout, s
++ui.byedpi_tune_start = Start
++ui.byedpi_tune_stop = Stop
++ui.byedpi_tune_stats = Statistics
++ui.byedpi_tune_log = Log
++ui.byedpi_tune_copy = Copy
++ui.byedpi_tune_clear = Clear
++js.byedpi_tune_apply = Apply
++js.byedpi_tune_copy_one = Copy
++js.byedpi_tune_copied = Copied
++js.byedpi_tune_applied = Strategy applied: {0}. Reload the service tab
++js.byedpi_tune_empty = Add at least one strategy and one domain
++js.byedpi_tune_busy = A search is already running
++js.byedpi_tune_no_binary = byedpi\ciadpi.exe not found
++js.byedpi_tune_progress = Strategy {0} of {1}
++js.byedpi_tune_finished = Done. Best result: {0}
++js.byedpi_tune_finished_none = Done. No strategy worked
++js.byedpi_tune_stopped = Stopped
++js.byedpi_tune_no_stats = No results yet
++js.byedpi_tune_l_start = ▶ [{0}/{1}] {2}
++js.byedpi_tune_l_ok = ✓ {0} — {1} ms{2}
++js.byedpi_tune_l_fail = ✗ {0} — {1}{2}
++js.byedpi_tune_l_try = (attempt {0}/{1})
++js.byedpi_tune_l_done = ■ {0}/{1} domains{2}{3}
++js.byedpi_tune_l_avg = , avg {0} ms
++js.byedpi_tune_l_skip = , the rest skipped (the whole first batch failed)
++js.byedpi_tune_l_err = ⚠ strategy failed to start: {0}{1}
++js.byedpi_tune_l_end = ■■ Search finished
++js.byedpi_tune_l_cancel = ■■ Search stopped
++js.byedpi_tune_l_fatal = ⚠ Search error: {0}
+ js.zagruzka_obnovleniya = Downloading update…
+ js.ustanovka_obnovleniya = Launching installer…
+ js.obnovlenie_zagruzheno = Downloaded {0} MB of {1} MB

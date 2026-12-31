@@ -189,6 +189,13 @@ ipcMain.handle('set-dns-settings', (event, settings) => {
 });
 
 // ============================================================
+// BYEDPI (Настройки -> Сервисы) — обход DPI только для выбранных сайтов внутри MusicHub.
+// ciadpi.exe (MIT) работает как локальный SOCKS5 на 127.0.0.1, а PAC-скрипт на сессиях
+// webview отправляет через него только домены из списка. См. byedpi.js.
+// ============================================================
+const byedpi = require('./byedpi').create({ app, ipcMain, session });
+
+// ============================================================
 // КОНСТАНТЫ, ВЕРСИЯ И ГЛОБАЛЬНОЕ СОСТОЯНИЕ
 // ============================================================
 
@@ -3375,8 +3382,27 @@ function createWindow() {
 
 let currentTrayRequest = null; // для отмены предыдущего запроса
 
+// Последняя обложка, присланная из renderer. Иконка-обложка показывается ТОЛЬКО пока музыка играет:
+// при паузе/остановке возвращается стандартная, при возобновлении — снова обложка.
+let lastTrayArtwork = null;
+
+function setTrayDefaultIcon() {
+    if (!tray) return;
+    if (currentTrayRequest) { try { currentTrayRequest.destroy(); } catch (e) {} currentTrayRequest = null; }
+    const iconPath = path.join(__dirname, 'icon.png');
+    if (fs.existsSync(iconPath)) tray.setImage(nativeImage.createFromPath(iconPath));
+}
+
+function syncTrayIconWithPlayback() {
+    if (!tray) return;
+    if (!mediaState.is_playing) setTrayDefaultIcon();
+    else if (lastTrayArtwork) updateTrayWithArtwork(lastTrayArtwork);
+}
+
 function updateTrayWithArtwork(imageData) {
     if (!tray) return;
+    lastTrayArtwork = (imageData && imageData !== 'null') ? imageData : null;
+    if (!mediaState.is_playing) { setTrayDefaultIcon(); return; }   // на паузе обложку не показываем
     
     const { nativeImage } = require('electron');
     const iconPath = path.join(__dirname, 'icon.png');
@@ -3520,6 +3546,7 @@ function resetMediaState() {
     mediaState.timeline = null;
     mediaState.cover = null; mediaState.coverBase64 = null;
     mediaState.coverHash = ''; mediaState.coverMime = 'image/jpeg';
+    syncTrayIconWithPlayback();   // сессии нет — иконка трея снова стандартная
 }
 
 // ========== OBS-ОВЕРЛЕЙ (тот же порт 3456, SSE) ==========
@@ -3611,6 +3638,7 @@ function handleWatcherMessage(msg) {
                 is_playing: mediaState.is_playing, is_own_source: mediaState.is_own_source
             });
 
+            if (wasPlaying !== mediaState.is_playing) syncTrayIconWithPlayback();
             if (wasPlaying !== mediaState.is_playing && mediaState.timeline) {
                 if (!mediaState.is_playing) mediaState.timeline.position_ms = frozenPos;  // пауза: замораживаем
                 mediaState.timeline.updated_ms = Date.now();                              // play: отсчёт заново
@@ -4659,8 +4687,8 @@ function createWindow() {
         height: config.height,
         x: config.x, 
         y: config.y,
-        minWidth: 550, 
-        minHeight: 510,
+        minWidth: 360, 
+        minHeight: 420,
         backgroundColor: '#000000',
         frame: false,
         show: false,
@@ -5003,6 +5031,7 @@ app.whenReady().then(() => {
             console.log('[DNS] preset=%s servers=%o', dnsSettings.preset, dohServers);
         } catch (e) { console.log('DoH не настроен:', e.message); }
     }
+    byedpi.autoStart();   // если включён: поднимет ciadpi и применит PAC к webview-сессиям
     startArtworkServer();
     createWindow();
     
@@ -5080,6 +5109,7 @@ app.whenReady().then(() => {
 
 
 app.on('will-quit', () => {
+    byedpi.shutdown();
     stopMediaWatcher();
         if (volumeControllerProcess) {
         volumeControllerProcess.kill();
